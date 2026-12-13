@@ -24,7 +24,7 @@
  * Owner: lesson-designer; carried over from VR BioLab and rebuilt in T-005.
  */
 import * as THREE from 'three';
-import { COLORS, SHELL_RADIUS, classFont, roundRectPath } from './text.js';
+import { COLORS, PALETTES, PANEL_STYLE, SHELL_RADIUS, classFont, getPanelTheme, roundRectPath, withPalette } from './text.js';
 import { fontCss } from './font.js';
 
 /** Default canvas: a full reading panel (UI-38, 1024 x 512 on 0.96 x 0.48 m). */
@@ -34,6 +34,31 @@ const DEFAULT_CANVAS_H = 512;
 const OUTLINE_DEG = 0.2;
 /** The outline stands this far in front of the panel face (metres). */
 const OUTLINE_LIFT = 0.002;
+
+/** A rectangular frame (outer corners 0-3, inner 4-7, counter-clockwise,
+ *  facing +z): eight vertices that `setFrame` rewrites in place. */
+function frameGeometry() {
+	const g = new THREE.BufferGeometry();
+	g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(24), 3));
+	g.setIndex([0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7]);
+	return g;
+}
+/** Half sizes `hw`, `hh` of the outer edge, line width `t` (metres). */
+function setFrame(g, hw, hh, t) {
+	const pos = g.attributes.position;
+	const ix = hw - t;
+	const iy = hh - t;
+	pos.setXYZ(0, -hw, -hh, 0);
+	pos.setXYZ(1, hw, -hh, 0);
+	pos.setXYZ(2, hw, hh, 0);
+	pos.setXYZ(3, -hw, hh, 0);
+	pos.setXYZ(4, -ix, -iy, 0);
+	pos.setXYZ(5, ix, -iy, 0);
+	pos.setXYZ(6, ix, iy, 0);
+	pos.setXYZ(7, -ix, iy, 0);
+	pos.needsUpdate = true;
+	g.computeBoundingSphere();
+}
 
 /** Hint-2 outline (UI-86): thick (0.3 degree, UI-80) and pulsing at 0.5 Hz
  *  (UI-84: <= 1 Hz) by the opacity of ONE shared material: no redraw. */
@@ -47,9 +72,29 @@ const hintMaterial = new THREE.MeshBasicMaterial({
 });
 hintMaterial.name = 'UI_HintOutlineMaterial';
 
+/** Pressed look of the light theme (UI_RULES V.6): a thick outline round
+ *  the pressed button for 0.18 s, then the hover outline again. */
+const PRESS_DEG = 0.4;
+const PRESS_S = 0.18;
+const pressedPanels = new Set();
+
 /** Once per frame while a hint 2 is shown (no allocation). */
 export function updatePanelHints(seconds) {
 	hintMaterial.opacity = 0.55 + 0.45 * Math.cos(seconds * Math.PI);
+	if (pressedPanels.size) {
+		const t = performance.now() / 1000;
+		for (const p of pressedPanels) {
+			if (t < p._pressUntil) continue;
+			pressedPanels.delete(p);
+			p._pressUntil = 0;
+			p._showOutline(p.hoveredButton);
+		}
+	}
+}
+
+/** The hint-2 outline colour of the theme in force (one shared material). */
+export function applyHintTheme(theme) {
+	hintMaterial.color.set((PALETTES[theme] || PALETTES.dark).cyan);
 }
 
 export class Panel {
@@ -78,6 +123,9 @@ export class Panel {
 		this.width = width;
 		this.height = height;
 		this.distance = distance;
+		/** Panel theme (src/ui/text.js setPanelTheme): 'dark' or 'light'. */
+		this.theme = getPanelTheme();
+		this._pressUntil = 0;
 		/** Logical px per metre, the same on both axes. */
 		this.pxPerMetre = canvasW / width;
 		this.canvasW = canvasW;
@@ -106,6 +154,9 @@ export class Panel {
 			fog: false,
 			side: THREE.FrontSide,
 		});
+		// Light theme: rounded corners and a card shorter than its quad are
+		// cut by alpha TEST (still opaque, writes depth; UI-32).
+		if (this.theme === 'light') this.material.alphaTest = 0.5;
 		this.opaque = opaque;
 
 		this._mesh = new THREE.Mesh(
@@ -126,15 +177,29 @@ export class Panel {
 		this.contentKey = null;
 		/** Canvas draws and texture uploads since creation (UI-39 audits). */
 		this.drawCount = 0;
+		/** Button id -> its rectangle (canvas px) for the hover outline. */
 		this._outlines = new Map();
-		/** Hint-2 outline mesh and the target it marks (UI-86). */
-		this._hint = null;
+		/** Hint-2 outline mesh (built below) and the target it marks (UI-86). */
 		this.hintedButton = null;
 		this._outlineMaterial = new THREE.MeshBasicMaterial({
-			color: COLORS.cyan,
+			color: (PALETTES[this.theme] || PALETTES.dark).cyan,
 			toneMapped: false,
 			fog: false,
 		});
+		this._outline = new THREE.Mesh(frameGeometry(), this._outlineMaterial);
+		this._outline.name = `${this._mesh.name || 'UI_Panel'}_Hover`;
+		this._outline.visible = false;
+		this._outline.renderOrder = 11;
+		// Not hit-testable: the interaction system raycasts the panel only.
+		this._outline.raycast = () => {};
+		this._mesh.add(this._outline);
+		// The hint-2 frame too, built once (rewritten in place when shown).
+		this._hint = new THREE.Mesh(frameGeometry(), hintMaterial);
+		this._hint.name = `${this._mesh.name || 'UI_Panel'}_Hint`;
+		this._hint.visible = false;
+		this._hint.renderOrder = 12;
+		this._hint.raycast = () => {};
+		this._mesh.add(this._hint);
 	}
 
 	/** The underlying THREE.Mesh: add this to the scene. */
@@ -166,7 +231,7 @@ export class Panel {
 	redraw(key, draw) {
 		if (key !== null && key === this.contentKey) return false;
 		this.clear();
-		draw(this);
+		withPalette(this.theme, () => draw(this));
 		this.contentKey = key;
 		this.update();
 		return true;
@@ -183,39 +248,17 @@ export class Panel {
 			if (this._hint) this._hint.visible = false;
 			return;
 		}
-		if (this._hint) {
-			this._mesh.remove(this._hint);
-			this._hint.geometry.dispose();
-		}
 		const k = 1 / this.pxPerMetre;
 		const t = 2 * this.distance * Math.tan((HINT_DEG * Math.PI) / 360);
 		const gap = t * 0.6;
 		const hw = (b.w * k) / 2 + gap + t;
 		const hh = (b.h * k) / 2 + gap + t;
-		const shape = new THREE.Shape();
-		shape.moveTo(-hw, -hh);
-		shape.lineTo(hw, -hh);
-		shape.lineTo(hw, hh);
-		shape.lineTo(-hw, hh);
-		shape.closePath();
-		const hole = new THREE.Path();
-		hole.moveTo(-hw + t, -hh + t);
-		hole.lineTo(-hw + t, hh - t);
-		hole.lineTo(hw - t, hh - t);
-		hole.lineTo(hw - t, -hh + t);
-		hole.closePath();
-		shape.holes.push(hole);
-		const o = new THREE.Mesh(new THREE.ShapeGeometry(shape), hintMaterial);
+		// One frame per panel, built with it, rewritten in place (QA M-4).
+		const o = this._hint;
+		setFrame(o.geometry, hw, hh, t);
 		o.name = `${this._mesh.name || 'UI_Panel'}_Hint_${id}`;
-		o.position.set(
-			(b.x + b.w / 2) * k - this.width / 2,
-			this.height / 2 - (b.y + b.h / 2) * k,
-			OUTLINE_LIFT * 1.5,
-		);
-		o.renderOrder = 12;
-		o.raycast = () => {};
-		this._mesh.add(o);
-		this._hint = o;
+		o.position.set((b.x + b.w / 2) * k - this.width / 2, this.height / 2 - (b.y + b.h / 2) * k, OUTLINE_LIFT * 1.5);
+		o.visible = true;
 	}
 
 	/** Wipe canvas + button list. Call before redrawing. */
@@ -224,18 +267,42 @@ export class Panel {
 		this.hintedButton = null;
 		this.buttons = [];
 		this.ctx.clearRect(0, 0, this.canvasW, this.canvasH);
-		for (const o of this._outlines.values()) o.visible = false;
+		this._outline.visible = false;
+		this._outlines.clear();
 	}
 
 	/** Opaque body with an inset border (UI-32: alpha 1 under text). */
 	drawBackground(color = COLORS.ink, borderColor = null) {
 		const ctx = this.ctx;
+		if (this.theme === 'light') {
+			this.drawCard(this.canvasH, color);
+			return;
+		}
 		ctx.fillStyle = color;
 		ctx.fillRect(0, 0, this.canvasW, this.canvasH);
 		if (borderColor) {
 			ctx.strokeStyle = borderColor;
 			ctx.lineWidth = 2;
 			ctx.strokeRect(1, 1, this.canvasW - 2, this.canvasH - 2);
+		}
+	}
+
+	/**
+	 * Light theme card (UI_RULES V.6): rounded rectangle of height `h`
+	 * (canvas px, from the top) in Panel Ink with a thin border; the rest of
+	 * the canvas stays transparent (alpha-tested away).
+	 */
+	drawCard(h = this.canvasH, color = COLORS.ink) {
+		const ctx = this.ctx;
+		const bw = Math.max(1.5, this.degPx(PANEL_STYLE.borderDeg));
+		const r = this.degPx(PANEL_STYLE.radiusDeg);
+		roundRectPath(ctx, bw / 2, bw / 2, this.canvasW - bw, h - bw, r);
+		ctx.fillStyle = color;
+		ctx.fill();
+		if (COLORS.border) {
+			ctx.strokeStyle = COLORS.border;
+			ctx.lineWidth = bw;
+			ctx.stroke();
 		}
 	}
 
@@ -261,18 +328,23 @@ export class Panel {
 	 *
 	 * @param {{ id: string, label: string, sublabel?: string,
 	 *   x: number, y: number, w: number, h: number, font?: string,
-	 *   onClick: (controller: object|null) => void }} def
+	 *   onClick: (controller: object|null) => void, radius?: number }} def
+	 *   `radius` (px): the corner radius of a target that is no button (a
+	 *   picture card: QA M-2, a pill as tall as a card is an oval)
 	 */
-	drawButton({ id, label, sublabel, x, y, w, h, font, onClick }) {
+	drawButton({ id, label, sublabel, x, y, w, h, font, onClick, primary = false, radius = undefined }) {
 		const ctx = this.ctx;
-		roundRectPath(ctx, x, y, w, h, Math.min(12, h / 6));
-		ctx.fillStyle = COLORS.raised;
+		const light = this.theme === 'light';
+		// Light theme (V4 Lagoon, V4-DESIGN-SPEC 2.2): PILLS; PRIMARY = Lagoon
+		// fill, SECONDARY = raised fill, both with the Accent Deep rim, ink word.
+		roundRectPath(ctx, x, y, w, h, radius !== undefined ? radius : light ? h / 2 : Math.min(12, h / 6));
+		ctx.fillStyle = light && primary ? COLORS.accent : COLORS.raised;
 		ctx.fill();
 		ctx.strokeStyle = COLORS.cyan;
-		ctx.lineWidth = Math.max(2, this.degPx(0.15));
+		ctx.lineWidth = Math.max(2, this.degPx(PANEL_STYLE.rimDeg));
 		ctx.stroke();
 
-		ctx.fillStyle = COLORS.text;
+		ctx.fillStyle = light && primary ? COLORS.onAccent : COLORS.text;
 		ctx.font = font || this.font('TITLE').css;
 		ctx.textAlign = 'center';
 		ctx.textBaseline = 'middle';
@@ -308,50 +380,29 @@ export class Panel {
 		};
 	}
 
+	/** The hover outline's rectangle of button `id` (canvas px). ONE
+	 *  outline mesh per panel (one button is hovered at a time), created
+	 *  with the panel and rewritten in place when shown: no geometry is
+	 *  ever created or disposed after construction (QA M-4 / xr fix round:
+	 *  geometry counts constant across a room transition). */
 	_outlineFor(id, x, y, w, h) {
-		const key = `${id}:${x},${y},${w},${h}`;
-		let o = this._outlines.get(id);
-		if (o && o.userData.key === key) return o;
-		if (o) {
-			this._mesh.remove(o);
-			o.geometry.dispose();
-		}
-		const k = 1 / this.pxPerMetre;
-		const t = 2 * this.distance * Math.tan((OUTLINE_DEG * Math.PI) / 360);
-		const hw = (w * k) / 2 + t;
-		const hh = (h * k) / 2 + t;
-		const shape = new THREE.Shape();
-		shape.moveTo(-hw, -hh);
-		shape.lineTo(hw, -hh);
-		shape.lineTo(hw, hh);
-		shape.lineTo(-hw, hh);
-		shape.closePath();
-		const hole = new THREE.Path();
-		hole.moveTo(-hw + t, -hh + t);
-		hole.lineTo(-hw + t, hh - t);
-		hole.lineTo(hw - t, hh - t);
-		hole.lineTo(hw - t, -hh + t);
-		hole.closePath();
-		shape.holes.push(hole);
-		o = new THREE.Mesh(new THREE.ShapeGeometry(shape), this._outlineMaterial);
-		o.name = `${this._mesh.name || 'UI_Panel'}_Hover_${id}`;
-		o.position.set(
-			(x + w / 2) * k - this.width / 2,
-			this.height / 2 - (y + h / 2) * k,
-			OUTLINE_LIFT,
-		);
-		o.visible = false;
-		o.renderOrder = 11;
-		// Not hit-testable: the interaction system raycasts the panel only.
-		o.raycast = () => {};
-		o.userData.key = key;
-		this._mesh.add(o);
-		this._outlines.set(id, o);
-		return o;
+		this._outlines.set(id, { x, y, w, h });
 	}
 
 	_showOutline(id) {
-		for (const [oid, o] of this._outlines) o.visible = oid === id;
+		const o = this._outline;
+		const r = id ? this._outlines.get(id) : null;
+		if (!r) {
+			o.visible = false;
+			return;
+		}
+		const k = 1 / this.pxPerMetre;
+		const deg = this._pressUntil > 0 ? PRESS_DEG : OUTLINE_DEG;
+		const t = 2 * this.distance * Math.tan((deg * Math.PI) / 360);
+		setFrame(o.geometry, (r.w * k) / 2 + t, (r.h * k) / 2 + t, t);
+		o.position.set((r.x + r.w / 2) * k - this.width / 2, this.height / 2 - (r.y + r.h / 2) * k, OUTLINE_LIFT);
+		o.name = `${this._mesh.name || 'UI_Panel'}_Hover_${id}`;
+		o.visible = true;
 	}
 
 	/**
@@ -379,6 +430,17 @@ export class Panel {
 		if (this.onHoverChange) this.onHoverChange(id);
 	}
 
+	/**
+	 * Pressed look (light theme; UI_RULES V.6): a thick outline round the
+	 * button for 0.18 s (geometry, no redraw), then the hover outline.
+	 */
+	pressFlash(id) {
+		if (this.theme !== 'light' || !this._outlines.has(id)) return;
+		this._pressUntil = performance.now() / 1000 + PRESS_S;
+		pressedPanels.add(this);
+		this._showOutline(id);
+	}
+
 	/** 0..1 material alpha for fades; the body is opaque again at 1. */
 	setOpacity(opacity) {
 		const a = Math.max(0, Math.min(1, opacity));
@@ -401,7 +463,8 @@ export class Panel {
 		this.buttons = [];
 		this.onHoverChange = null;
 		if (this._mesh.parent) this._mesh.parent.remove(this._mesh);
-		for (const o of this._outlines.values()) o.geometry.dispose();
+		this._outline.geometry.dispose();
+		if (this._hint) this._hint.geometry.dispose();
 		this._outlines.clear();
 		this._outlineMaterial.dispose();
 		this._mesh.geometry.dispose();

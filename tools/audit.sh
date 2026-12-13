@@ -55,13 +55,24 @@ case " $PARAMS " in
 esac
 
 TAB="$(printf '\t')"
-LOG="$ROOT/.shots/audit.log"
 JSON="$ROOT/.shots/audit.json"
-rm -f "$JSON"
+# Each run captures under its own name and only then takes the shared
+# audit.log / audit.png names: a run whose capture never started (the
+# shot lock not given within 5 minutes) must not read the PREVIOUS run's
+# [AUDIT] line from a left-over audit.log (QA 2026-12-09: a route V
+# "demo" result was the "short" run's), nor another agent's.
+OUT="audit-run-$$"
+LOG="$ROOT/.shots/$OUT.log"
+rm -f "$JSON" "$LOG" "$ROOT/.shots/$OUT.png"
 
 # shellcheck disable=SC2086  # PARAMS is a list of key=value words
-shot_out="$(bash "$ROOT/tools/shot.sh" --out audit $TIMEOUT_ARGS "$VIEW" audit=1 $PARAMS 2>&1)"
+shot_out="$(bash "$ROOT/tools/shot.sh" --out "$OUT" $TIMEOUT_ARGS "$VIEW" audit=1 $PARAMS 2>&1)"
 shot_rc=$?
+[ -f "$ROOT/.shots/$OUT.png" ] && mv -f "$ROOT/.shots/$OUT.png" "$ROOT/.shots/audit.png"
+if [ -f "$LOG" ]; then
+	mv -f "$LOG" "$ROOT/.shots/audit.log"
+	LOG="$ROOT/.shots/audit.log"
+fi
 
 if [ -f "$LOG" ]; then
 	grep -a -m 1 "^log${TAB}\[AUDIT\] " "$LOG" | sed 's/^.*\[AUDIT\] //' > "$JSON"

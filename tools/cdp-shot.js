@@ -326,6 +326,10 @@ async function main() {
 				sawPrefix = true;
 				resolveReady('prefix');
 			}
+			// src/index.js logs this when the dev boot (or its audit) threw:
+			// no [SHOT_READY] can follow, so do not wait out the --timeout
+			// (a dev=play audit waited 15 minutes for nothing, QA 2026-12-09).
+			if (opts.waitFor && !sawPrefix && text.indexOf('[PAGE_ERROR] dev boot failed') === 0) resolveReady('page-error');
 		} else if (message.method === 'Runtime.exceptionThrown') {
 			const d = p.exceptionDetails || {};
 			const description = d.exception && d.exception.description ? d.exception.description : d.text;
@@ -412,7 +416,9 @@ async function main() {
 	const shot = await sendWithin(STEP_MS, 'Page.captureScreenshot', { format: 'png' }, sessionId);
 	fs.writeFileSync(opts.png, Buffer.from(shot.data, 'base64'));
 
-	if (why === 'timeout') {
+	if (why === 'page-error') {
+		finish(3, `the dev boot failed (console "[PAGE_ERROR] dev boot failed"): no "${opts.waitFor}" line can follow`);
+	} else if (why === 'timeout') {
 		finish(3, opts.waitFor
 			? `timeout: no console line starting with "${opts.waitFor}" within ${opts.timeout} ms (load event ${loadFired ? 'fired' : 'never fired'})`
 			: `timeout: load event did not fire within ${opts.timeout} ms`);

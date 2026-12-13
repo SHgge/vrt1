@@ -1,51 +1,53 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 03:46 +0800 | HEAD at update: e953e20 (+ this commit) | Branch: dev
+Updated: 2026-12-13 19:10 +0800 | HEAD at update: 0bee9fa (+ this commit) | Branch: dev
 
 ## Now
+LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
+Route V (`?preview=1&u02=1`) with the hands beats (`&hands=1`, short `&route=hands`) is READY TO RELEASE (D-062).
 
-LIVE on GitHub Pages (owner merged PR #1, #2, #3): https://shgge.github.io/vrt1/ = Scenes 0-1;
-https://shgge.github.io/vrt1/?preview=1 = Scenes 0-5 preview (29a28e1). Owner's presentation (2026-12-04 16:00) is past; owner's
-headset test pending; GATE 2 owed. Phase 3 in parallel (D-013): docs/agent/tasks/T-006-phase3-scenes-2-5.md;
-Wave 3A DONE (all APIs: docs/agent/tasks/T-006-api-notes.md); 3B Scenes 2-3 preview DONE. Reviews: bio visuals ace7a7c
-(blockers fixed 34bbe53 / 7c5c630). T-005 in review (device checks). Closed: T-003, T-004.
-T-006 step 3 (Wave 3C) DONE: QA 5ace60f -> fix rounds 1-4 (last e953e20) -> QA recheck 026f7e3 PASS-WITH-DEVICE-CHECK.
-  On e953e20 (clean tree): check GREEN; audit preview main 23/23, student main 17/17; perf of=play preview=1 GREEN,
-  39/40 programs, every state reached. Decisions D-014..D-017. Device checks DC-023..039 queued.
-  Small owed: bio to note S2-07 one-line card (D-015) and S5-01 2-line label; flatten 0.8 ruling with DC-037.
-NEXT: step 4 = release for the owner (needs the owner's OK to push) + device checks + GATE 3 summary.
-- biomedical Scenes 4-5 review DONE e03b0e9 (nothing false; angiogram openings M-1, strip follows the exhibit R-3).
-- Teacher text (Mongolian, scene by scene): owner wants only a PDF -> exported to ~/Desktop/Sudasny_dotor_VR_hicheel_bagshid.pdf
-  (8 pages, checked). The Claude Doc was deleted at the owner's request (15:1x); the PDF is the only copy.
-
-## Uncommitted work expected
-
-- Why uncommitted: nothing of ours. MASTER_PROMPT.md trailing newline and st1/st2.txt are not ours.
-  dropped by someone else, left alone. st1/st2.txt = scratch, not ours.
-- Snapshots: refs/wip/20261205-031044 (artist round 3 + round 4 mid-edit), refs/wip/20261204-172800, refs/wip/20261204-130216 (4-5 / fixes),  refs/wip/20261204-082302, refs/wip/20261204-003549, refs/wip/20261203-222127, refs/wip/20261203-195101.
+MODEL ROUTING (D-061, binding): docs/agent/MODEL_ROUTING.md + CLAUDE.md. Main session on Opus, fast mode off; agents have
+  a `model:`; Fable only by explicit override; at most 3 agents at once; hand-backs in .claude/state/handbacks/.
+RELEASE TODAY (D-062): ALL GATES GREEN at 0bee9fa:
+  - check.sh GREEN; route audits: hands=1 route=hands hs=world 36/36, hands=1 route=main hs=world 36/36, route=main 27/27.
+  - perf.sh --prod --state shell: GREEN, student JS gzip 501,086 <= 505,000; headset path 2,303,769 <= 2,400,000.
+  - bio release read docs/reviews/bio-2026-12-13-hands-phase2-release-read.md: H5 PASS, H6 PASS, H7 PASS WITH FIX (fixed 4682e24).
+  - Branch release/2026-12-13 cut from dev (local). WAITING: the owner's push OK, then a PR to main the owner merges.
+T-012 (D-060) done except the headset check: docs/agent/tasks/T-012-hands-phase2.md (all four steps ticked).
+HEADSET TEST: DEV_PORT=8082 bash tools/dev.sh start (main tree). Links: `?preview=1&u02=1&hands=1&route=hands`, `...&hands=1`.
 
 ## Next (ordered)
 
-1. Each 3A hand-back: verify, commit, route APIs to the lesson-designer.
-2. After round 2: qa-verifier re-run; then offer the owner a release (push needs the owner's OK).
-3. Wave 3B integration, 3C reviews, device checks, release for GATE 3.
+1. Owner's push OK -> `git push -u origin release/2026-12-13`, open PR release/2026-12-13 -> main (owner merges).
+2. After the deploy: open the live links on the headset (adult first, D-047): DC-092..DC-099.
+3. Not proven by audit: the hand-played H6 wipe path (TIME.fbr.5 -> .6) needs a `handstub=1` run (qa hand-back).
+4. Stopgap to replace: u02-lesson.js hides the section blood by name (Model_Cutaway_Flow) for the H7 embolus picture;
+   xr should add world.cut.setFlowHidden(on). V4 W6-02 lacks NOTE.note.34 too (bio R-4 note).
+5. Later: H3, H4, H9, H10, H11; narration; the teacher's read of SCRIPT 45-47 (rows still PROV).
+
+## Uncommitted work expected
+
+- None of ours. Not ours, leave alone: MASTER_PROMPT.md, st1.txt, st2.txt, src/lesson/emergency.js (final newline).
+- No agent is running (agents-running marker removed).
+
+## Open risks the owner accepts by releasing
+
+- SCRIPT 45-47 rows are PROV (no biology teacher / physician read yet, D-025 item 6).
+- No adult headset check of hands=1 (D-047); frame time on the Quest is not measured (perf counts bytes only).
 
 ## Waiting on user
 
-- Headset test of https://shgge.github.io/vrt1/ (steps given in chat). DC-021 / DC-022 still open.
-- Any push needs the owner's OK; agents never push or merge main. Later releases: release/* branch, owner merges.
-- Later: BACKLOG H-22 realistic heart.
+- Push OK for release/2026-12-13; the headset try of `hands=1`; review of D-056..D-062; narration; the teacher's read.
 
 ## Do not
 
-- Never commit on or push to main. No student-facing medical text or number without a FACTS row and
-  biomedical-content-expert review; strings come from SCRIPT only. Never call a headset-only fact verified.
+- Never commit on or push to main. No student-facing medical text or number without a FACTS row and bio review.
+- Never copy, trace, embed or commit the teacher's pptx pictures (.claude/state/teacher-ppt/) or yt-ref stills.
+- No CC BY-SA/NC/ND assets. Never `pkill -f cdp-shot.js`. Never delete headset reports in .claude/state/device-reports/.
 
 ## Environment notes
 
-- Node: ~/.local/opt/node-v20.20.2-darwin-arm64 (tools/*.sh source tools/env.sh). Dev server: bash tools/dev.sh start;
-  LAN address from `bash tools/dev.sh status` (it changes: 192.168.2.15 / 192.168.0.15 / 172.20.10.4). Live reload off.
-- origin = https://github.com/SHgge/vrt1.git (public); main had a GitHub-made README commit, joined in f353ddf / 4552927.
-  No gh CLI; push works (osxkeychain). Pages: GitHub Actions on push to main.
-- Verify a set alone: git worktree add <scratch> HEAD, copy the set, symlink node_modules, bash tools/check.sh.
-- Headset reports: .claude/state/device-reports/ (never delete headset files); copies in device-reports-headset/.
+- Node: ~/.local/opt/node-v20.20.2-darwin-arm64 (source tools/env.sh). Dev server: bash tools/dev.sh start|status (8081).
+- Byte gate = bash tools/perf.sh --prod (v/ route-V bundle); in a worktree set DEV_PORT so it has its own server and lock.
+- Verify a file set alone: worktree of HEAD + the set + node_modules symlink, then bash tools/check.sh.
+- Agents cannot be resumed across accounts or after a limit stop: brief a fresh one from the tree and the hand-back file.

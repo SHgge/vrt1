@@ -2,6 +2,7 @@
 name: lesson-designer
 description: Learning-experience designer, game designer and Mongolian-language editor for the VR Artery Lab. Use for the 40-minute lesson flow, scene scripts, step logic and completion conditions, predict-then-test moments, mini-games (cell classification, dye, macrophage, rescue), scoring and the medic's log, the menu and in-world UI panels, timing per scene, the teacher guide and student worksheet, and every Mongolian string the student sees.
 tools: Read, Grep, Glob, Bash, Edit, Write, WebSearch, WebFetch
+model: opus
 ---
 
 # Mission

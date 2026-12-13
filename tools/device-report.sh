@@ -701,7 +701,7 @@ if (shown.kind === 'fps') {
 		['read-out line 1', lines[0] || missing],
 		['read-out line 2', lines[1] || missing],
 		['read-out line 3', lines[2] || missing],
-		['report number', `${scalar(report.sequence)} of at most 10, ${scalar(report.sessionSeconds)} s into the session`],
+		['report number', `${scalar(report.sequence)} of at most ${scalar(report.reportMax === undefined ? 10 : report.reportMax)}, ${scalar(report.sessionSeconds)} s into the session${report.trigger === 'motion-window-end' ? ' (sent because a motion window closed)' : ''}`],
 		['session frame rate', pick('timing.frameRate')],
 		['settle', settleText(get(report, 'timing.settle'))],
 		['window', `${scalar(pick('timing.windowMs'))} ms`],
@@ -713,8 +713,106 @@ if (shown.kind === 'fps') {
 		['draw calls / triangles', `${scalar(pick('render.calls'))} / ${scalar(pick('render.triangles'))} (previous frame, both eyes)`],
 		errorRow,
 	]);
-	rest(['kind', 'lines', 'timing', 'sequence', 'sessionSeconds', 'collectedAt', 'collectionErrors']);
+	motionWindowRows();
+	rest(['kind', 'lines', 'timing', 'sequence', 'sessionSeconds', 'collectedAt', 'collectionErrors', 'motionWindows', 'trigger', 'reportMax']);
 	finish(0);
+}
+
+/**
+ * Motion windows (src/render/motion-window.js via src/dev/fps-hud.js; PERF_BUDGET D.7 V-R6, D.8 AP-3): every
+ * window of the SAME page load (same pageLoadedAt and sender, any fps report of it), the newest record of each
+ * window kept, oldest first. A report keeps at most 8 windows; the merge recovers the ones it has overwritten.
+ */
+/**
+ * The ride-hitch diagnostics of one window (src/render/motion-window.js, render review 2026-12-10 part 3.3):
+ * when the longest interval ended, renderer.info resource changes inside the window, and whether the longest
+ * interval followed one. Reports from before 37656a0 lack them: said so, never guessed.
+ */
+function windowDiagnostics(w) {
+	if (w.resourceChanges === undefined && w.maxAtMs === undefined && w.maxAfterChange === undefined)
+		return '; diagnostics: not in this report (sent before 37656a0)';
+	const at = typeof w.maxAtMs === 'number' && w.maxAtMs >= 0 ? `${(w.maxAtMs / 1000).toFixed(3)} s after the window opened` : 'no interval yet';
+	const rc = typeof w.resourceChanges === 'number' ? `${w.resourceChanges}${w.resourceChanges > 0 ? ' (V-R5 wants 0)' : ''}` : scalar(w.resourceChanges);
+	const after = w.maxAfterChange === true ? 'YES (the longest frame was a compile / first-upload frame)' : w.maxAfterChange === false ? 'no' : scalar(w.maxAfterChange);
+	return `; longest at ${at}; resourceChanges ${rc}; longest after a change: ${after}`;
+}
+
+/**
+ * renderer.info counts (report.render: geometries / programs / textures) of the newest report of this page load
+ * sent BEFORE the window opened and the oldest sent AFTER it closed (DC-070: "render.geometries the same before
+ * and after the ride"). Report times are sessionSeconds; the window's are sessionS + durationS.
+ */
+function resourcesAround(w, entries) {
+	if (!(typeof w.sessionS === 'number') || w.open !== false) return '';
+	const end = w.sessionS + (Number(w.durationS) || 0);
+	const timed = entries
+		.map((e) => e.report)
+		.filter((r) => isObj(r) && typeof r.sessionSeconds === 'number' && isObj(r.render))
+		.sort((a, b) => a.sessionSeconds - b.sessionSeconds);
+	let before = null;
+	let after = null;
+	for (const r of timed) {
+		if (r.sessionSeconds <= w.sessionS) before = r;
+		else if (r.sessionSeconds >= end && !after) after = r;
+	}
+	const counts = (r) => `geometries ${scalar(r.render.geometries)} / programs ${scalar(r.render.programs)} / textures ${scalar(r.render.textures)} (report at ${scalar(r.sessionSeconds)} s)`;
+	if (!before || !after) return `; render counts around the window: ${before ? '' : 'no report before it'}${!before && !after ? ', ' : ''}${after ? '' : 'no report after it'}`;
+	const keys = ['geometries', 'programs', 'textures'];
+	const diff = keys.filter((k) => before.render[k] !== after.render[k]);
+	return `; render before ${counts(before)}, after ${counts(after)}: ${diff.length ? `CHANGED (${diff.join(', ')})` : 'same'}`;
+}
+
+function motionWindowRows() {
+	const mw = report.motionWindows;
+	heading('motion windows (approach glides, rides) - PERF_BUDGET D.8 AP-3 / D.7 V-R6');
+	if (mw === undefined) {
+		print(`${UNAVAILABLE}: a report from before the motion-window read-out existed`);
+		return;
+	}
+	if (!isObj(mw) || !Array.isArray(mw.list)) {
+		print(`${UNAVAILABLE}: motionWindows is not an object with a list`);
+		return;
+	}
+	const rules = isObj(mw.rules) ? mw.rules : {};
+	const page = report.pageLoadedAt;
+	const same = chosen.filter(
+		(e) => !e.broken && e.label === shown.label && e.sender.address === shown.sender.address && isObj(e.report) && e.report.pageLoadedAt === page && isObj(e.report.motionWindows) && Array.isArray(e.report.motionWindows.list),
+	);
+	const byKey = new Map();
+	for (const e of same.indexOf(shown) >= 0 ? same : same.concat([shown]))
+		for (const w of e.report.motionWindows.list) if (isObj(w)) byKey.set(`${w.id}@${w.startS}`, w);
+	const list = [...byKey.values()].sort((a, b) => (Number(a.startS) || 0) - (Number(b.startS) || 0));
+	table([
+		['rules', `missed / frames < ${scalar(rules.missedRatioBelow)}; longest interval < ${scalar(rules.longestIntervalBelowPeriods)} periods; p95 <= ${scalar(rules.p95AtMostPeriods)} periods (${scalar(rules.source)})`],
+		['judged on', shown.label === 'DEVICE' ? scalar(rules.judgedOn) : `${shown.label}: INFO only, not a headset result`],
+		['merged from', `${same.length} fps report(s) of this page load (${scalar(page)})`],
+	]);
+	if (!list.length) {
+		print('no motion window recorded in this page load (no approach glide or ride has started)');
+		return;
+	}
+	const rows = list.map((w) => [
+		`${scalar(w.id)} at ${w.sessionS === undefined || w.sessionS === null ? `page ${scalar(w.startS)}` : `session ${scalar(w.sessionS)}`} s`,
+		`${scalar(w.verdict)}: ${scalar(w.durationS)} s, ${scalar(w.frames)} frames, missed ${scalar(w.missed)} (ratio ${scalar(w.missedRatio)}), longest ${scalar(w.maxIntervalMs)} ms = ${scalar(w.maxPeriods)} P, p95 ${scalar(w.p95Periods)} P, period ${scalar(w.periodMs)} ms, pauses ${scalar(w.pauses)}` +
+			(Array.isArray(w.failing) && w.failing.length ? `; failing: ${w.failing.join('; ')}` : '') +
+			(w.note ? `; NOTE ${scalar(w.note)}` : '') +
+			windowDiagnostics(w) +
+			resourcesAround(w, same.indexOf(shown) >= 0 ? same : same.concat([shown])),
+	]);
+	table(rows);
+	const changed = list.filter((w) => typeof w.resourceChanges === 'number' && w.resourceChanges > 0);
+	if (changed.length)
+		print(
+			`WARNING (V-R5): ${changed.length} window(s) changed renderer.info programs / geometries / textures while the world moved (${changed.map((w) => `${scalar(w.id)} ${w.resourceChanges}x`).join(', ')}): a compile or first upload inside the window; DC-070 wants resourceChanges 0`,
+		);
+	const closed = list.filter((w) => w.open === false);
+	const fails = closed.filter((w) => w.pass === false);
+	const open = list.length - closed.length;
+	print(
+		`SUMMARY: ${closed.length} closed window(s), ${closed.length - fails.length} pass, ${fails.length} fail` +
+			(open ? `, ${open} still open (partial, not judged)` : '') +
+			(shown.label === 'DEVICE' ? '' : ' - EMULATOR numbers: INFO only'),
+	);
 }
 
 // xrinfo (and sweep, until it has a view of its own: rows simply say "not in the report")

@@ -32,6 +32,7 @@
  */
 import {
 	COLORS,
+	PANEL_STYLE,
 	SHELL_RADIUS,
 	baselineIn,
 	classFont,
@@ -40,6 +41,7 @@ import {
 	measureLine,
 	placeOnShell,
 	roundRectPath,
+	withPalette,
 } from './text.js';
 import { fontReady, fontStatus } from './font.js';
 import { Panel } from './panel.js';
@@ -68,6 +70,8 @@ export const MARGIN = 1;
 const BUTTON_MIN = 8;
 const BUTTON_PAD = 1;
 const BUTTON_GAP = 1.5;
+/** Light theme: the minimum width of a PRIMARY button (UI_RULES V.6). */
+export const PRIMARY_MIN_DEG = 11;
 
 export function whenFont(fn) {
 	if (fontStatus().settled) fn();
@@ -123,7 +127,10 @@ export function drawButtonRow(panel, buttons, top, onPress, fit) {
 	for (const b of buttons) {
 		const lw = measureLine(ctx, b.label, title);
 		labels += lw;
-		const w = Math.max(D * BUTTON_MIN, lw + 2 * D * BUTTON_PAD);
+		// Light theme (UI_RULES V.6): a primary button is at least 11
+		// degrees wide, so the go / next button is never the smaller one.
+		const minW = panel.theme === 'light' && b.side !== 'left' ? PRIMARY_MIN_DEG : BUTTON_MIN;
+		const w = Math.max(D * minW, lw + 2 * D * BUTTON_PAD);
 		const x = b.side === 'left' ? blockL : blockR - w;
 		panel.drawButton({
 			id: b.id,
@@ -133,6 +140,9 @@ export function drawButtonRow(panel, buttons, top, onPress, fit) {
 			w,
 			h: D * 4.5,
 			font: title.css,
+			// Light theme: the page-turn / go button (right) is PRIMARY, a
+			// back or alternative button (left) secondary (UI_RULES V.6).
+			primary: b.side !== 'left',
 			onClick: (controller) => onPress && onPress(b.id, controller),
 		});
 	}
@@ -154,6 +164,26 @@ export function drawButtonRow(panel, buttons, top, onPress, fit) {
 			),
 		);
 	}
+}
+
+/**
+ * A picture on a panel. Light theme (UI_RULES V.6): the pictures were made
+ * for the dark panel, so they are drawn in a dark rounded WELL with the
+ * dark palette; dark theme: drawn as before.
+ */
+export function drawPicture(p, picture, rect) {
+	if (p.theme !== 'light') {
+		picture.draw(p.ctx, rect, p);
+		return;
+	}
+	const ctx = p.ctx;
+	ctx.save();
+	roundRectPath(ctx, rect.x, rect.y, rect.w, rect.h, Math.min(p.degPx(PANEL_STYLE.wellRadiusDeg), rect.h / 4));
+	ctx.fillStyle = COLORS.well;
+	ctx.fill();
+	ctx.clip();
+	withPalette('dark', () => picture.draw(ctx, rect, p));
+	ctx.restore();
 }
 
 export function baseHandle(panel, render) {
@@ -384,6 +414,7 @@ function drawCaptionButton(p, button, top, h, onPress) {
 		w,
 		h,
 		font: title.css,
+		primary: true,
 		onClick: (controller) => onPress && onPress(button.id, controller),
 	});
 }
@@ -522,7 +553,7 @@ export function createFigurePage({
 		ctx.beginPath();
 		ctx.rect(rect.x, rect.y, rect.w, rect.h);
 		ctx.clip();
-		c.picture.draw(ctx, rect, p);
+		drawPicture(p, c.picture, rect);
 		ctx.restore();
 		if (c.foot) drawFoot(p, rect, c.foot, fit);
 		let top = rect.y + rect.h + D * 0.6;
@@ -716,7 +747,7 @@ export function createLabelStrip({
 
 /** The four drawn icons of the strip (no glyphs, UI-37), line width >= 0.15
  *  degree (UI-80). */
-function drawIcon(ctx, kind, x, y, s, lw) {
+export function drawIcon(ctx, kind, x, y, s, lw) {
 	ctx.save();
 	ctx.strokeStyle = COLORS.cyan;
 	ctx.fillStyle = COLORS.cyan;
@@ -838,20 +869,21 @@ export function createControlBar({
 }
 
 /** Icon and word of one bar target inside { x, w, h } (canvas px, square
- *  px with D px per degree). Returns its fit record (C.2a budget 10). */
-function drawBarLabel(ctx, rect, icon, word, title, D, pxPerMetre) {
-	const iconS = D * BAR_ICON_DEG;
+ *  px with D px per degree). Returns its fit record (C.2a budget 10).
+ */
+function drawBarLabel(ctx, rect, icon, word, title, D, pxPerMetre, m = BAR_METRICS) {
+	const iconS = D * m.icon;
 	const iy = (rect.h - iconS) / 2;
 	const ix =
 		rect.iconSide === 'left'
-			? rect.x + D * BAR_PAD_DEG
-			: rect.x + rect.w - D * BAR_PAD_DEG - iconS;
+			? rect.x + D * m.pad
+			: rect.x + rect.w - D * m.pad - iconS;
 	drawBarIcon(ctx, icon, ix, iy, iconS, Math.max(2, D * 0.2));
 	const base = baselineIn(0, rect.h, title);
-	const room = rect.w - D * (BAR_PAD_DEG + BAR_END_PAD_DEG) - iconS - D * 0.5;
+	const room = rect.w - D * (m.pad + m.endPad) - iconS - D * m.gap;
 	if (rect.iconSide === 'left')
-		drawLine(ctx, word, ix + iconS + D * 0.5, base, title);
-	else drawLine(ctx, word, ix - D * 0.5, base, title, { align: 'right' });
+		drawLine(ctx, word, ix + iconS + D * m.gap, base, title);
+	else drawLine(ctx, word, ix - D * m.gap, base, title, { align: 'right' });
 	const k = 1000 / pxPerMetre;
 	const width = measureLine(ctx, word, title);
 	return {
@@ -862,6 +894,10 @@ function drawBarLabel(ctx, rect, icon, word, title, D, pxPerMetre) {
 		fits: width <= room * FIT_SHARE,
 	};
 }
+
+/** Bar label metrics in degrees (UI-50, C.2a budget 10). Route V's split
+ *  bar (and its smaller metrics) left with D-054: src/core/handle.js. */
+const BAR_METRICS = Object.freeze({ icon: BAR_ICON_DEG, pad: BAR_PAD_DEG, endPad: BAR_END_PAD_DEG, gap: 0.5 });
 
 /**
  * The label drawer for src/core/control-bar.js (`drawLabels(ctx, layout)`;
@@ -879,7 +915,7 @@ export function createBarLabelDrawer(words, quad = {}) {
 	const widthM = quad.widthM || 2 * distance * Math.tan((24 * Math.PI) / 180);
 	const heightM = quad.heightM || degToMetres(4.5, distance);
 	const icons = { menu: 'list', calm: 'pause', skip: 'skip' };
-	return (ctx, layout) => {
+	return (ctx, layout) => withPalette('dark', () => {
 		const pxPerMetre = layout.width / widthM;
 		const sy = layout.height / heightM / pxPerMetre;
 		const surface = { pxPerMetre, distance };
@@ -904,10 +940,10 @@ export function createBarLabelDrawer(words, quad = {}) {
 		}
 		ctx.restore();
 		return fit;
-	};
+	});
 }
 
-function drawBarIcon(ctx, kind, x, y, s, lw) {
+export function drawBarIcon(ctx, kind, x, y, s, lw) {
 	ctx.save();
 	ctx.strokeStyle = COLORS.text;
 	ctx.fillStyle = COLORS.text;

@@ -113,11 +113,14 @@ camera or the world) → main session commits.
 
 - The student is seated or standing still inside a cockpit whose frame never moves. No artificial locomotion.
 - Scale and scene changes are world fades with the cockpit still and visible: never a flight, never a visible zoom. The
-  camera never rolls or turns by itself.
+  camera never rolls or turns by itself. Exception by the owner (D-047, route V only): an eased world approach to the
+  heart and a real capsule ride, with a still near frame, Calm view ending motion, a fade-only preset and an adult
+  headset check before student release.
 - Moving cells are slow and sparse in front of a stationary wall (limits RC-05 / RC-06 of `docs/agent/UI_RULES.md`); fast
   content appears only hazed or on a cockpit screen. No vignette. A one-press "Calm view" stops all motion in every scene.
 - Every scene always shows "Back to menu", "Calm view" and "Skip step"; every step completes only by a deliberate student
-  action. There is no remote teacher control (no server): the teacher uses link presets, spoken commands and the teacher page.
+  action. Route V (D-053/D-054): one always-visible pause handle replaces the bar; one press (or a thumb button) is Calm and
+  opens the pause panel with Skip and Back; Skip also appears by itself when a step waits. There is no remote teacher control (no server): the teacher uses link presets, spoken commands and the teacher page.
 - Text: minimum angular size, line width and contrast as defined in `docs/agent/UI_RULES.md` (sizes in degrees, checked
   against the measured 15.2 px per degree of the headset); legible for a seated child (eye height ~1.1–1.35 m). Legibility
   itself is a device check (DC-UI-01), never assumed from a desktop screenshot.

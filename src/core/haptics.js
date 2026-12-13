@@ -8,7 +8,9 @@
  * is never the only cue; the lesson is complete without haptics.
  *
  * API:
- *   pulse(controller, strength, durationMs) -> boolean   (unchanged)
+ *   pulse(controller, strength, durationMs, countAs?) -> boolean
+ *                                           (`countAs`: also counted under
+ *                                           that event name; the hands layer)
  *   haptic(event, controller, progress?)    -> boolean   one row of HAPTICS
  *   hapticAll(event, controllers)           -> number    every tracked one
  *   getHapticCounts()                       requested pulses per event (dev)
@@ -27,6 +29,16 @@ export const HAPTICS = {
 	complete: { strength: 0.6, ms: 40, double: 120 },
 	calm: { strength: 0.4, ms: 60 },
 	continueReady: { strength: 0.4, ms: 60 },
+	// The hands layer (`hands=1`, D-056, UI_RULES J.23; src/core/hands.js).
+	// `near`: a grabbable lights up beside the hand (rate-limited like
+	// hover); `grab`: it is taken; `touch`: the fingertip pokes a touchable;
+	// `lub` / `dub`: the two pulses of one heartbeat in the hand that holds
+	// the heart (scaled by the caller's strength). All EXTRAPOLATION: DC-092.
+	near: { strength: 0.15, ms: 12 },
+	grab: { strength: 0.6, ms: 35 },
+	touch: { strength: 0.5, ms: 25 },
+	lub: { strength: 0.9, ms: 60 },
+	dub: { strength: 0.55, ms: 45 },
 };
 
 /** UI-66: at most 4 hover pulses per second per hand. */
@@ -36,6 +48,7 @@ const MAX_PULSE_MS = 100;
 
 const counts = {};
 const lastHover = new WeakMap();
+const lastNear = new WeakMap();
 const lastHold = new WeakMap();
 
 function actuatorOf(controllerObject) {
@@ -53,7 +66,7 @@ function actuatorOf(controllerObject) {
  * @param {number} [durationMs]
  * @returns {boolean} true when a pulse was requested from an actuator
  */
-export function pulse(controllerObject, strength = 0.5, durationMs = 40) {
+export function pulse(controllerObject, strength = 0.5, durationMs = 40, countAs = null) {
 	const actuator = actuatorOf(controllerObject);
 	if (!actuator) return false;
 	const result = actuator.pulse(
@@ -61,6 +74,7 @@ export function pulse(controllerObject, strength = 0.5, durationMs = 40) {
 		Math.min(MAX_PULSE_MS, durationMs),
 	);
 	if (result && typeof result.catch === 'function') result.catch(() => {});
+	if (countAs) counts[countAs] = (counts[countAs] || 0) + 1;
 	return true;
 }
 
@@ -74,10 +88,11 @@ export function haptic(event, controllerObject, progress = 0) {
 	const row = HAPTICS[event];
 	if (!row || !controllerObject) return false;
 	const now = performance.now();
-	if (event === 'hover') {
-		const last = lastHover.get(controllerObject) || -Infinity;
+	if (event === 'hover' || event === 'near') {
+		const map = event === 'hover' ? lastHover : lastNear;
+		const last = map.get(controllerObject) || -Infinity;
 		if (now - last < HOVER_MIN_GAP_MS) return false;
-		lastHover.set(controllerObject, now);
+		map.set(controllerObject, now);
 	}
 	let strength = row.strength;
 	if (event === 'hold') {

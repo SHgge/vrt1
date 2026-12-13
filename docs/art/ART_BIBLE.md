@@ -7,6 +7,16 @@ Follow-up of 2026-12-03 (T-004 step 10): the UI_RULES rulings (380bd76, its J.6 
 point is closed or moved to J.2; pixel sizes use the MEASURED eye buffer (about 15.2 px per degree horizontally and
 13.3 vertically straight ahead, PB C note 1 and open point 15), not R3's 18.3; the stage of wall work is 4.2-6.1 m
 (UI-17) with the nearer forms of A.4; the M4 outcome (PB D.1, D.2) replaces "until the sweep". Marked "(T-004/10)".
+Update 02 (2026-12-07, T-008, D-036): part V adds the bright minimal room, the transparent standing body with its
+vessels and the life-size E-003 heart, the zoom levels by fades, and the red-cell ride; V.0 lists what it amends. Round 1,
+not reviewed.
+Update 01 (2026-12-05, T-007, D-018 / D-019): part K adds the model room, the cutaway LAD model, the two hearts and the
+magnifier lens, and lists in K.0 which earlier rules it supersedes or amends (D.12 Scene 0 heart, F Scene 0, G, I).
+Part K revision 2 was read by biomedical-content-expert (`docs/reviews/bio-2026-12-05-U01-round2.md`, rulings C-1..C-3,
+A-1..A-10; D-025); revision 3 applies those rulings (tag (R3)). Not reviewed for cost since revision 2. Revision 4 (tag (R4), T-007 Wave C fix round, 2026-12-05): the lens
+content as built (K.4.6: back patches, the cap in section, scale bar, cell zones; bio visual B3, QA M-7), Scene 4's tools at
+40x (K.2.8), the build kit's bins and pieces and the build plan on the model (K.2.5 state 15, K.2.11; bio B4), the heart
+spots never with NOTE.note.34 (K.3.3, K.3.5, K.3.6, X-32; bio m-6). Not yet re-reviewed.
 
 Reviews applied: `docs/reviews/bio-2026-12-03-ART_BIBLE-S1.md` (findings SH-01 to SH-05, AB-01 to AB-23, its answers 5.1 to
 5.4) and `docs/reviews/render-2026-12-03-ART_BIBLE.md` (findings 1 to 17), with `docs/agent/PERF_BUDGET.md` (binding),
@@ -1299,6 +1309,7 @@ Conventions that every sheet relies on (so they are not repeated):
    with the legend WITHOUT the scar entry (and its fixed illustration label); page 2 adds the stipple and the entry
    "scar (later)", its first use. So the diagram is drawn twice from one atlas: legend of three entries, legend of
    four; page 1 draws NO scar at all (no stipple, no entry, no scar shape: the dead part is cross-hatched only). The jury demo shows page 1 only.
+   (Update 01: the Scene 0 heart below is SUPERSEDED by the two beating hearts of K.3; the wedge diagram stays.)
    Scene 0 heart: a football-sized "classroom anatomical model" beyond the UI shell (UI-42): a painted-plaster look,
    arteries as raised tubes, the lesson's artery selectable and named `[F-027]`; no territory is painted on it. It is
    a model of a heart, on purpose, and it does not beat: the heartbeat is the needle of the patient monitor (D.14).
@@ -1626,6 +1637,9 @@ scene. No scene has shutters: a world fade or the opaque glass covers every chan
 
 ### Scene 0 - Lobby and fit check
 
+Update 01: this lobby is SUPERSEDED by the model room of K.1 (daylight school anatomy room, cutaway, two hearts); the
+rows below stay only until the lesson-designer has rebuilt Scene 0 (U-7, U-8).
+
 - Mood: calm, a laboratory at night. Nothing moves in the world; from S0-04 the needle of the patient monitor is the
   only moving thing (SCENES I.3).
 - Dominant colours: graphite and steel, a pool of lamp light, the muted rose of the plaster heart model, cyan
@@ -1891,7 +1905,8 @@ Everything visual is procedural code and textures generated at load (Q-21). This
 | Still pictures: four Scene 0 dial pictures, the S1-07 picture, the strut inset | rendered at boot to the canvas by the render module from scenes this document's code builds | project | 4 x 2,048 x 1,024; 1,024 x 512; 1,024 x 512 | Scenes 0, 1, 4 | not built |
 | Reference images `[R1 A-01]` to `[R1 A-34]` | URLs in R1 "Assets and licences" | per row; see D.0 | links only | boards and side-by-side sheets | none looked at; nothing copied into the repository. If the owner agrees, only public-domain and CC BY rows (A-02, A-05, A-34 first) may be reproduced under `docs/art/boards/` with credit |
 | three.js r165 example shaders (subsurface approximation) | already installed | MIT | JS | reference to adapt for the through-light terms `[R3 CL-22]` | dependency already present |
-| OPTIONAL: an anatomical heart model for the Scene 0 lobby | none identified | would have to be CC0 with a licence row | - | only if the procedural plaster model of D.12 fails review | not requested |
+| OPTIONAL: an anatomical heart model for the Scene 0 lobby | none identified | would have to be CC0 with a licence row | - | only if the procedural plaster model of D.12 fails review | SUPERSEDED by K.3.9 (procedural first, licensed base mesh as fallback; candidate rows in ASSETS, none downloaded) |
+| School logo (D-019) | `src/assets/brand/octolearn-london-school.jpeg`, the owner's school identity | used with the owner's permission; not CC0; row in ASSETS | 1,182 x 1,180 JPEG, drawn into a 512 x 512 region of the room atlas at load | framed print in the model room (K.1.7) | bundled by the coordinator |
 
 Not this document's assets: the Cyrillic font (Q-06) and the controller models (the render review asks for merged
 models or a simple procedural handle; xr-interaction-engineer decides).
@@ -2192,3 +2207,3158 @@ Review fixes:
 
 Open: the tear as a fissure ALONG the stream at the lateral shoulder (visuals m-1; changes TEAR_PATCH, which the sim
 reads - one patch, both sides together); the monocyte hero's folds at 1.4 m (visuals m-3; the sim's material).
+
+## K. Update 01 (T-007, D-018..D-024): the model room, the cutaway LAD model, the two hearts, the magnifier lens
+
+Round 1 written 2026-12-05 by cell-lookdev-artist (commit c54d417). REVISION 2 (Wave A round 2, same day) by the same
+agent: part K now follows the owners' documents that landed after round 1 - D-020 (seat and room layout), D-021 (render
+plan, conditions C1-C4, no render target), D-022 (heart route and licence), D-023 (grandfather 65, one plaque 70-80 %
+narrowed, cutaway 40x), D-024 (SCENES part U; the cutaway is also the Scene 4 model), the xr layout review
+(`docs/reviews/xr-2026-12-05-U01-room-layout.md`, UI_RULES UI-18, UI-19, UI-120..UI-127), the render plan
+(`docs/reviews/render-2026-12-05-U01-budget.md`), R11 (`docs/research/R11-cutaway-and-heart-references.md`) and FACTS
+F-183..F-193 with Simplifications 39-45. Where a round-1 statement is replaced, K.R lists it; paragraphs that changed in
+revision 2 carry the tag (R2).
+
+REVISION 3 (Wave A round 3, 2026-12-05) by the same agent applies the science reviewer's round-2 rulings
+(`docs/reviews/bio-2026-12-05-U01-round2.md` part 3: C-1 to C-3 and A-1 to A-10; its part 2.4 notes on this part), FACTS
+F-185 (round-2 rulings (a) to (g)), F-190 (round 2), F-192 and the new F-194 (beat amplitudes), and D-025. What revision 3
+replaces is listed in K.R3; paragraphs changed in revision 3 carry the tag (R3). Reviewed: biomedical-content-expert read
+revision 2 (PASS-WITH-FIXES for the lesson documents; the art rulings are applied here) - revision 3 itself has not been
+re-read. NOT reviewed: quest-render-engineer (cost) has not read revisions 2 or 3; xr-interaction-engineer owns every
+distance, angle and zone and may move anything placed here. Every
+size, count and hex value is a design figure (hyp.) until a side-by-side sheet and a device check exist. Nothing here has
+been built or captured.
+
+How this part cites. `[F-xxx]` as everywhere; `[Simp-nn]` = FACTS Simplification nn; `[R11 Qn]` = R11's finding for
+question n; `[xr 1.1]` = section of the xr layout review; `[render 4]` = section of the render plan. The teacher's slides
+(local, gitignored, stock images) were LOOKED AT ONLY in round 1; nothing in this part copies, traces or measures them.
+Where those pictures are scientifically wrong for this lesson, this part says the opposite on purpose (K.2.3); R11 Q1
+lists the same errors in the open illustrations (deposit ON the lining, no outward growth, equal layers, no perivascular
+fat, striations on the heart surface).
+
+### K.R Superseded in revision 2 (round-1 statements that no longer hold; rows replaced again in R3 say so)
+
+| Round-1 statement (c54d417) | Replaced by (R2) | Because |
+|---|---|---|
+| K.2.1 cutaway about 50x, 1.2 m long, 24 mm of artery, 1.6-1.8 m from E, side branch downstream for the fragment | 40x, 0.60 x 0.27 m, cut face at 1.55 m: 15 mm of artery; the side branch only as an optional ostium at the UPSTREAM end; the fragment leaves through the far end (K.2.1) | F-185, D-023 (3); xr 1.1; F-190 |
+| K.2.4 drawn cells N = 50 (red cell 19.5 mm, 10 px), 250-400 red cells, "a few" white cells | N = 20 (red cell 6.2 mm, 3.5 px at 1.55 m), up to 600 red cells, at most ONE white cell in view (K.2.4); disagreement on N stated in K.9 - N and the count SUPERSEDED in R3 (K.R3) | F-185, D-023 (3); render 4 |
+| K.2.5 state 4 "narrowed" with no degree; state 9 fragment into a side branch; 9b healed after the clot | today = 70-80 % of the diameter at the throat; the fragment from a PARTIAL clot carried out through the far end; the healed crack is ANOTHER, small crack, before or instead of the blocking clot (K.2.5) | D-023 (2), F-187; F-190, F-191; bio corrections items 1, 3 |
+| K.2.6 true-size fluid: Blood Scarlet with a fine drifting grain, drawn by the model program | «Бодит цус»: uniform opaque dark red WITHOUT grains, still, on the `Bio_Tissue_mound` key (K.2.6) - "dark red" SUPERSEDED in R3: opaque RED (K.R3) | F-185, bio corrections item 5; render 2 |
+| K.2.7 ring slice on a pin beyond the downstream end, turned 30 degrees | the ring on a slim upright arm directly ABOVE the narrowest point, facing E, same scale (K.2.7) | xr 1.1 (`Model_Ring`) |
+| K.1.4 layout: two seating options; hearts 1.8-2.2 m at yaw +/-30..38; window at yaw -60..-100 | seat RULED: the student stays in the docked capsule (D-020); hearts at D 1.80, yaw +/-16.5; window yaw -40..-75; table, stands and shelf per xr 1.1 (K.1.4) | D-020; xr 0, 1.1 |
+| K.1.7 logo on the front wall, yaw +22..+32, 0.70 m at 3.5-4.0 m | right wall, yaw +51, elevation +12, 12.2 degrees square (0.60 m at about 2.8 m), matte; brightest channel <= 240/255 (K.1.7) | xr 1.1, UI-127 |
+| K.1.3 fog near 12 m / far 20 m; analytic two-colour reflection on the room surfaces | room fog near 60 / far 120 m (as Scene 4); room on the stock std + map key, so specular comes from the two lights only; the analytic reflection stays on the hand-written programs (hearts, tools) (K.1.3) | render 2, 3 (C2) |
+| K.1.6 room atlas 2,048 x 1,024 (10.7 MiB) with a gloss mask in alpha; logo in that atlas | Atlas A 1,024 x 1,024 (5.33 MiB) + Atlas B 1,024 x 512 (2.67 MiB, holds the logo); roughness per material instance, no gloss mask (K.1.6) | render 3 |
+| K.3.1 / K.3.8 hearts on the model program, 12-16 k triangles, own 512 px detail texture | `Bio_HeartModel` (the one new program), one shared geometry of at most 20 k triangles, NO new texture (K.3.8) | D-021 (1); render 5 |
+| K.3.3 muscle "fine oblique fibre direction" in a baked texture | NO fibre striation on the surface (the epicardium hides it, R11 Q2); soft surface undulation only (K.3.3) | R11 Q1 error 5, Q2 "wet look" |
+| K.3.5 territory from the 17-segment model "shown only once a row exists"; beat amplitudes "5-8 % radius, 5 % length" | territory from F-184 (segments beyond a block after the first diagonal) in the vertex-colour R channel; beat amplitudes from R11 Q2, marked hyp. until bio rules (K.3.5) | F-184; D-022; R11 Q2, Q4 |
+| K.3.5 state (b) wall motion "the science reviewer's call" | RULED: no wall-motion change on effort by default (EXTRA only, with its own label) | bio corrections item 12 |
+| K.3.7 ventricle slices on pins beside each heart | the selected heart is replaced IN PLACE by its cut form, cut face turned to E (K.3.7) | xr 4.2 |
+| K.3.9 BodyParts3D / Z-Anatomy (CC BY-SA) as fallback base meshes, BY-SA "with the owner's OK" | procedural first; fallback ONLY CC0 / public domain / CC BY: R11 candidate C (H-3), after a biomedical anatomy review; NEVER share-alike, NC or ND (K.3.9) | D-022 |
+| K.4 live 512 x 512 render target (preferred) or baked stills | no render target, no stencil: a lens drawn in the normal eye passes, either the render engineer's barrel or R11's lens chamber; both looks described (K.4) | D-021 (2), D-022 |
+| K.5 one "model" program for room, cutaway and hearts ("0 new") | render plan C1-C4 + `Bio_HeartModel` = 39 of 40; the single-program variant is kept only as a reserve lever (K.5) | D-021 (1) |
+| K.8 Q-K7 "Scene 4 on the cutaway at 50x or kept at 100x" | Scene 4 runs on the cutaway at 40x (K.2.8) | D-024 (3) |
+
+### K.R3 Superseded in revision 3 (revision-2 statements that no longer hold) (R3)
+
+| Revision-2 statement | Replaced by (R3) | Because |
+|---|---|---|
+| K.2.4 N = 20 (red cell 6.2 mm, 3.5 px at 1.55 m), up to 600 red cells; "Art builds N = 20 until the row changes" | N about 43, COMPUTED by the build from a drawn red cell of about 0.5 degree at the cut face's real distance (13-14 mm at 1.55 m, about 7.5 px); platelet about 6 mm, white cell 17-21 mm; about 180-260 red cells (coverage rule, K.2.4); label rows NOTE.note.30 / NOTE.note.35 in turn, no typed number | F-185 (a), (c); bio C-1; D-025 (2) |
+| K.2.1 allocation "proposed (bio confirms)"; M = 30x as an equal option | RULED: 3 mm upstream, the whole plaque 10 mm (core 7-8 mm), 2 mm downstream at 40x; 30x only if xr widens the band (N then about 58) | F-185 (b); bio C-2; D-025 (2) |
+| K.2.1 / K.2.2 / K.2.7 perivascular fat "a band round the adventitia, thicker on the side away from the muscle" (fat on the band opposite the deposit) | groove fat as a band BELOW and beside the artery (between it and the muscle sliver), never a sleeve; the top of the outer layer bare | bio A-2 |
+| K.2.5 state 11 fragment size "4-8 mm, hyp., bio confirms"; state 16 "smaller deposit, thicker cap" | 3-8 mm on the model (75-200 um true), accepted as drawn, no size stated; state 16 "a smaller, slower-growing deposit" (no "thicker cap") | bio A-10, S-5; F-097, F-134 |
+| K.2.5 state 11: still read by the review as "fragment lodges in the visible side branch after the full blockage" (round-1 state 9) | state 11 restated: the model is set back to a PARTIAL clot in a covered frame, the piece leaves through the far END, nothing lodges on the model; the blocked very small vessels only in the lens or an inset with NOTE.note.34 | F-190 round 2; SCENES N-2; bio part 2.4 |
+| K.2.6 «Бодит цус» "uniform opaque DARK red", shading towards Blood Haze | opaque RED (Blood Scarlet, never darker, never maroon), flat like a specimen, uniform, no grain, no spill; default still | F-185 (d), F-010; bio A-3 |
+| K.3.3 / K.3.7 scar "matte, NO sheen", "about half as thick as the living wall" | the scar KEEPS the heart's sheen (it lies under the same glossy outer layer); two thirds to three quarters of the neighbouring wall; no hole, no bulge; only AHA segments 7, 8, 13, 14, 17, smaller than the territory at risk | F-192; bio A-7, A-8 |
+| K.3.3 / K.3.5 "up to 4 microemboli specks, Scar Pale" on the patient heart (S3-12) | a few small spots in the supply-overlay code (single hatching inside a dashed outline); the muscle colour does NOT change | F-190 round 2; bio S-1 |
+| K.3.5 amplitudes "ALL hyp. until the science reviewer rules" | from F-194: base descent 10-12 % of the heart's length (understate to 6 % allowed, never overstate), twist up to 10-13 degrees at the apex, timing of F-162 / F-194; hyp. only where F-194 itself says so (outer radial 3-5 %, return 150-200 ms) | F-194; bio A-6 |
+| K.3.5 state (d) only: "the saved muscle contracts again" right after the stent | right after the reopening (S4-06 page 1) the territory still barely contracts and only the overlay shows the flow back; the saved muscle contracts again only in "Months later" | F-189 round 2; bio S-2 |
+| K.3.2 cyan locator ring (shape not stated) | a DASHED ring floating just off the surface at the narrowest point; never a waist or squeeze; only while a step points at it; no word | bio A-9 |
+| K.4.4 lens "about 3,000x proposal; K.9 asks bio" | RULED: the lens states its own computed magnification (about 3,000x), its own slow-motion factor, its own 1/N and a scale bar; never 20,000x | F-185 (g); bio C-3; D-025 (2) |
+
+### K.0 What changes in the rest of this document
+
+| Earlier rule | Status after Update 01 |
+|---|---|
+| A.1 / B.1 "one lamp; no light inside the body" | Holds for the INSIDE (Scenes 1-3). The model room is a lit room with real light (daylight); the cockpit lamp is not used there (K.1.3) |
+| B.2 "no environment map, no reflections of a room" | Holds everywhere: no `scene.environment`, no PMREM. Room surfaces (stock std) get specular from the two lights only; the hand-written programs (hearts, tools) keep D.13's analytic two-colour reflection fed with the room's colours (R2) |
+| C "nothing blue, green or purple" | Holds for every biological object, the hearts and the cutaway included (no blue veins, no stain colours). It does NOT apply to the room itself (the sky in the window, the school logo's navy) |
+| D.12 item 2 "Scene 0 heart: painted plaster, does not beat" | SUPERSEDED by K.3: two beating hearts on stands. D.12's diagram (wedge, four patterns) stays for Scene 3 and lends its patterns to the supply overlay (K.3.6) |
+| D.12 item 2 / OPEN-10 "no region marked as fed by the artery" | LIFTED for the hearts by F-184 (R2): the territory beyond a block after the first diagonal may be shown; student text only "the part of the heart muscle this artery feeds", no segment names or numbers |
+| D.13 item 2 "Scene 4 is at 100x" | SUPERSEDED by D-024 (3) (R2): Scene 4 runs on the cutaway at 40x in the room (K.2.8); F-155 and S4-04.cap.0 follow (bio round 2). The `Scene4_ExhibitGlass` sphere goes (render C4) |
+| F Scene 0 "lobby: a laboratory at night, four stills" | SUPERSEDED by K.1 (calm daylight room). S0-06 keeps two still marks (1000x dots, 20,000x; SCENES U.6); the heart and artery stills are released (R2) |
+| G "blood as a liquid: never shown" | AMENDED for one case, agreed by the science reviewer (F-185 (d), bio A-3) (R3): «Бодит цус» on the cutaway shows real blood at the model's scale as an opaque, uniform RED face (arterial bright red, never dark or maroon, F-010) held flat in the cut plane like a specimen; never spilling, dripping, pooling, bubbling, glossy or grainy; no blood leaves the model |
+| I "OPTIONAL: an anatomical heart model ... not requested" | Replaced by K.3.9 (procedural first; CC BY candidate C as fallback; D-022) |
+| I "This document asks for NO downloaded asset" | One bundled non-procedural file exists by D-019: the school logo (K.1.7; row in ASSETS). A heart mesh would be the second, only under K.3.9 |
+
+New exaggeration rows (they join the register of B.5; wording and numbers come from FACTS and SCRIPT, never from here) (R2):
+
+| # | What departs from reality | Hook value | Label (English working text; SCRIPT owns the words) | Stated where | Row |
+|---|---|---|---|---|---|
+| X-24 | Cutaway cells drawn N times larger than the model's own 40x scale, and far fewer (R3) | `enlarged`, `thinned` | SCRIPT NOTE.note.30 «Загварт эс, ялтсыг {CN} дахин томруулж зурсан.» and NOTE.note.35 «Бодит цусанд эс, ялтас үүнээс хавьгүй олон.» in turn ({CN} computed by the build from the drawn size, about 43 at 1.55 m; no number typed anywhere) | strip note (UI-121) whenever model cells are in view and the lens is closed; NOTE.note.8 only when the cells are hidden | F-185 (a), [Simp-39] |
+| X-25 | «Бодит цус»: real blood at the model's scale is an opaque red face, cells invisible | `cut-fluid` | the S1-07 pattern, «Бодит цус» (G-131) | the button's own feedback S0-09.fbr.1 | F-185, F-011 |
+| X-26 | Model blood about 1,000 times slower and steady, while the hearts beat at real speed | `time-scale` | "Time about {K_M} times slower"; the two-clocks statement | strip, both views | F-185, [Simp-40] |
+| X-27 | Cutaway, hearts and lens at other magnifications than the inside | `other-magnification` | each object's magnification as digits: cutaway 40x, hearts 3x, lens computed from its drawn size (about 3,000x, K.4.4; never 20,000x) (R3) | strip value per ACTIVE exhibit (UI-121; {MMAG} = the hearts' 3x at S3-11, bio 1.2) | F-185 (g), F-177, [Simp-41] |
+| X-28 | Arteries in their natural pale red, partly in fat; veins dark red-plum, never blue `[F-010, F-196]` (D-034, bio E-002 H10 / E-003 E3-10). At rest nothing departs; a departure only while a step turns on Coronary Paint (`uArteryPaint` > 0, `setArteryPaint`): the arteries tinted redder to be found | `clarity-tint` ONLY while Coronary Paint is above 0 (heart-glb.js swaps the hook; at rest the baked hearts carry `other-magnification`, `model-animation`; the procedural dev fallback keeps `clarity-tint`, `omitted`) | at rest none. `uArteryPaint` only with a visible label (H10), e.g. «Судсыг олоход хялбар болгож улаанаар тодруулсан.» / "The arteries are coloured redder to make them easier to find." (SCRIPT row and teacher read needed before use); S0-04 does not need it: the ring hint suffices | strip note while the paint is on | F-027, F-010, F-196 |
+| X-29 | Cutaway layers tinted; the lining drawn as a visible line although far thinner | `cutaway`, `clarity-tint` | "Cut open; layers coloured; the lining is much thinner than drawn" (X-09 extended) | one callout on the cutaway | F-032, F-033, F-144 |
+| X-30 | Supply overlay on the hearts | `diagram` | the D.12 legend (patterns); "a drawing of the blood supply" | caption legend while the overlay is on | F-184, F-187 |
+| X-31 | Hearts beat with a simplified motion; the patient's bar and weights are authored; the scar on a "months later" state | `model-animation`, `time-scale` | "Model: how much less differs from person to person"; "Months later" on state (d) | strip / gauge note; scar state | F-189, F-192, [Simp-42], [Simp-43] |
+| X-32 | Very small vessels in the heart muscle (lens or inset), drawn larger (R3). (R4, bio m-6) NOT the fragment spots on the patient heart: they are an X-30 diagram mark read through ROOM.call.2 | `enlarged`, `diagram` | "Very small vessels in the heart muscle - drawn larger" | NOTE.note.34 while shown | F-190, [Simp-45] |
+| X-33 (reserved) | Stent struts widened to the drawing minimum | `enlarged` | "Stent wires drawn a little thicker" | strip note, Scene 4 on the cutaway | F-124; only if K.2.8 needs the fallback |
+
+### K.1 The model room (U-8, D-019, D-020)
+
+#### K.1.1 Look in one paragraph (R2)
+
+A quiet school anatomy room on a bright, overcast day, seen from inside the docked capsule. Soft daylight comes from a
+tall window on the student's left; the walls are warm off-white plaster above a calm navy-grey panel; the floor is
+speckled grey linoleum. Just beyond the capsule's sill a plain beech-laminate demonstration table stands at seated
+height; on it, on low graphite stands ("museum bench", xr 1.1), the cutaway artery stands straight ahead with its ring
+section on an arm above it, and the two hearts stand to its left and right, each with its small gauge above it. The
+school's logo hangs framed on the right wall, out of the forward view. Nothing is on the table that the lesson does not
+use; nothing in the room moves except the slow blood in the cutaway, the two beating hearts and the magnifier picture when
+it is open. The room should read like a real, well-kept classroom photographed on a quiet afternoon: not a game level, not
+a hospital. It is the place the student returns to after each inside visit.
+
+#### K.1.2 Relation to the VR BioLab room (`../VRbioMicroscopeDev/src/lab-environment.js`, read only)
+
+Taken from it (it fits): the method (everything procedural; canvas textures drawn at load; bevelled boxes so no edge is
+perfectly sharp; one bench as the centre of the room; nothing loaded from files except the school logo), the room scale
+(BioLab 8 x 6 x 3 m; here about 6 x 6 x 3 m, set by xr's wall distances, hyp.), and the school identity: the same logo
+as a framed wall poster (D-019, K.1.7). The navy of the BioLab walls and of the logo returns here as the lower wall
+panel, so the two lessons read as one school.
+
+NOT taken (it does not fit this lesson's rules): the "cyber-night" palette with cyan strip lights and a glowing poster
+(cyan is reserved for the UI here, C.3); the RectAreaLight, the point lights, the shadow map and the PMREM room
+environment (program keys or per-frame cost: one directional and one hemisphere light only); reagent bottles, test
+tubes, books, clock, posters with text (clutter, draws, and text the student might try to read); `Math.random` jitter
+(here every imperfection is seeded, so shots and audits repeat); the self-lit, unfogged poster material (K.1.7).
+
+#### K.1.3 Light (declared, consistent, the same two lights as the inside) (R2)
+
+- The SAME two lights as B.2 (one directional, one hemisphere); colours, intensities and direction are set for the room
+  in the covered frame of the fade that enters it, never in a visible frame, together with the `BIO_SHARED` values, so
+  the stock room, the bio cells and the hearts are lit alike (render 3). No light is added or removed (program key).
+- Key = daylight through the window: from the student's left (the window's direction, yaw about -55), about 30 degrees
+  above horizontal (hyp.), colour Daylight `#FFF6EA`, intensity such that the lit table top reaches its palette value.
+  It plays the role the lamp plays inside: one direction, never animated.
+- Fill = hemisphere: sky side Ceiling Bounce `#E8E6E1`, ground side Floor Bounce `#8C857B`, about 0.6 of the key
+  (overcast: soft, low contrast, no deep shadow side).
+- No real-time shadows. Contact shadows and ambient occlusion are PAINTED into the albedo atlas at load (render 3: no
+  aoMap, no lightMap, no shadow decals): a soft dark falloff under every stand base and the dock cradle, under the
+  table edge, at wall-floor and wall-ceiling joints, in the window reveals, and a static window-light pool on the table
+  and floor matching the key. The hearts and the cutaway never touch the table: they are held by their stands, so a
+  static stand shadow is consistent with a beating heart above it.
+- Specular: room surfaces are stock std, which without an environment map reflects only the two lights. Therefore
+  roughness is high everywhere (no hotspot can appear), metalness is kept low even on steel (a metallic std surface
+  with no environment map turns black, render review 15 / D.13 item 3): matte instance roughness about 0.9, metalness
+  0; satin instance (table top, stand rods, dock collar ring) roughness about 0.5, metalness about 0.15 (hyp.). No mirror,
+  no glossy hotspot, no screen-space reflection.
+- Exposure: one constant for the room, brighter than the inside scenes, set under the fade (B.3). The window and the sky
+  behind it are the brightest surfaces; they lie at the edge of the default view (yaw -40 to -75, xr 1.1) and stay
+  below clipping (L-12 style check: share of pixels at or above 250/255 from E); DC-UI-28 checks glare on the headset.
+- Fog: the scene's single linear fog with the room values of render 3 (near 60 m, far 120 m, as Scene 4), so no room
+  fragment is hazed, while every room material keeps `fog: true` and fog amount 1, so the world fade and the calm glass
+  (UI-08, UI-13, UI-19 (d)) cover the room exactly as they cover the artery. Fog amount 0 on a room material would also
+  switch off the fade (src/render/fog.js scales both mixes by it): never.
+- Fade colour for room <-> inside fades (xr 3 leaves it to the art): Glass Calm `#2C2A2E` (the neutral dark of the calm
+  glass), not Blood Haze: the room should not "go red" before the student is inside the blood, and the student meets one
+  neutral glass colour for every non-scene change. One colour per fade (constant uniform).
+- Foveation 0 in the room (render 3; UI-45: a still, text-heavy scene); the moving parts are small in view (about 5 %).
+
+#### K.1.4 Layout (xr owns every number; RULED by D-020 and xr 1.1) (R2)
+
+1. RULED (D-020 (1)): the student sits in the docked capsule (the existing cockpit, `Cockpit_Root`) from the first
+   frame; the room is the world outside the glass; room <-> inside are ordinary world fades with the cockpit, panel,
+   strip, monitor and bar still. The dock cradle and floor plinth (`Room_Dock*`) are ROOM parts (graphite and satin
+   steel collar round the hull skirt, about 1.5 k triangles, hyp.) and fade with the room, so the capsule reads as DOCKED
+   without anything of the cockpit changing. A view of the capsule from outside exists, if at all, only as a still
+   picture on a Scene 0 page.
+2. Places (xr 1.1, seat frame, E = eye): table `Room_Table` top at E - 0.45 m (y 0.75), near edge D 1.30, far edge D 2.10,
+   1.8 x 0.8 m, entirely behind the caption, strip and bar; cutaway cut-face centre D 1.55, yaw 0, elevation +3, on a
+   0.40 m stand, cut face turned to E; ring `Model_Ring` on a slim arm directly above the narrowest point, D 1.55,
+   elevation +8.5 to +18.5; healthy heart `Heart_Healthy` D 1.80, yaw -16.5, elevation +4 on a slim dark metal mount
+   (D-034: post 6 cm behind the heart anchor, ending inside the heart; xr owns the anchor); the
+   grandfather's heart `Heart_Patient` mirrored at yaw +16.5; gauges `Heart_*Gauge` above each heart (elevation +11 to
+   +14.5); window `Room_Window` on the LEFT wall about 3 m away (yaw -40 to -75, elevation -5 to +25, about 2 x 1.6 m);
+   poster `Room_Poster` on the RIGHT wall (K.1.7); back shelf beyond yaw +/-32 for Scene 5 (xr 4.3).
+3. Growing or moving surfaces stay 1.5 m or more from E (RC-11): the deposit grows on the cutaway at 1.55 m; the lens
+   (1.40 m) shows a picture, not a growing surface (UI-124).
+4. The back wall is never seen from the seat; it exists only so that the room is closed (part C row 14: every pixel
+   covered by opaque geometry).
+
+#### K.1.5 Palette (room; class MATERIAL unless stated)
+
+| Name | sRGB hex (lit target) | Used for | Note |
+|---|---|---|---|
+| Daylight | `#FFF6EA` | key light colour | the declared light of the room |
+| Ceiling Bounce / Floor Bounce | `#E8E6E1` / `#8C857B` | hemisphere fill (sky / ground) | - |
+| Room Plaster | `#D9D3C7` | upper walls; ceiling a step lighter `#E3DED4` | matte; faint seeded roller texture |
+| Room Panel Navy | `#2F3A4E` | lower wall panel up to about 1.1 m | echoes the logo and the BioLab dado, lighter and greyer than both; lowest channel above 13/255 |
+| Floor Lino | `#8C857B` | floor | fine low-contrast speckle; no tile grout grid (a grid shimmers at grazing angles) |
+| Table Beech | `#C4A47C` | table top | satin laminate, faint straight grain; dark edge band `#3A332C` |
+| Stand Graphite | `#2B3138` (= Cockpit Graphite) | stands, table legs, dock cradle, poster frame, shelf | matte |
+| Satin Steel | `#9AA1A8` | cutaway stand rods, ring arm, collar ring, window hardware, lens rim | satin, low metalness (K.1.3) |
+| Mount Gunmetal (D-034) | `#3C434B` | the heart mounts' posts only | satin (the same instance as Satin Steel), dark so it nearly vanishes against Room Panel Navy |
+| Window Frame | `#E6E3DC` | frame, sill | matte paint |
+| Sky Pane | `#E4EAEE` (emissive, plain std) | the window pane: bright overcast sky, no detail by default | the only blue-ish colour of the room; optional skyline in K.1.6 |
+
+The room is low-saturation on purpose, so that the exhibits (red-brown muscle, cream fat, layer bands, red blood) are
+the only saturated things in view. No room surface uses yellow, red or cyan (they mean fat, blood and instrument).
+Exhibits separate from the room by lightness and by the graphite stands framing each one.
+
+#### K.1.6 Materials and how they are built (R2: render plan, condition C2)
+
+- ONE static, uv-unwrapped room mesh (walls, floor, ceiling, window frame and sill, table, stands, ring arm, shelf, dock
+  cradle, poster frame and print) merged at load, seeded; allowance 30 k triangles per eye (render 3), art aims at
+  10-15 k. Material: the stock std + map key that today serves the mark-3 smear (condition C2: the smear becomes opaque or
+  is cut by U-7; then the room is that key's user). Two material INSTANCES on the same key, so the same program: matte
+  and satin (K.1.3), one draw each. Window pane: the plain std key with an emissive colour (Sky Pane), one draw. Room:
+  3 draws (render planned 2; the satin instance is the third and can be dropped if the draw count is tight - then the
+  table top goes matte, which still reads as laminate at 1.3-2.1 m).
+- Two atlases painted on a canvas at load (render 3): Atlas A 1,024 x 1,024 RGBA8 with mips (5.33 MiB): floor, table top
+  with the contact shadows of the stands and the dock, walls with the window light pool, stand bases. Atlas B 1,024 x 512
+  (2.67 MiB): legs, shelf, frames, dock cradle, and the school logo (K.1.7). RGB = albedo with contact shadow, ambient
+  occlusion and light pool multiplied in; no gloss mask (roughness is per instance). At 4-8 texels per cm of table the
+  baked light is ample; grain detail comes from a small tiling region of the same atlas through a second UV set only if
+  the key already allows it (no new map slot; render decides).
+- Optional skyline (only if the sheet asks): a soft distant line of hills and roofs painted into a corner of Atlas B and
+  drawn on a third std + map instance with an emissive lift (same key, +1 draw). Default: none (an even, bright overcast
+  pane reads as a classroom window at the edge of the view).
+- PBR intent without new programs: base colour from the atlas, roughness and metalness per instance, the hemisphere fill
+  and the key. Matte paint, satin laminate, satin steel. No plastic shine.
+- Everything is STILL (RC-02): no dust motes, no flicker, no animated window.
+
+#### K.1.7 The school logo poster (D-019; place by xr, UI-127) (R2)
+
+- Asset: `src/assets/brand/octolearn-london-school.jpeg` (1,182 x 1,180; the owner's own school identity, white mark on
+  navy; licence row in `docs/art/ASSETS.md`). Decoration only: no student text depends on it, it is not a target, it is
+  never labelled or narrated; a brand picture, not text (D-020 (3)).
+- How it is drawn: the JPEG is decoded at load and drawn once into a 512 x 512 region of Atlas B (canvas `drawImage`;
+  the file stays unchanged; this IS the 512 px downscale D-019 allows, at no extra texture). Pad the region by 8 px of
+  the logo's own navy so mip levels do not bleed neighbouring atlas content into the print. While drawing it, scale the
+  image's values so its brightest channel is at most 240/255 (UI-127). Fallback if atlas packing is rejected: the JPEG as
+  its own 512 x 512 texture (1.33 MiB with mips) on a further instance of the same room key (a map uniform, not a new key).
+- Place and size (xr 1.1, UI-127): RIGHT wall, about 2.8 m from E, centre yaw +51, elevation +12, 12.2 degrees square
+  (yaw +45 to +57, elevation +6 to +18): a 0.60 m square image in a slim frame. It hangs FLAT on the wall (a picture never
+  stands off a wall at an angle); "facing E" means the room shell places that wall section so the line from E meets it
+  near its normal (xr sets the wall; if the wall stays oblique, the poster is foreshortened and still correct).
+- Look: a framed print, LIT like the rest of the room (the BioLab poster is self-lit, `MeshBasicMaterial`,
+  `toneMapped: false`; here refused: the white mark would glare beside the panels and an unfogged stock material would
+  not take the world fade). Matte paper, no glass and no glass reflection; a slim Stand Graphite frame 2.5 cm wide and
+  2 cm deep, with a soft painted shadow on the wall on the side away from the window. The navy field is printed edge to
+  edge inside the frame (no mat); the image is shown as it is, uncropped. At 2.8 m and 12.2 degrees (about 185 px) the
+  wordmark reads small, as a real poster does; nothing depends on reading it.
+- Wrong if: it glows, moves, carries extra text, is a target, sits inside a UI zone or nearer than yaw 30, is the
+  brightest object in view, or is drawn with a stock unlit material that ignores the world fade.
+
+#### K.1.8 Wrong if (room)
+
+- [ ] Anything in the room moves except the cutaway's blood, the two hearts and the open lens picture (RC-02, UI-19), or a
+  light changes in view.
+- [ ] Cyan, yellow or red appears on a room surface (they belong to instrument, fat and blood).
+- [ ] The room reads as a hospital, a lab at night or a game set, or as cluttered (more than the listed objects plus at
+  most two background props, e.g. one closed cabinet, the empty back shelf).
+- [ ] An exhibit sits in a UI zone or nearer than the UI shell, or a growing surface nearer than 1.5 m (UI-120, RC-11).
+- [ ] The cockpit is not visible and still through a room <-> inside fade; anything of the cockpit changes at the swap.
+- [ ] A real-time shadow, an environment map, an aoMap / lightMap / normalMap, an area or point light, a blended shadow
+  decal or a new program is used for the room's look.
+
+### K.2 The lengthwise cutaway LAD model and its ring section (U-3; also the Scene 4 model, D-024 (3))
+
+#### K.2.1 What it is, its scale and what fits (R2)
+
+A segment of the proximal-to-mid LAD `[F-029, F-030]` - the grandfather's, at the place of his one plaque (D-023 (2)) -
+cut in half along its length, the FAR half kept, its open cut face and inner surface turned towards the student, lying
+along the student's left-right so the blood crosses the view in the same direction as inside (RC-07, UI-19 (a)). It
+rests on two graphite stand forks; BELOW and beside it a band of groove fat, and below that a thin sliver of heart
+muscle, show that the artery lies in its fat-filled groove on the heart `[F-177; R11 Q1 item 2; bio A-2]` (R3). The fat
+is a band under the artery, never a sleeve round it: the top of the outer layer shows bare.
+
+Scale: 40x `[F-185; D-023 (3)]`. Lumen 3.0 mm `[F-029]` -> 12 cm; wall 0.75 mm `[F-031]` -> 3 cm; healthy outer diameter
+4.5 mm -> 18 cm. Size and place from xr 1.1: cut face 0.60 m long and 0.27 m tall, centre at 1.55 m from E, yaw 0,
+elevation +3: 21.9 x 10.0 degrees (yaw -11 to +11, elevation -2 to +8).
+
+What 0.60 m shows at 40x: 15 mm of artery (F-185 planned 25 mm = 1.0 m; the xr band holds 0.60 m because the hearts
+own yaw +/-12.5 to +/-20.5 and UI-120 keeps targets inside +/-21). Allocation RULED (F-185 (b), bio C-2, D-025 (2)) (R3):
+
+| Part | True length | On the model | Note |
+|---|---|---|---|
+| Healthy upstream part | 3 mm | 12 cm | carries the optional side-branch ostium; the cut end face shows a healthy ring |
+| The plaque, shoulder to shoulder | 10 mm | 40 cm | necrotic core about 7-8 mm long (inside F-080's 2-22.5 mm, a little under its 8-9 mm mean); throat at about 40 % of the plaque length from its upstream shoulder |
+| Downstream part | 2 mm | 8 cm | where the cells slow and spread after the throat; fragments leave through this end (F-190) |
+
+(R3) M = 40 stays and the WHOLE plaque (10 mm shoulder to shoulder, core 7-8 mm) lies on the model: a short focal plaque
+is a real form (inside F-080's 2-22.5 mm). Round 1's "plaque of about 15-20 mm" is withdrawn (it was a choice, not a
+fact). REJECTED: the plaque running out of the cut end (the ring, the end-to-end states of S2-11 and the build frame of
+S5-05 need it whole). ALLOWED only if xr later widens the band: M = 30 with 20 mm of artery (lumen 9 cm, wall 2.25 cm =
+13 px; N then about 58 at 1.55 m). The plaque length is authored and never stated; length on the table = mm of artery x
+M / 1000, and the strip, «1 м={MM} мм» ({MM} = 1000 / M, 25 at 40x) and every caption read the one constant.
+
+The side branch: a whole downstream branch does NOT fit (major branches about 18 mm apart, `[F-030]`), and it is no longer
+needed (the fragment leaves through the far end, F-190; a fragment blocking the visible side branch is not allowed
+without "drawn larger"). OPTIONAL: the first diagonal's ostium (about 2 mm -> an 8 cm oval opening with a short cut stub)
+in the far wall of the healthy upstream part, which agrees with "a block after the first diagonal" (F-184, S4-01) - the
+diagonal is upstream of the plaque and stays fed. Drop it if the generalised model shader (C1) cannot carry it without a
+second mesh.
+
+Plaque side (R3): the eccentric plaque lies on the HEART side of the artery (the lower band of the cut face, towards the
+fat band and the muscle sliver) - a design choice that claims nothing, accepted by bio (A-10). Since the groove fat now
+lies BELOW the artery (A-2), deposit and fat are on the SAME band, separated by the middle and outer layers (about
+2.2 cm, 12 px) and told apart by place, texture and colour (fat-confusion rule, K.2.2). Where the wall bulges outward
+(F-085) the outer layer presses into the fat band, which is true and is drawn so: the fat band thins over the bulge, it
+never merges with the deposit. If the side-by-side sheet shows any confusion, the plaque moves to the upper band (the
+same "no claim" design choice; no row needed) - an art call, not a science change.
+
+Height budget (0.27 m) (R3): healthy outer 18 cm, at the throat up to about 20.5 cm with outward growth (an inner elastic
+sheet about 3.4 mm wide healthy -> about 4.0 mm, hyp., under `[F-085]`); groove fat about 3 cm below the artery, thinning
+to about 1.5 cm under the bulge, nothing above it (at most a thin fringe where the band curls up the sides of the end
+faces and the ring); muscle sliver 1.5 cm: about 22.5-25 cm. It fits; the muscle sliver is the first thing to thin if
+remodelling needs room.
+
+Drawing minimum at 1.55 m: 15.2 px per degree gives 1 px = 1.78 mm of model, a 3 px line = 5.3 mm, UI-80's 0.15 degree =
+4.1 mm. Readable from the seat: the wall (3 cm = 17 px) and its layers (K.2.2: 4-7 px each), the lumen (12 cm = 67 px),
+the throat at 70-80 % (2.4-3.6 cm = 13-20 px), the core and the clot, and (R3) the drawn red cells as small discs
+(about 7.5 px at N about 43; the dimple only as a hint of shading, K.2.4). BELOW what the seat resolves: the lining (well
+under a micrometre `[F-144]`), a thin cap (about 55 um `[F-086]` = 2.2 mm = 1.2 px), single stent struts (K.2.8) and the
+platelets' lens shape (about 3.5 x 1 px). The lining is drawn as a fine bright line at the drawing minimum (X-29); the cap at its TRUE
+model thickness, READ through the magnifier and the inside scenes, never claimed from the seat.
+
+#### K.2.2 Wall layers on the cut face (true shares)
+
+- Shares of the wall thickness, outer : middle : inner = 0.40 : 0.36 : 0.27 `[F-033]` (aged non-narrowed LADs, a fit for
+  a grandfather of 65; normalised to 0.39 : 0.35 : 0.26 of 3 cm = 1.17 / 1.05 / 0.78 cm = 6.6 / 5.9 / 4.4 px at 1.55 m).
+  At the age dial's young end (15) the inner layer is drawn thinner, with no number `[F-033, F-034]` (D.6).
+- Lining: one fine line at the top of the inner layer, Wall Milk `#EDE6DA`, at the drawing minimum (X-29); the same
+  lining is the inner surface material (K.2.3). It runs unbroken OVER the deposit (until the crack state).
+- Inner layer (intima): Cap Ivory `#E4DAC6`, faint fibres along the vessel, slightly translucent feel.
+- Inner elastic sheet: a thin wavy line between inner and middle layer, Elastic Model `#8E6F6A`, at the drawing minimum.
+- Middle layer (media): Media Rose `#C98C86`, fine stripes running ROUND the vessel `[F-032]` (short ticks across the band
+  on the lengthwise cut; concentric lines on the ring).
+- Outer layer (adventitia): Adventitia Linen `#D6CBB6`, loose woven texture with a few tiny vessel dots `[F-032]`, its
+  outer edge soft and irregular where it meets the fat.
+- Perivascular (groove) fat `[F-177; R11 Q1 item 2; bio A-2]` (R3): Groove Fat `#E6CF96`, lobules 3-8 mm across at
+  model scale with thin pale septa and a soft sheen on the cut lobules; a BAND BELOW and beside the artery, filling the
+  groove between the outer layer and the heart muscle - never a sleeve round the artery (the top of the outer layer shows
+  bare Adventitia Linen); below it a 1.5 cm sliver of heart muscle (Myocardium `#8E3A2F`, fibres in the cut). No word on
+  the exhibit; the teacher guide carries "the creamy fat around the outside is normal fat in the heart's grooves; the
+  deposit grows inside the wall" (bio A-2).
+- ONE drawing of the wall at every scale: the same layer palette as the former Scene 4 model and the section map (D.6 b,
+  J.5). Class TINT (layers coloured, X-29); low-saturation colours of fresh tissue, so the face reads as a specimen, not a
+  stained slide (no purple, blue-green or bright red: D.6 item 7).
+
+Fat-confusion rule (Update 01 part B, correction 2): the perivascular fat is OUTSIDE the outer layer and normal; the
+deposit is INSIDE the inner layer. They never read as the same thing: (1) place (middle and outer layer, about 2.2 cm,
+always between them, with the ivory inner layer and the rose middle layer as two visible bands; R3: both may lie on the
+lower band of the face, K.2.1); (2) texture (round lobules with septa against paste with crystal glints and bubbly foam
+cells); (3) colour (Groove Fat paler and creamier than Lipid Yellow, K.6); (4) no word on the exhibit (bio A-2): the
+teacher guide says it.
+
+#### K.2.3 Cut face against lumen surface
+
+| Surface | Material | Light |
+|---|---|---|
+| Cut face (all layers, plaque, clot, fat, muscle sliver) | flat specimen face, matte to satin, no relief beyond a fine fibre grain; a thin bright bevel (2-3 mm, one pixel) along every cut edge so the cut reads as deliberate (D.6 item 3) | room key and fill; never self-lit |
+| Inner (lumen) surface of the far half | Wall Milk, WET: broad soft sheen (Schlick F0 about 0.02, as the inside wall, J.3); a very fine grain where the paving would be (an endothelial cell is about 2 mm here: grain only) | the same; the sheen moves with the head, which sells "wet" |
+| Outer surface (ends, top edge) | Adventitia Linen, satin; fat lobules only on the lower part and the sides (the groove band, never a sleeve) (R3) | the same |
+| Ring faces | the cut-face material | the same |
+
+The teacher's pictures (look only) and the open illustrations of R11 Q1 show the wall as one red or pink band and the
+deposit as a lump IN the channel. This model deliberately shows three pale layers and a deposit growing INSIDE the inner
+layer, under the lining, with the wall first bulging OUTWARD `[F-085]`.
+
+#### K.2.4 Blood in the open half: enlarged cells (default view) (R3)
+
+- N RULED (F-185 (a), bio C-1, D-025 (2)): the drawn red cell is about 0.5 degree at the cut face's REAL distance, and
+  N = drawn size / (7.8 um x M), computed by the build, two significant figures. At M = 40 and 1.55 m: red cell 13-14 mm
+  (design 13.4 mm), so N is about 43 (at 1.7 m it would be about 48: the build reads the distance from the layout
+  constant, not from this page). ONE N for every kind, so the size ratios of F-002, F-017 and F-020 hold: platelet about
+  6.2 x 1.7 mm, white cell 17-21 mm (a monocyte larger by the same factor). No number is typed anywhere: the strip note
+  is SCRIPT NOTE.note.30 «Загварт эс, ялтсыг {CN} дахин томруулж зурсан.» with NOTE.note.35 «Бодит цусанд эс, ялтас
+  үүнээс хавьгүй олон.» in turn, {CN} read from the same constant (X-24). The art builds with this N now.
+- What N about 43 looks like at 1.55 m (computed, 1 px = 1.78 mm): a red cell is 0.5 degree = about 7.5 px across and
+  about 2.4 px edge-on - a small disc whose face-on and edge-on views differ, with the dimple only as a hint of shading;
+  a platelet about 3.5 x 1 px (a pale fleck, told apart by size and paleness, not by shape); a white cell about 10-12 px,
+  pale and ruffled. The shapes in detail stay the lens's job (K.4) and the inside scenes'.
+- Accepted side effect (F-185 (a)): a red cell is about a ninth of the 12 cm lumen, near the proportion the bio U01
+  review (row 7) called misleading on unlabelled slides. It is acceptable here ONLY because NOTE.note.30 stands in every
+  frame in which the model's cells are drawn and the lens is closed, NOTE.note.35 while the lens is open (D-033 (1),
+  F-185 (k)); never show model cells without them.
+- Look at this size: red cells on the 12-triangle low disc (render 4) whose normals carry the dimple shading of D.1,
+  Blood Scarlet lit with the shared per-instance colour and size variance; no sharp specular (a small disc with a
+  highlight twinkles as the head moves); platelets as pale lenses with flat shading; at most ONE white cell in view at a
+  time (F-185 (c), ratio of F-015; one may be steered past every so often, [Simp-30]), pale, ruffle texture as in Scene 1.
+  No extra white cells (bio A-4).
+- Count (R3, coverage rule, hyp. until the sheet): the larger cells must not hide the lumen surface, so the count is set
+  by projected coverage, not by the render 4 ceiling: about 35-50 % of the open channel covered from the seat, which at
+  7.5 px per cell is about 180-260 red cells (about 10 px apart), 9-13 platelets (1 per 20, F-015 as drawn), 0-1 white
+  cell. Dense enough to read as blood, sparse enough to see the wet lumen surface and the deposit's hump between the
+  cells. The render 4 ceiling (600) is not needed; the count is one constant scaled by k as before.
+- Distribution: across the WHOLE open half to the wall; no cell-free band at this artery size `[F-053, F-055]`; platelets
+  everywhere, at most slightly more near the wall `[F-056]`. Lanes lie in the open half only (lane angle 0 to pi from the
+  cut plane, lane radius at most the local lumen radius minus the cell radius, R11 Q4): no cell crosses the cut face or
+  the wall. The profile (faster in the middle, much faster through the throat, slowing and spreading after it; NO back-eddy
+  on the model until DC-UI-29, D-020 (2)) is the sim's. Cells are born and removed inside the stand forks at both ends,
+  hidden behind the cut edge, or by shrinking to 0 over the last 2 cm (R11 Q4 item 4): no pop inside the model.
+- Motion is steady and never pulses with the hearts (F-185, [Simp-40]). When the channel is blocked the cells stand
+  still before and beyond the block; they never vanish.
+- Plasma: NOT a volume (no large transparent volumes). The inner surface behind the cells is tinted slightly towards
+  Plasma Amber `#E3C894` (a uniform of the model material): "seen through pale plasma".
+- Rendering (render 2, condition C3): the existing cell programs (`Bio_Cell_rbc_low`, `Bio_Cell_platelet_detailed`,
+  `Bio_Cell_leuko_detailed` with their flow keys), N through the existing `flowSizeFactor`, near fade inert, fog amount
+  1; the narrowing as a uniform-gated branch of the shared flow chunk (never a define). 0 new programs, 0 new textures.
+
+#### K.2.5 States (age dial, time dial, scene logic; every state seekable and deterministic; names `Model_*`) (R3)
+
+| State | Cut face and ring | Lumen surface | Blood | Notes |
+|---|---|---|---|---|
+| 1 Healthy / age 15 | thin inner layer (young end), three layers, perivascular fat; at 15 a few Lipid Yellow gatherings just under the lining (fatty streak) `[F-077]` | Wall Milk, smooth; a very faint yellowish streak seen through the lining `[F-094]` | enlarged cells flowing evenly | S2-02's ring; never a lump on top of the lining |
+| 2 Mark 25 | streak plus a small gathering of white cells and foam cells inside the inner layer (S2-03, S2-04 at model scale) | unchanged | unchanged | |
+| 3 Mark 35 | a soft core starts deep in the thickened inner layer | still smooth; the paving grain loses its order over it (D.5) | unchanged | |
+| 4 Mark 45 | a Cap Ivory cap over the core; the middle and outer layers and the fat pushed OUTWARD; the channel line stays straight (up to about 40 % of the area inside the elastic sheet `[F-085]`) | smooth | unchanged | the S2-02 answer: the wall grew outward, the channel is still open |
+| 5 Mark 55 | the channel begins to narrow | a low hump | slightly faster over the hump | |
+| 6 Mark 65 = TODAY | the narrowest point 70-80 % of the diameter (D-023 (2), F-187), drawn to scale, no number on screen: residual channel 2.4-3.6 cm; ivory cap over a Core Paste core with crystal glints and calcium specks; bubbly Foam Butter at the shoulders (D.9); the cap at true model thickness (sub-pixel where thin: read through the lens) | a smooth hump into the channel, lining over it | much faster through the throat (about 11 times at 70 %, F-064; K raised so the throat stays under 15 deg/s, UI-19 (b)); after it the cells slow and spread | the grandfather's artery today (U-1); S0-09, S3-01, S5-05 page 1 |
+| 7 Crack | at the upstream shoulder the cap line breaks (place agrees with the inside tear, one source of truth as `TEAR_PATCH`); a small opening shows pale yellow paste; nothing red comes out of the wall (G) | the crack as a slit with a soft dark edge | unchanged for a moment | framed as "what if the cap cracks" (S3-01) |
+| 8 Pale platelet clot | a lumpy grey-white mound (Thrombus Pale) on the crack | the same | cells pass; platelets from the stream stick (sim) | its lumpy texture carries "many platelets" |
+| 9 Red clot | a dark red mass (Thrombus Dark) grows downstream from the pale head, crossed by pale threads, enlarged red cells caught near its surface | the same | slowed | pale at the crack, dark downstream (D.11 order) |
+| 10 Blocked | the channel filled wall to wall at the clot | - | cells stand still before and beyond the block; the channel beyond holds no moving blood (F-186) | S3-11; the patient heart goes to state (c) |
+| 11 Fragment (S3-12 mark 1) (R3) | NOT a continuation of state 10. In a covered frame (world fade or the lens/inset change, never a visible rewind) the model is set to a PARTIAL clot, the look of states 8-9 with the channel still open beside it; blood flows past. A small piece (pale grey clot with a little Core Paste debris, 3-8 mm on the model = 75-200 um true, accepted as drawn under the labels, no size stated; bio A-10) breaks from the clot's downstream end, is carried slowly with the stream (never towards the student, RC-15) and leaves through the model's FAR END, hidden behind the end fork (F-190 round 2; SCENES N-2) | - | flows past the partial clot | NOTHING lodges on the model: no plug in a visible side branch (the model has none downstream; the optional first-diagonal ostium is UPSTREAM of the plaque and receives nothing), no fragment ever leaves a full blockage (nothing flows beyond it, F-186). The blocked very small vessels appear only in the lens or an inset with NOTE.note.34, "drawn larger" (X-32); on the patient heart only the supply-overlay spots of K.3.6 |
+| 12 Healed crack (S3-12 mark 2) | at ANOTHER, small crack a small clot that does not block is covered by a new ivory layer; a faint boundary line (a "step") in the cap region; the deposit a step thicker, the channel a step narrower (cut face AND ring) (F-191) | smooth again | flows through the narrower channel | the OTHER outcome of a small crack, before or instead of the blocking clot; never after state 10, never a travelled fragment that settles |
+| 13 Wire, balloon, stent (Scene 4) | K.2.8 | struts embedded in the surface | stopped, then returning | plaque and clot never vanish `[F-123]` |
+| 14 Restored | channel open, struts in the surface, the deposit and the clot pressed into the wall, still there | as 13 | flowing again | "pressed flat, still there" `[F-123]`; S4-07 "look" |
+| 15 Build frame (S5-05) | healthy bare wall (the "red yarn" already in place); (R4, bio B4) each placement PLAYS the model's own states, never a free piece in the channel: cholesterol -> mark25 (streak inside the wall); white cells -> mark45 then today (core, then the cap over it); platelets -> crack then paleClot (attached at the crack); fibrin -> the first half of redClot (the mesh over the clot); red cells -> redClot. Each run <= 3 s, then still (`BUILD_PLAN`, `src/bio/build-kit-art.js`) | - | - | the piece (a flat cluster lying along the surface in the wall band under its spot, in front of the cut face) shrinks into the wall over the first 70 % of the run and is gone; its bin's tray is then empty. K.2.11 |
+| 16 Bat's two paths to 65 (S5-03, run «65 нас хүртэл гүйлгэх») (R3) | unchanged path: a TYPICAL deposit for 65 (F-077), never the grandfather's tight narrowing; another path: a smaller, slower-growing deposit, the cap drawn as in the default path (no "thicker cap": no row, bio S-5); both labelled as an illustration ("the direction is real, the size is an illustration") | - | - | Bat never shown as a smoker (bio 1.2, finding S-3); the lesson-designer owns whether this runs on the model or as a figure |
+
+All states are ONE mesh whose section radii are computed in the vertex shader from state uniforms (render 2, condition C1:
+burden profile, remodelling, cap, crack, clot fill, block, stent open), with per-vertex attributes only (x, angle or row
+parameter, band code, side); colours by band per fragment. A state change is a uniform change: nothing rebuilt, nothing
+allocated per frame. Growth is slow and keeps its distance (RC-11). Calm view: the model's sim time stops with the glass.
+
+#### K.2.6 «Бодит цус» (the true-blood view) (R3)
+
+- The enlarged cells go (counts 0, a visibility swap, not a material swap) and the open half of the lumen holds a FLUID
+  FACE: a flat face exactly in the cut plane following the channel outline (narrowing included), like a specimen set in
+  a block; it never bulges over the cut edge, drips, pools or bubbles. Nothing leaves the model (not gore, bio A-3).
+- Look (F-185 (d), F-010, bio A-3; SCRIPT S0-09.fbr.1 «битүү улаан»): uniform OPAQUE RED - the bright red of
+  oxygen-rich arterial blood, NOT dark red and NOT maroon. Blood Scarlet `#A8201A` lit, the same value over the whole
+  face (no shading towards Blood Haze: R2's darkening along the far wall is withdrawn, it read as "dark red"); matte to
+  satin, no wet highlight. No grain of any kind that could read as particles: a true red cell is 0.31 mm here (0.17 px),
+  so "its cells cannot be seen" must stay true, and the face says so by being uniform. Default: still. Allowed only if
+  the sheet shows the face reads as dead paint: a slow, faint, LOW-frequency non-particulate drift of lightness (at most
+  a few per cent, spatial period much larger than a cell) to show that it flows - never speckle.
+- Wrong colour test: on the sheet the face must not be darker than Blood Scarlet anywhere and must read as red beside
+  Thrombus Dark (the clot is the darker, lumpy one).
+- Program (render 2): the `Bio_Tissue_mound` key (half-cylinder of about 4 k triangles, 1 draw), with `aBase` = position,
+  `aBaseNormal` = normal, `aOrder` 0, `uGrow` 1; its triplanar packed-cell texture made invisible by its contrast
+  uniform at 0 (preferred, R3: a sub-pixel texture period can alias into exactly the grain A-3 forbids; the texture-scale
+  route only if the sheet shows no sparkle at grazing angles) - never a new define.
+- Second cue against the red clot (both red): the clot is darker (Thrombus Dark), lumpy, threaded and still; the fluid
+  face is flat, smooth and lighter.
+- The button is «Бодит цус» (G-131), as S1-07; never «Бодит хэмжээ» (life size, false for a 40x model; G-126).
+
+#### K.2.7 The ring section (slide 12, made true) (R2)
+
+- Place (xr 1.1): `Model_Ring` stands on a slim upright Satin Steel arm of the model's stand, directly ABOVE the cut line
+  it shows (default: the narrowest point, yaw 0), at D 1.55, facing E, elevation +8.5 to +18.5, at the SAME 40x scale. A
+  thin Satin Steel cut-mark line is drawn round the model at that place, so the ring is tied to its position.
+- Content: the full ring of the artery at that point - the eccentric deposit on the heart side, the channel (round or
+  crescent), the wall bulged outward on the plaque side `[F-085]`, the groove fat as a crescent BELOW and beside it, open
+  above (never a full ring of fat, R3, bio A-2), the cut muscle sliver under the fat, synchronised with every
+  state of K.2.5 (the same uniforms; band codes in the same mesh, render 2). Healthy: outer 18 cm, lumen 12 cm (4.4
+  degrees); today: outer up to about 20.5 cm, residual channel 2.4-3.6 cm (0.9-1.3 degrees, 13-20 px): the large
+  narrowing reads from the seat.
+- Age-15 outline (S2-11): a thin dashed outline of the age-15 ring drawn in the ring's own material (as the section map's
+  dashed outlines, J.5), so the student compares today's ring with the young one. The healthy upstream END face of the
+  model shows a healthy ring as a second comparison.
+- Channel colour: the inner-surface colour in the cell view (no cells drawn in a section), the «Бодит цус» red in the
+  true-blood view.
+- Wrong if: ring and lengthwise face disagree about the state; the ring shows the deposit ON the lining; the wall does not
+  bulge outward before the channel narrows `[F-085]`.
+
+#### K.2.8 Scene 4 on the cutaway at 40x (D-024 (3)) (R2)
+
+The cutaway in the room is the Scene 4 model: the as-built `Artery_Model` of `treatment.js` (100x, two baked states)
+becomes one more instance of the generalised model material (C1), the wire and stent programs get the fog chunk (C4), and
+`Scene4_ExhibitGlass` goes. Devices are drawn at the model's 40x, so the size ratios between artery and tools stay true.
+
+| Part | True | At 40x | At 1.55 m | Reads from the seat as |
+|---|---|---|---|---|
+| Guide wire | 0.36 mm `[F-125]` | 14 mm | 0.53 degree, 8 px | a clear thin wire on the channel axis (the axis lies IN the cut plane, so the whole wire is seen) |
+| Balloon (inflated) | about 3 mm | 12 cm | 4.4 degrees | an opaque frosted cylinder with tapered ends (Balloon Frost, rim), drawn WHOLE: its near half stands in front of the cut plane by up to 6 cm (1.49 m from E), the convention of medical animation |
+| Stent strut | 60-81 um `[F-124]` | 2.4-3.2 mm | 0.09-0.12 degree, 1.4-1.8 px | a fine line at the edge of resolution: single struts are NOT legible as objects |
+| Stent crown period round the tube (8 crowns on 3 mm) | about 1.2 mm | about 4.7 cm | about 1.7 degrees, 26 px | a clearly legible zig-zag crown pattern |
+| Stent ring pitch along the tube | about 1.2 mm (as built: 15 rings in 18 mm) | about 4.8 cm | about 27 px | rings of crowns, one after another |
+| Stent length (R3: accepted, bio C-2 / A-10) | about 13 mm (the 10 mm plaque plus about 1.5 mm landing at each end; a design value inside common stent lengths, never stated) | about 52 cm | about 19 degrees | the mesh tube spans most of the model |
+
+Look rules:
+- The stent is cut WITH the artery: only the far half of the tube (4 of its 8 crowns per ring) is drawn, pressed into the
+  lumen surface, so it reads as embedded in the wall, not floating; its struts end at the cut plane. On the cut face the
+  strut sections show as a dotted line of small Stent Alloy squares (1.4-1.8 px) at the channel edge, with the deposit and
+  the pressed clot BEHIND them: this is what S4-07's "look" shows (pressed flat, still there, `[F-123]`).
+- Legibility: at 40x and 1.55 m the struts are 0.09-0.12 degree wide, against 0.15 degree for the as-built Scene 4 at 100x
+  and 3.1 m (J.5, 7-9 mm struts): about two thirds of the width that read "like medical animation" on the desktop. The
+  PATTERN carries the read; "one strut is as thick as 8-10 red cells" is told by the S4-09 strut figure (F-124), never
+  claimed from the seat.
+- Against shimmer of sub-2-px lines: Stent Alloy `#C6C9CB` on Wall Milk keeps a modest lightness step (no bright edge),
+  the satin tool program's analytic reflection is kept broad (no glints that twinkle as the head moves), and the struts
+  are sunk partly into the surface so only a sliver of side face shows. If the desktop sheet or DC-UI-22 shows break-up,
+  the fallback is struts at the drawing minimum 4 mm (0.15 degree; about 100 um true, the older-stent range of F-124)
+  with X-33 on the strip - bio decides before it ships.
+- Motion: as D.13 item 4 at the new scale (wire advances while held, balloon opens slowly, stent opens ring by ring,
+  plaque and clot pressed outward). Model cells stop at the block and return after the stent; no cell passes through a
+  tool (lanes are clipped by the balloon and the wire radius, sim).
+- Cost (render 7, M-stent): tools as built about 9 k triangles per eye, 3 draws; the cutaway carries the rest.
+- AS BUILT (R4, `src/bio/cutaway-tools.js`): `Device_Wire40` and `Device_Balloon40` (also the stent's delivery balloon) in
+  `Model_Tools` under `Model_Root`, scaled 0.4 so the 100x tool program's lengths land at 40x (wire 14.4 mm, balloon 12 cm
+  full, F-125 / F-123). ZERO new programs: a CLONE of a live TOOL_PLAIN material of treatment.js (`world4.tw.wire.material`;
+  same sources and defines, the fade arrays stay shared), lit by the room's daylight (ROOM_SHARED by reference). The
+  wire follows the model's lumen centre (blocked -> stented, blended by the model's own `stentOpen`), smoothed (a wire is
+  stiff), entering through the upstream cut end with its soft coiled tip ending 6 cm before the far end; the first balloon
+  over the 10 mm plaque, the stent balloon over the stent length with its cones inside the model. Wire 1,280 + balloon 2,400
+  triangles, at most 2 draws. With `driveModel` the tools open the cutaway as the balloon and the stent open (`stentOpen`
+  up to 0.85, kept at 70 % of it after a full inflation, then to 1 with the struts). The stent itself stays the
+  cutaway's painted struts (no strut mesh at 40x).
+
+#### K.2.9 Cost (render 4, 7; per eye)
+
+Cutaway walls with every state band, the end faces, the ring and the optional ostium: about 20 k triangles, 1 draw,
+about 0.6 MiB geometry. Cells (GPU route): at most the render 4 figure of about 10.6 k triangles (R3: with about 180-260
+red cells instead of 600 it falls to roughly half, hyp.), 3 draws, 0 uploads; fill grows with the larger cells but stays
+a small share of the view (the open channel, about 22 x 4.4 degrees, is about 1 % of the eye buffer, hyp.). «Бодит цус» face: 4 k, 1 draw,
+instead of the cells. Fragments: at most 40 CPU-moved instances on `Bio_Cell_platelet_active` + `Bio_Cell_rbc_trapped`
+(or `Bio_Tissue_mound` pieces), 2 draws. Textures: the existing tissue and cell textures (0 new MiB).
+
+#### K.2.10 Wrong if (cutaway)
+
+- [ ] The deposit sits ON the lining or in the channel instead of inside the inner layer; the channel narrows before the
+  wall has bulged outward; the lining is missing over the deposit before the crack.
+- [ ] Today's throat is not a large narrowing (70-80 % of the diameter, to scale), or a number for it appears on screen.
+- [ ] Layer shares visibly differ from 0.39 : 0.35 : 0.26 for the aged wall `[F-033]`; muscle stripes run along the
+  vessel; any stain colour appears.
+- [ ] A cell-free band runs along the wall `[F-053, F-055]`; cells appear or vanish inside the model; more than one white
+  cell is in view; model cells are shown without NOTE.note.30 / NOTE.note.35 (X-24); N is typed instead of computed, or
+  stays at round 1's 20; the cells hide the lumen surface (coverage over about 50 %); the model blood pulses with the
+  hearts.
+- [ ] A back-eddy is drawn on the model before DC-UI-29 passes (D-020 (2)).
+- [ ] Perivascular fat and deposit can be confused (same place, texture or colour); the groove fat wraps the artery as a
+  sleeve instead of lying as a band below and beside it (R3).
+- [ ] «Бодит цус» is dark red, maroon or brownish, or darker than Blood Scarlet anywhere; shows grains or speckle that
+  read as particles, a wet highlight, or blood spilling, dripping, pooling, bubbling or bulging out of the cut; anything
+  red comes out of the wall at the crack (G) (R3).
+- [ ] A fragment leaves a FULL blockage, or enters, lodges in or blocks a visible branch on the model; the fragment does
+  not leave through the far end; the healed crack follows the full blockage (R3).
+- [ ] Plaque or clot vanishes after balloon or stent `[F-123]`; the stent floats in front of the cut face.
+
+#### K.2.11 The build kit's bins and pieces (S5-05; R4, bio B4; as built)
+
+Six specimen trays in the bins' places of src/core (two racks of three, the hearts' places, D 1.80): a graphite board
+0.236 x 0.092 m facing E with a Satin Steel lip and a steel spine down to the next board, its contents mounted on it at
+the MODEL's cell scale (N of the cutaway, so a red cell is 13.4 mm, as on the model): red cells (42 biconcave discs, a
+short stack), platelets (110 pale lens-shaped fragments), white cells (6, one monocyte larger, ruffled), cholesterol
+(30 pale-yellow fat droplets and 6 flat notched cholesterol plates, F-081), fibrin (22 thin branching pale strands,
+drawn thicker than true: 'enlarged'), the wall (a slab with the cut face's layers). No word on a bin (the hover line
+names it, S5-05.name.N). Programs: the room's std + map key (one 256 x 256 kit atlas, 0.33 MiB) and the scan plates'
+static cell keys: 0 new. Draws: trays 1 + one per non-empty bin (at most 7); a piece 1 while it shows.
+
+### K.3 The two hearts (U-4)
+
+#### K.3.1 What they are (R2)
+
+Two anatomical heart MODELS on stands, identical in anatomy and in fat: HEALTHY at the student's left (`Heart_Healthy`),
+BAT'S GRANDFATHER'S at the right (`Heart_Patient`) (U-4, xr 1.1). Each is clearly a teaching model: held by a slim
+dark satin-metal post (Mount Gunmetal, 5 mm) that rises behind the heart and enters it from below, where the seat
+cannot see the joint, never at a cut vessel end (D-034 follow-up, bio E3-11; no bright steel rod), its great vessels ending in clean flat matte caps (Model Cap `#BFB8AC`) with the
+wall as a ring, never in open lumens and never fading out.
+
+LESSON HEART (D-034, owner, 2026-12-05): the E-003 baked heart (experiment E-003, `src/assets/models/heart-e003*`,
+loaded by `createHeartModelsGLB` in src/bio/heart-glb.js; built by tools/blender/heart_bake.py) in the UPRIGHT anatomical
+pose (tilt 42 degrees, then 22 degrees apex forward; the great vessels continue upward and back as in the body and end in
+cut ends). It replaces the procedural hearts for both hearts (amends D-022, procedural first); the procedural heart of
+heart-model.js stays only as a dev fallback. Follow-up re-bake (D-034): cut vessel ends instead of the dithered fade
+(sandy on desktop, shimmer risk on the headset), the descending aorta ending level with the left atrium (no longer
+across the back of the left ventricle), vein ends domed and the coronary sinus in its groove (the foil artefact at the
+crux was the bake's rays starting inside a raised vein), wider rounder anterior cardiac veins, a rounder apex. The surface is realistic (wet epicardium over muscle, fat in the grooves, painted arteries); the
+context is a museum stand. No cadaver look: no grey-brown fixed tissue, no cut flesh, no blood, no pericardial tatters,
+no photographic scan texture.
+
+Size: 3x life size (F-177: 12 x 8 x 6 cm -> 36 x 24 x 18 cm; xr 1.1: 0.25 x 0.38 m as seen, 8 x 12 degrees at D 1.80; strip
+value «3×», X-27). At 1.80 m (1 px = 2.07 mm): the LAD (about 4.5 mm outer) is 13.5 mm = 6.5 px, a diagonal branch about
+3.5 px, septal origins about 2 px. A whole-number magnification, as F-177 asks.
+
+#### K.3.2 Anatomy list (U-4; F-027, F-177, R11 Q2; the science reviewer confirms each)
+
+Seen from the front (anterior view, turned about 15-20 degrees to show the left border; the LAD side faces E, xr 1.1):
+
+- Ventricles: the RIGHT ventricle forms most of the front; the LEFT ventricle forms the left border and the apex, which
+  points down and to the student's right `[F-177]`; the anterior interventricular groove runs between them from the base,
+  beside the pulmonary trunk, down to the apex.
+- Atria: the right atrium on the student's left with its wrinkled, ear-shaped right auricle overlapping the root of the
+  aorta; the left auricle peeking out at the upper left of the left ventricle, beside the pulmonary trunk.
+- Great vessels: the pulmonary trunk leaving the right ventricle in front and to the left of the ascending aorta,
+  dividing above (capped stubs); the aorta arching over the pulmonary bifurcation with its three branch stubs (capped);
+  the superior vena cava on the student's left (capped). Inferior vena cava and pulmonary veins at the back, coarse, for
+  an honest silhouette.
+- Coronary arteries (RIGHT-DOMINANT, as the teacher's slide 3 and R11 Q2): RIGHT coronary from the right aortic sinus in
+  the right atrioventricular groove (down the student's left side, under the auricle) with its acute marginal; LEFT MAIN
+  short (about 1-2 cm true), between the pulmonary trunk and the left auricle, dividing into the CIRCUMFLEX (left
+  atrioventricular groove, round the left border, with an obtuse marginal branch) and the LAD (down the anterior
+  interventricular groove, wrapping slightly round the apex) with 2-3 DIAGONAL branches onto the left ventricle's front wall
+  and SEPTAL branches drawn only as short origins that dive into the groove. Posterior descending and posterolateral
+  branches (from the right coronary) at the back: modelled, not seen from the seat.
+- Fat: Groove Fat in the atrioventricular grooves, along the interventricular groove (the LAD lies IN it, partly covered,
+  `[F-177]`), along the acute margin, round the roots of the great vessels, and a thin layer over the right ventricle's free
+  wall and the apex `[R11 Q2]`; the rest of the free walls shows muscle. The same on both hearts (no claim from fat).
+- The grandfather's narrowing is NOT visible from outside: with outward remodelling the outer artery looks normal or a
+  little wider `[F-085]`. Its place (just after the first diagonal, F-184) is shown by a cyan locator ring (D.0 item 7c)
+  or a digit marker (UI-123) when the lesson points at it, never by a drawn waist on the artery.
+- Cyan locator ring (R3; approved by bio A-9 as a drawn marker, not anatomy): a DASHED circle in UI Cyan, floating just
+  off the heart's surface (about 5 mm on the 3x model) in a plane parallel to the local surface, CENTRED ON the LAD at
+  the plaque's narrowest point - the same place as the cutaway's throat and the "what if" block. It circles the SPOT; it
+  never encircles or touches the tube (a ring round the tube would read as a waist or a squeeze). Size about 4 cm across
+  on the model (1.3 degrees at 1.80 m), 8-10 dashes, stroke at least 0.15 degree (about 5 mm, UI-80); unlit UI colour,
+  no glow, no pulse, never changing size; it rides with the beat (preferred: drawn by `Bio_HeartModel` in rest-pose
+  object coordinates with a 1-2 mm darker gap inside the stroke so it reads as lying over the surface, 0 draws; else a
+  small UI ring placed each frame on the deformed anchor point computed with the same formula, no allocation - render
+  decides). Shown only while a step points at it; no word beside it. Identical on both hearts' anchor when a step
+  compares them, otherwise on the grandfather's heart only.
+
+#### K.3.3 Materials (R3)
+
+| Part | Colour (lit target) | Material | Class |
+|---|---|---|---|
+| Ventricle and atrial muscle | Myocardium `#8E3A2F` (atria a step darker, `#7E3329`) | WET epicardium: satin base with a broad, low sheen (F0 about 0.03) from the analytic two-colour reflection plus the key; NO fibre striation on the surface (the smooth visceral pericardium hides the fibres, R11 Q2; striations are R11 Q1's error 5); a soft, low-frequency surface undulation and shallow grooves where vessels lie, from the resident tissue slope texture used triplanar in object space (render 5: no new texture). R11 notes that the living epicardium shows small sharp highlights; art keeps the lobe broad on purpose, because sharp highlights on a beating surface 1.8 m away would twinkle and pull the eye. R3: ACCEPTED by bio A-5 (a wet, glossy surface is right for the visceral pericardium; broad low sheen or small soft highlights both acceptable). Must never read as raw meat: red-brown muscle, fat visible in the grooves, nothing liquid | REAL (fresh living muscle is red-brown; the value is an art choice) |
+| Groove fat | Groove Fat `#E6CF96` | lobulated (band-coded relief), a slightly tighter sheen than the muscle under the same gloss | REAL `[F-177]` |
+| Coronary arteries | natural pale red `#BC7666` (crown `#C88878`) on the baked E-003 hearts (D-034); Coronary Paint `#D24A3C` only as the `uArteryPaint` tint (and on the procedural dev fallback) | satin tubes, sunk about half a diameter where they lie in fat, the top free, tapering along their course; band code in the same mesh | REAL at rest (bio E-002 H10: "Arteries in their natural pale red, partly in fat"); TINT (X-28) only while Coronary Paint is on, and only with a visible label |
+| Veins | dark red-plum `#57232F` / `#63293A`, round, partly under groove fat | - | true colour; never blue `[F-010]` |
+| Great vessels (outer wall) | Great Vessel `#D6B8A4` | satin | REAL-WEAK (no row; pale and neutral) |
+| Vessel caps | Model Cap `#BFB8AC` | matte, flat | MATERIAL |
+| Scar (state d, "Months later") (R3) | Scar Pale `#CFC6B8` | fine fibrous streaks under the SAME wet sheen as the muscle (the scar lies under the same glossy outer layer, bio A-8; "matte, NO sheen" withdrawn); very slightly sunken (the wall there is two thirds to three quarters of its neighbour, K.3.7), never a hole, never a bulge; on the SURFACE only a pale patch near the apex (where the scar reaches the outer side, bio A-7), border irregular; the thin fat near the apex is kept off the patch so scar and fat never touch (place cue, K.6) | REAL `[F-192]` (grey-white; colour on a pointer page, physician to confirm) |
+| Fragment spots (S3-12) (R3) | NO tissue colour: the supply-overlay code of K.3.6 | a few (2-4) small spots inside the territory, each a dashed outline round single hatching on the Muscle Dusk base; the muscle colour itself does not change (a visible change takes hours; small muscle deaths lie inside the wall) | DIAGRAM (X-30), read through ROOM.call.2; never NOTE.note.34 (R4, bio m-6) `[F-190 round 2; bio S-1]` |
+| Mount (D-034 follow-up; bio E-003 E3-11) | post Mount Gunmetal `#3C434B` (cool dark grey, no red: metal, never tissue); foot Stand Graphite | the room's satin instance for the post (Atlas A swatch), matte Atlas B for the foot: a small round foot (5 cm radius, 1 cm) and a slim post 5 mm across rising BEHIND the heart along the seat's line of sight, entering it from below and ending inside its mass, away from every cut vessel end (`HEART_MOUNT`, `heartMountAnchors()` in src/bio/room.js, parametric on the heart anchor). Thinner than every great vessel and every artery on the front; the septal origins (3.4 mm) and the smallest vein ends are thinner still: a 3 mm post would be 1.4 px on the headset (aliasing), so 5 mm (2.3 px) stays until a device check | MATERIAL |
+
+Bake notes for the Veins row (art, D-034 follow-up, inside F-010's hue 338-352 and B/R at most 0.65): veins exist only in
+the baked maps; the small anterior cardiac veins run UNDER the groove fat where they cross it and on the muscle are
+round, raised, with their own film, crown `#6B2C3C` blending into the muscle at the flanks (bio E-003 E3-4); every vein
+end is domed; no vein crown stands more than 4.8 mm (model) above the surface, so the bake never samples a vein from
+inside (the coronary sinus lies down in the posterior groove and enters the right atrium's wall; E3-5). Auricles: base
+`#701923`, less film than the atria (E3-6).
+
+Occlusion: a soft cavity term baked per vertex at build time (grooves, under the auricles, round the vessel roots) so the
+heart does not look flat; one float, packed where the render engineer places it (no texture).
+
+#### K.3.4 Lighting
+
+The room's two lights (K.1.3) through `BIO_SHARED`; the analytic two-colour reflection (ceiling bounce above, floor bounce
+below) colours the wet sheen. No rim light, no emissive term, nothing glows. The stand base shadow lives in Atlas A.
+
+#### K.3.5 Motion (the shared cardiac cycle driver; F-040, F-188, F-194) (R3)
+
+- ONE cycle driver for both hearts, the monitor and the heartbeat sound (U-4; render 5: one shared phase uniform object,
+  vec2 ventricular and atrial phase, written once per frame from the audio beat clock): 70 per minute at rest `[F-040,
+  F-188]`, "stairs" 100 per minute for both hearts and the monitor (design value inside F-188; D-025 (4): the only rate
+  change of the lesson), ramped up over about 8 beats and back down over about 12 (FN-U-S2), back to 70; during the
+  blockage 70 `[F-164]`. The hearts beat at REAL speed while the model blood is slowed (X-26): two clocks in the room on
+  purpose.
+- Deformation: analytic, in the vertex shader of `Bio_HeartModel` (render 5, R11 Q4 recipe A), no texture fetch, no upload.
+  Territory weights in the VERTEX-COLOUR attribute (D-022, R11 Q4 item 1 / recommendation 3): R = LAD territory BEYOND the
+  plaque, G = circumflex, B = right coronary, A = atria. (The render plan names the same data `aRegion`; one vec4, the
+  render engineer picks the attribute.) Per-heart contractility `uContract` (vec4) multiplies the weights.
+- Amplitudes (R3) from FACTS F-194 (Kocabay 2014, Ochs 2017; ruled by bio A-6). "hyp." is kept ONLY where F-194 itself
+  marks a value as derived (the outer radial motion, the return time); the rest is sourced. The model values below are
+  design choices inside the ruled ranges, at the 3x model:
+
+| Motion | F-194 ruling | On the 3x model (design) | Check against UI-19 (1.5 degrees, 12 deg/s at 1.80 m) |
+|---|---|---|---|
+| Base descent towards a nearly still apex | about 10-12 % of the heart's length (13-17 mm of a 12 cm heart); may be understated to about 6 %, never overstated | 10 % of the model length: 36 mm, mostly near the base, falling to about 0 at the apex | 1.15 degrees excursion (12 % would be 1.37, also inside); squeeze peak about 6 deg/s (cosine ease over 320 ms); return see timing |
+| Twist about the LV long axis | up to about 10-13 degrees at the apex against a little opposite turn at the base (real net about 20; may be understated) | apex +10, base -3 degrees (net 13, understated on purpose), linear along the long axis | at mid-ventricle about 3.5 degrees = about 5-6 mm on the model: a gentle wring |
+| Outer radial inward motion | SMALL, about 3-5 % of the radius (hyp. in F-194: the 40 % thickening is mostly inward); a whole-heart balloon swell is WRONG | 3 % of the outer radius of the ventricles (about 3 mm), inward only | well under the limits |
+| Atria | small | 5 % isotropic squeeze with the atrial phase (design) | small |
+| Effort (stairs) | does not change the amplitudes | identical amplitudes at 100 per minute | - |
+
+- Timing (R3; F-162, F-194 (4)): at 70 per minute (857 ms) the atria squeeze about 100 ms before the first sound; the
+  ventricles squeeze from the first sound to the second (about 320 ms) and relax after the second, returning over 150-200
+  ms (hyp. in F-194) - the model uses 200 ms, then rests until the next beat. The squeeze length IS the sound's
+  first-to-second gap (one clock: about 320 ms at 70, 272 ms at 100, FN-U-S2), so heart, monitor and sound never drift.
+  At 100 per minute the squeeze keeps most of its length and the rest shortens; the return stays 200 ms. Comfort check
+  (computed): a 36 mm return over 200 ms with a cosine ease peaks at about 9 deg/s (at 12 %, 43 mm: about 11), inside
+  12; the same 36 mm over 150 ms would reach 12 - so the return is never shorter than 200 ms.
+
+  Normals rotate with the twist; the radial and axial terms are small enough to leave as they are, unless the sheet shows
+  swimming highlights (then R11 Q4 item 5). Bounding sphere set by hand with the maximum displacement. Arteries, fat and
+  caps ride on the muscle (same weights).
+- Territory `[F-184]`: the R channel = AHA segments 7, 8, 13, 14 and 17 (mid anterior and anteroseptal, apical anterior and
+  septal, the apex) for the block just after the first diagonal (S4-01) - never the base (segments 1, 2), the back wall or
+  the right ventricle. Painted at build time with a soft border (about 1.5 cm on the model) and RISING from 0 at the
+  border to 1 in the core, so a threshold on R can carve the smaller scar of state (d) (F-115: smaller when help came
+  early) without a second mask. Student text only "the part of the heart muscle this artery feeds" (F-184).
+- Scar extent (R3, bio A-7): the scar threshold keeps the scar INSIDE segments 7, 8, 13, 14 and 17 and smaller than the
+  territory at risk - never segments 1 or 2, the back wall or the right ventricle. Through the wall it is an inner band
+  that reaches the outer side only near the apex: so on the outer SURFACE it shows only as a pale patch near the apex
+  (border irregular), and in the mid-ventricle cut (K.3.7) as an inner band that does not reach the outside. A second
+  threshold term (R combined with the distance from the apex along the long axis, both at build time) gives the surface
+  patch; no second mask texture.
+- States (U-4; bio corrections items 2, 7, 12; F-187, F-189, F-192; bio round 2 S-1, S-2, A-6 to A-8):
+  (a) rest: both hearts identical (`uContract` 1,1,1,1); every return to the room; Scene 5 "today" (no scar).
+  (b) stairs: both rates rise together (about 8 beats up, 12 down); the supply overlay (K.3.6) shows the grandfather's
+      territory short of blood; wall motion and amplitudes are NOT changed (RULED, bio item 12, F-194 (5)).
+  (c) after the blockage, in the model: the territory weight eases to about 0.1 (F-194 (6): 0-0.2, never negative) over
+      a few beats (never a jolt); it is moved passively by the beating rest; it NEVER bulges outward; NO colour change of
+      the surface (a visible colour change takes hours and would read as rot; the overlay carries the state).
+  (c') right after the reopening (S4-06 page 1, R3, bio S-2): wall motion stays as in (c) - the territory still barely
+      contracts; ONLY the supply overlay changes to show the blood flowing back. No immediate recovery is drawn.
+  (d) after the stent, "Months later" (X-31; only inside the Scenes 3-4 "what if"; S4-06 page 2): the saved muscle
+      contracts again (weight back to 1); the scar part (R above the scar threshold) has weight 0 (inside F-194 (6)), the
+      Scar Pale material with the heart's sheen kept, a slight inward offset where it shows on the surface (the wall two
+      thirds to three quarters of its neighbour; never a hole, never a bulge); it moves only passively with the beat.
+  S3-12 (R3, F-190 round 2, bio S-1): 2-4 fragment SPOTS appear on the patient heart in the supply-overlay code (K.3.6:
+  a dashed outline round single hatching, positions seeded inside R > 0.5), still, read through the overlay's own drawn
+  legend (ROOM.call.2) as a DIAGRAM mark (X-30). (R4, bio visual review m-6, SCENES U.4) The spots NEVER carry
+  NOTE.note.34: that note belongs only to a drawn picture of the very small vessels (the lens or an inset, X-32), which
+  is not built (K.4.6). The muscle colour does NOT change (small muscle deaths lie inside the wall; a visible change
+  takes hours).
+- Calm view: both hearts stop at the end of relaxation (RC-12); the calm glass covers them, so the frozen pose is never seen.
+
+#### K.3.6 Supply overlay (colour-blind safe) (R3)
+
+The overlay is a DIAGRAM on the surface (X-30) and reuses the patterns and legend of D.12: enough blood = no overlay;
+too little blood, can still recover (on effort, or blocked) = SINGLE HATCHING; dead muscle = CROSS-HATCHING; scar (later) =
+STIPPLE. Each state is carried by PATTERN and LIGHTNESS, never by hue alone:
+
+- Hatch lines pale (Overlay Hatch `#EDE6DA`), at least 0.3 degree wide and 0.9 degree apart at 1.80 m (about 1 cm and
+  3 cm, hyp.), drawn in the heart shader from the R weight and a state uniform, in REST-POSE object coordinates so the
+  pattern rides with the surface and never swims (render 5: `dot( region, uSupply )` with `uOverlay`, 0 textures); the
+  base under the hatch darkened towards Muscle Dusk `#6E5560`.
+- A dashed outline (0.15 degree or more, UI-80) bounds the region in every overlay state.
+- Computed (C.4 method; K.6): Overlay Hatch on Muscle Dusk 60 / 59 / 58, dL 58 (reads for every viewer); Myocardium
+  against Muscle Dusk 35 / 23 / 29 but dL only 3: the hatch and the outline are mandatory.
+- Nothing green, nothing blue, no red-vs-green meaning (UI-80, UI-82). The overlay is a steady tint; its level changes by
+  ramps of at least 0.25 s and never pulses with the beat (UI-19 (c), UI-84).
+- Fragment spots (S3-12; R3, F-190 round 2, bio S-1): the territory of the fragments is shown ONLY in this code - 2-4
+  small spots, each a dashed outline round single hatching on the Muscle Dusk base, seeded inside R > 0.5. The muscle
+  colour under and around them does not change (a visible change of the muscle takes hours). To carry the legible hatch
+  (lines 0.3 degree wide, 0.9 degree apart) each spot must hold at least one hatch line inside its outline: about 4-5 cm
+  across on the 3x model (1.3-1.6 degrees at 1.80 m), far larger than a real microinfarct; they are a diagram mark (X-30)
+  read through the legend ROOM.call.2, never labelled with NOTE.note.34 (R4, bio m-6; SCENES U.4 supersedes the earlier
+  "X-32 / NOTE.note.34" here). Drawn by the same `dot( region, uSupply )` path with a spot mask computed from 4 seeded centres in a
+  uniform array (no texture, no loop over lights; a fixed 4-iteration loop at most).
+
+#### K.3.7 The cut heart (S4-10 EXTRA; replaced in place, xr 4.2) (R3)
+
+- A press on the cross-cut target replaces the SELECTED heart in place by its cut form: the heart cut across at
+  mid-ventricle (short axis), the base part kept, the cut form tilted on its stand so the cut face looks at E (normal within
+  30 degrees of the line to E, xr 4.2). Change by a 0.3 s cross-fade; because blending would change the program key, the
+  art asks for a DITHERED dissolve in `Bio_HeartModel` (a uniform threshold against a stable object-space noise, discard;
+  both forms opaque) - render decides.
+- Face: a thick red-brown left-ventricular ring, the thinner right ventricle as a crescent, the septum between; Groove Fat
+  at the grooves with the LAD and the right coronary in section; chambers as dark matte voids (Chamber Void `#232630`, not
+  red: no blood). The living muscle ring thickens visibly with the beat (wall thickening about 40 %, F-194, mostly
+  inward; the outer outline changes only about 3 %); the scar does not.
+- The grandfather's cut heart in state (d) (R3, bio A-7 / A-8): at this mid-ventricle cut (segments 7 and 8) the scar is
+  an INNER band of the front wall and the front of the septum (Scar Pale, fibrous streaks; the cut face stays the matte
+  specimen face of every cut, while the heart's outer surface above it keeps its sheen), spreading from the inner side
+  outward (F-114) but not reaching the outer side here (it reaches the outer side only near the apex); irregular border,
+  not a clean wedge. The wall there is about TWO THIRDS TO THREE QUARTERS as thick as the living wall beside it (the
+  story's scar is after early treatment; SCRIPT «арай нимгэн»; round 2's "about half" withdrawn); no hole, no bulge.
+  "Months later" on the strip. Never segments 1, 2, the back wall or the right ventricle.
+- Geometry: a slice mesh of about 2 k triangles on the same program (cut-face band code), no clipping plane (render 5).
+- The base ends cleanly (bio E-003 E3-12): the cut form is a ventricular slab between the mid-ventricle cut and ONE
+  smooth second plane under the atrioventricular groove and under the lowest atrial tissue (`HEART.cutTopS` 0.8 of the
+  ventricle length; the E-003 left auricle's tip reaches 0.81), the same uniform-gated discard; atria, auricles, groove
+  fat and every great vessel go; the coronary tubes stop 4 mm true under that plane, so the slab's back edge is muscle and
+  fat only. Never a frayed, notched or half-discarded atrial or auricle edge behind the cut face ("the heart tore", F-192).
+
+#### K.3.8 Cost (render 5; per eye)
+
+Both hearts draw ONE shared geometry (at most 20 k triangles; target 16-18 k: muscle about 8, coronary tree about 5, fat
+1.5, great vessels 1.5, spare), resident once (about 0.9 MiB), with two material instances of `Bio_HeartModel` (same key,
+own uniforms): 2 draws. Cut slice 2 k, 1 draw while shown. Textures: none new (resident tissue slope texture, triplanar).
+Vertex work: about 25 operations per vertex, negligible against the S1 flow.
+
+#### K.3.9 Procedural heart or an openly licensed model: route and criteria (D-022) (R2)
+
+DECIDED (D-034, 2026-12-05): the route below led through the procedural pass to the baked Blender hearts (experiments
+E-001 .. E-003, D-028 .. D-032); the owner put the E-003 upright heart into the lesson (K.3.1). The text below is the
+original route, kept for its criteria.
+
+ROUTE: build the hearts PROCEDURALLY in `src/bio` first (ventricles as blended, deformed ellipsoids with the
+interventricular groove carved along a spline; atria and auricles as smaller lobed forms; great vessels as swept tubes;
+the coronary tree as swept tubes along authored splines in the grooves; fat as a displaced shell in the grooves). Coronary
+paths traced from textbook anatomy (OpenStax, R11 R-09) or from BodyParts3D only under its CURRENT CC BY 4.0 release
+(licence page not yet read by anyone: verify before tracing; R11 Q3 H-10); never traced along a share-alike model. Reasons:
+exact control of the coronary paths, the territory weights and the deformation; triangles and the program are ours; no
+licence obligations; the codebase already builds a parametric heart (`world0.js`, F-177 proportions); the procedural code
+also costs fewer headset bytes than a GLB (render 5; E.1 is already over, P-1). Risk: procedural hearts tend to look like
+smooth blobs; the bar is "a biologist recognises it without a label".
+
+FALLBACK (only if the procedural pass fails criterion 1 or 3 on the sheet): R11 candidate C = H-3, Sketchfab "Realistic
+Human Heart" by neshallads, CC BY 4.0, 22,562 triangles, AFTER a biomedical anatomy review of the file (R11: anatomy
+unreviewed). Only its muscle surface is borrowed: decimated to about 12 k so that OUR coronary tubes, fat shell, region
+weights, deformation and materials fit the 20 k cap; its four PBR textures are not shipped (no new texture budget).
+Credit as CC BY 4.0 section 3(a) requires (creator, title, link, licence, "modified"); ASSETS row and credits page. NEVER
+share-alike (CC BY-SA: Dundee H-1, Z-Anatomy H-9, BodyParts3D releases 3.0 and older), never NC or ND: those are
+look-only references (D-022).
+
+Decision criteria (for the procedural heart AND the fallback; the first that passes all is used):
+
+| # | Criterion | Pass line |
+|---|---|---|
+| 1 | Anatomy | every item of K.3.2 present and in place; on the side-by-side sheet the science reviewer names RV, LV, both auricles, pulmonary trunk, aorta, LAD, circumflex and RCA without labels |
+| 2 | Licence | CC0, public domain or CC BY 4.0 only (credit in ASSETS and the credits page); licence read on the official page, not a mirror; NO share-alike, NC, ND or "personal use" (D-022) |
+| 3 | Look | no cadaver or scan texture, no fixed-tissue grey-brown, no surface striations; topology clean enough for our materials, fat shell and vessel tubes |
+| 4 | Budget | at most 20 k triangles per heart including our tubes (render 5), one shared geometry, one draw per heart; no new texture; a GLB needs its own E.1 row (none exists: "models downloaded: 0") |
+| 5 | Control | region weights, groove splines and the vessel tree fitted by code (a candidate keeps OUR vessels, fat, deformation and materials; only its muscle surface is borrowed) |
+| 6 | Size truth | proportions within 10 % of 12 : 8 : 6 `[F-177]`, or scalable to it without visible distortion |
+
+Process: one procedural pass; a side-by-side sheet at the seat's view size (about 150-180 px tall) plus one close-up, a
+back and a left view, next to the open references of K.7 (R-03, R-05, R-09); the science reviewer's verdict against the
+8 items of bio round 2 part 3.5 (the same list for the procedural heart and for candidate C) (R3). If it fails criterion 1 or 3, R11's
+E-R11-01 compares the procedural body with H-3 at stand distance and the better one that passes 2-6 is used.
+
+#### K.3.10 Wrong if (hearts)
+
+- [ ] A heart looks like flesh on a table, a cadaver specimen, a cartoon or a valentine; blood, an open vessel lumen or
+  torn tissue is visible; anything twitches or jolts (G); muscle striations show on the surface.
+- [ ] Veins or any part are blue; the arteries are not findable; the LAD does not run in the anterior groove to the apex.
+- [ ] The two hearts differ in anatomy or fat (only the states differ); the grandfather's narrowing shows as a waist; the
+  cyan locator ring encircles or squeezes the artery, is solid instead of dashed, glows, pulses, carries a word, or
+  stays when no step points at it (R3).
+- [ ] The territory reaches the base, the back wall or the right ventricle; the overlay differs by colour alone or pulses
+  with the beat; the blocked region bulges outward or changes colour; the S3-12 fragment spots change the muscle colour
+  instead of using the overlay code (R3).
+- [ ] The scar appears outside the "what if", without "Months later", or contracts; Scene 5 shows a scarred heart; the
+  scar lies outside segments 7, 8, 13, 14, 17, is matte where the muscle is glossy, bulges, has a hole, or is thinner
+  than about two thirds of the neighbouring wall; on the surface it shows away from the apex (R3).
+- [ ] The saved muscle contracts again right after the reopening (before "Months later") (R3).
+- [ ] The hearts beat out of step with the monitor and the heartbeat sound, or keep beating in the calm view; wall motion
+  exceeds 1.5 degrees or 12 deg/s (UI-19); the whole heart swells and shrinks like a balloon; amplitudes exceed F-194 or
+  change on the stairs (R3).
+
+### K.4 The magnifier lens (U-3; D-021 (2), D-022) (R3)
+
+#### K.4.1 What it is
+
+A round lens that opens IN PLACE over the station of the cutaway the student pressed (five stations along the open channel,
+xr 4.1: healthy upstream, shoulder, throat, just after, downstream; the clot in the blocked states), showing the cell-scale
+view at that spot. By RC-10 a zoom is shown only on a screen, so the lens is a UI-04 screen (UI-124), not a portal the
+student enters, and it never grows towards the student.
+
+NO render target and NO stencil (D-021 (2), D-022; PERF_BUDGET part C rows 18 and 9): the content is real 3D geometry drawn
+in the two normal eye passes, behind the lens plane, inside an opaque housing that hides everything outside the opening
+(no mask needed). The quest-render-engineer picks one of two forms in Wave B; the art accepts both and describes both.
+
+#### K.4.2 Common look (both forms)
+
+- Rim: a round frame like a jeweller's loupe or a microscope eyepiece: a Satin Steel ring with a thin Stand Graphite outer
+  bezel and a slight bevel catching the room key; plain std key (render 2), about 1.2 k triangles. Size (xr 4.1, UI-124):
+  12 degrees outer at D 1.40 m (0.29 m), opaque still rim 0.5 degree (1.2 cm), picture opening 11 degrees (0.27 m); centre
+  elevation +3.5; centre yaw = the station's, clamped to +/-5, with a small drawn tick on the rim pointing at a clamped
+  station; 0.15 m in front of the cut face.
+- Nothing in FRONT of the rim plane: no glass surface (no transparent layer), no content protruding (UI-124 "nothing
+  appears in front of the lens"); the opening is simply open.
+- Opening and closing: UI-124's 0.2 s fade IN PLACE. A blended fade or an alpha hash would change the program keys of
+  the rim and the content, so the mechanism is the render engineer's (art's preference: a dithered dissolve of rim and
+  housing as in K.3.7, the content shown by visibility in the frame the dissolve completes; else a plain cut in place
+  under the hover ring). Never by scaling up, an iris, or a flight (UI-14). When aimed, the rim gets the UI Cyan outline
+  (D.0 item 7c), never a glow.
+- Interior light: the content is lit by the room's lights through `BIO_SHARED` (render 4): a specimen seen in the room's
+  daylight, not the inside's lamp. That is consistent with the declared light (the lens is an instrument in the room) and
+  costs nothing.
+- Interior "haze" (render 4 asks the art): the inside's fog cannot work 0.5 m from the eye in the room's fog, so depth is
+  sold by three static means: (1) the housing's inner walls and back in Blood Haze `#831914` darkening to `#5A110E` at the
+  back (the existing `Bio_ShellBackdrop` behind); (2) cells in deeper lanes tinted towards Blood Haze by up to 50 % through
+  the per-instance colour written once at lane build time (no per-frame work; if the cell keys cannot carry a per-instance
+  tint, the deepest lane is simply left out); (3) the back patch (wall, plaque lining or clot) at the bottom of the housing,
+  slightly darker than in the scenes. The result reads as "looking into blood", with the near cells crisp.
+- Content per station: AS BUILT (R4) see K.4.6 (one painted back patch per station and state on the housing's program;
+  the cap station from age 45 a SECTION). Was (render 2 plan): healthy spot `Bio_Wall` patch; plaque spots
+  `Bio_Tissue_section_wallWindow`; clot spots `Bio_Tissue_fibrin_scan` + `Bio_Cell_platelet_active`. The "just after" station shows the slow back-eddy (a few cells turning back near the wall,
+  "turns back", never a whirlpool; F-186) - the ONLY place it is shown until DC-UI-29 (D-020 (2)). Miniature flow at most
+  18 k triangles per eye (render 4), lanes windowed to the housing, no instance outside it.
+- Magnification of the content (computed, X-27; K.4.4): one value for every station, so the strip does not change between
+  stations.
+- Foot: one drawn scale bar with its value (at most 8 characters, STRIP) on the rim's lower edge (UI-124); the lens's OWN
+  computed magnification «{LMAG}×» (about 3,000x), its OWN slow-motion factor and its OWN thinning «1/{N}» computed for
+  the lens (never F-148's Scene 1 value) on the strip while open (UI-121, F-185 (g), [Simp-41], D-025 (2)) (R3); the rim
+  callout "Magnified view of this spot" (wording by SCRIPT). The lens is "this spot at the size of cells" (S0-09.fbr.2),
+  never "the view of Scenes 1-3". While the lens shows the back-eddy, the strip note is NOTE.note.3 (model tubes, bio
+  1.2).
+- Calm view freezes the content under the glass; "continue" finds the lens open (UI-124). The lens is hidden (count 0)
+  before the first frame of any world fade and in M-stent and R5-build (render 4).
+
+#### K.4.3 The two forms
+
+| | Form A: barrel (render plan, D-021) | Form B: lens chamber (R11 Q5) |
+|---|---|---|
+| Shape | a short closed TUBE behind the rim, axis along the line of sight, like the barrel of a loupe or an eyepiece; depth about 0.10-0.12 m (it must end before the cut face 0.15 m behind the rim) | a shallow CUP behind the rim, wide and flat like a sample dish or a counting chamber; depth about 0.04-0.06 m |
+| What the student sees | a short tunnel of blood: cells at several depths with clear parallax, the back patch at the far end; the darkening towards the tube walls reads as optics (natural vignette inside the object, not a post effect) | a thin slab of blood over the back patch: nearly flat, cells in one or two layers, little parallax - closest to UI-124's "flat" picture |
+| Outer side seen from the seat | the tube's outer wall shows as a thin graphite sliver (yaw within +/-5 of the line of sight); reads as an instrument | almost no side wall seen; reads as a round window |
+| Comfort | more depth motion inside 12 degrees; still a UI-04 screen; DC-UI-25 / E-R11-03 decide | the calmest |
+| Art preference | either; A is richer, B is safer for the "flat picture" rule and for the cap view (a thin section reads better flat) |
+
+#### K.4.4 The lens magnification (computed; RULED by bio C-3, D-025 (2)) (R3)
+
+The content is a 3D miniature at about 1.45 m, so its magnification is its drawn size over the true size, NOT the 20,000x
+of Scenes 1-3 (a red cell at 20,000x would be 15.6 cm, 6 degrees: half the lens). RULED: about 3,000x for every station
+(the exact value is computed by the build from the drawn size, two significant figures): a red cell 23 mm = 0.9 degree (14 px, its disc and dimple shading readable; 4 times the model's drawn cell, xr asks
+at least 2 times), a platelet about 11 x 3 mm (5 px, told apart from red cells), a white cell 30-36 mm, a thin cap (55 um)
+16.5 cm - so the cap AND a row of red cells fit the 0.27 m opening at the cap station. xr's 1.5-2.5 degrees per red cell
+would need 5,000-8,000x, at which the cap (27-44 cm) fills or overflows the opening. The value is computed by the build
+from the drawn size and shown on the strip and the scale bar. F-185 (g) withdrew the row's "20,000x view"; the cap
+station must show the cap AND a row of red cells in the opening (S2-06.cap.2 "about 8 red cells thick" visible as such),
+which 3,000x does.
+
+- Slow motion (R3, F-185 (g)): the lens has its OWN time factor, computed so the drawn speeds stay inside RC-05 at the
+  lens's size and distance; the strip label reads the same constant. It differs from the model's K_M and from Scenes 1-3.
+- Thinning (R3): at true density blood would be opaque within about 6 um x 3,000 = 18 mm of the lens picture (F-011), so
+  the lens draws a small share of the cells; its «1/{N}» is computed for the lens from its own drawn count and volume.
+- Close (R3, bio S-11, lesson-designer's to wire): the lens closes at S0-09's completion, so the dial's first press
+  counts up from the model's 40x and never steps DOWN from the lens's 3,000x to 1000x.
+
+#### K.4.5 Wrong if (lens)
+
+- [ ] It opens by growing, flying or sweeping towards the student, or fills the view (RC-10); it opens nearer than the UI
+  shell; anything is drawn in front of the rim plane.
+- [ ] It uses a render target, a stencil, a clipping plane or a material swap (D-021, render 8).
+- [ ] Its picture has no scale bar, or shows cells without the strip's thinning value; the strip shows 20,000x (or any
+  typed value) instead of the computed lens magnification; the lens shows Scene 1's thinning or slow-motion value instead
+  of its own (R3).
+- [ ] A back-eddy appears on the model instead of only in the lens before DC-UI-29.
+- [ ] It glows, flares, or shows a state that disagrees with the model at that station.
+- [ ] (R4) At the cap station the cap is seen en face, or cells stand in front of the cap or the core, or a cell-free gap
+  lies between the red row and the lining; the section is tinted more than 10 % towards Blood Haze; the scale bar is not
+  10 um at the shown magnification.
+
+#### K.4.6 The lens content as built (R4; bio visual review B3, QA M-7, F-185 round 5 (h), (i))
+
+One `Lens_BackPatch` (1 draw) on the housing's program (MeshBasicMaterial + map, BackSide: the `Bio_ShellBackdrop` key; its
+triangles wound away from E), with ONE atlas painted at load (`src/bio/lens-patches.js`, 1024 x 512, 8 tiles of 256 px,
+2.67 MiB). Each tile is 0.27 m of picture at the lens's 3,000x (1 px = 0.35 um true). `lensPatchFor(station, params)`
+picks the tile from the station and the model state; the lesson calls `barrel.setContent(station, cutaway.params)` on
+every open and state change.
+
+| Station / state | Picture | How it is drawn (true sizes at 3,000x) |
+|---|---|---|
+| upstream, downstream (every age) | `paving`: healthy lining EN FACE, cells aligned with the flow | endothelial cells 12 x 40 um (34 x 114 px), brick-offset rows, raised oval nuclei 12 x 5 um, junctions in Wall Shade; mixed 40 % to Blood Haze (seen through the barrel's blood, K.4.2 item 2) |
+| throat (45+) | `throat`: the lining over the deposit, high shear | cells longer and narrower (10 x 44 um), all aligned; a faint Lipid Yellow seen through the lining `[F-094]` |
+| after (55+, not stented) | `after`: disturbed flow just after the narrowing | round, unaligned cobblestone cells (15 x 19 um), faint yellow; the "turns back" cells are the sim's (D-020 (2)) |
+| throat 30-44, after 30-54 (or stented) | `streak`: the early deposit under the lining | paving a little less ordered with yellow gatherings under it `[F-077, F-094]` |
+| clot (pale, red or blocked states) | `clot`: the clot's surface 0.8 mm downstream of the crack | packed platelet domes (3.6 um = 11 px) in Thrombus Pale, caught red cells (7.8 um = 22 px, dark red, some pressed into polygons, the thin centre lighter), a fine pale fibrin network over all; 30 % to Blood Haze |
+| cap, age 60+ (today, healed) | `sectionThin`: the cap IN SECTION (bio B3) | lumen side UP, as on the cut face: the lining a fine bright line at the face's cut edge with flat nuclei in it; the cap 58 um = 0.174 m = 64 % of the opening (inside bio's 55-62 um / 165-185 mm), wavy collagen lamellae PARALLEL to the surface, a few spindle smooth-muscle nuclei (12-20 x 2 um), two bubbly foam cells at its base; below it the Core Paste edge with glassy cholesterol needles. At most 5 % depth tint (bio: <= 10 %) |
+| cap, age below 60 | `sectionThick`: the cap (45-55) or the thickened inner layer (15-35) thicker than the window | the same section with no core in view (the cap at 45-55 is 72-87 um at this shoulder). The cap station is ALWAYS a section (the sim's `LENS_CONTENT.cap`), so its cells always keep the section zone |
+
+The section face stands near the FRONT of the barrel (`LENS_SECTION.faceZ` -0.01 m, 1.41 m from E): it is cut flat at
+the lining (`capTop` +0.07 m in the lens frame), so the lumen part of the window shows only the housing and the cells.
+ONE number set for the picture and the cells: `LENS_SECTION` (cap 58 um computed from the model's own shoulder cap,
+`CAP_SHOULDER` in model-material.js: 4 mm of model x 0.58 = 2.32 mm = 58 um, which the model now draws over 3.5 cm each
+side of the crack, so the cap station's x lies in it), and `lensCellZone(kind)` for src/sim:
+
+| Mode | Where the sim's lens cells may be (their WHOLE extent, lens frame) |
+|---|---|
+| face | the disc of radius `LENS.content.radius` between the wall `zMin` = -0.108 and `zMax` = -0.006 |
+| section | `y >= capTop` (+0.07) only: no cell in front of the cap or the core; `z` -0.04 .. -0.012 (the section slab; depth redden <= 10 %); the FIRST red row lies ON the lining (centre `redRowY(halfExtentY)`, no gap, no cell-free band `[F-053, F-055]`), more cells above it; a platelet or two allowed |
+
+Scale bar (F-185 round 5 (h)): exactly 10 um at the lens's magnification = 30 mm (1.23 degrees at 1.40 m), Satin Steel
+bar 4 mm with end ticks 11 mm (every stroke >= UI-80's 0.15 degree), merged into `Lens_Rim` (0 extra draws; anchor
+`Lens_ScaleBar` at its centre, `userData.lengthM`), on a graphite foot plate under the rim (merged into `Lens_Barrel`). Its value is the strip's (SCRIPT STRIP.fld.scale.9 with
+the lesson's «10 мкм»); no word on the lens. The magnification is ONE value with the sim: drawn red cell 23.4 mm ->
+3,000x (`LENS.magnification`; was 2,900 from 23 mm).
+
+Lens totals (open): 4 draws (+1 tick; was 3 + the empty anchors), about 3.4 k triangles (patch 2,304), programs 0 new
+(plain std; Bio_ShellBackdrop key).
+
+### K.5 Program plan (D-021: `programs_total` 40; render plan: 39 of 40) (R2)
+
+The art follows the render plan. Every new exhibit reuses an existing program key and differs only in uniforms,
+geometry and attributes; `Bio_HeartModel` is the only new program.
+
+| New thing | Program (key) | Condition | New programs |
+|---|---|---|---|
+| Room shell (walls, floor, ceiling, table, stands, ring arm, shelf, dock, poster frame and print) | the stock std + map key of today's mark-3 smear, two or three instances (K.1.6) | C2: the smear becomes opaque (or is cut by U-7) | 0 |
+| Window pane, plain room parts, Scene 5 kit pieces | plain std key, emissive as a uniform | - | 0 |
+| Cutaway, ring, end faces, ostium; Scene 4's model | `Bio_TreatmentModel` GENERALISED: radii from state uniforms, fog chunks added | C1 | 0 |
+| Enlarged model cells | `Bio_Cell_rbc_low`, `Bio_Cell_platelet_detailed`, `Bio_Cell_leuko_detailed` with their flow keys; N through `flowSizeFactor`; the narrowing as a uniform-gated branch | C3 | 0 |
+| «Бодит цус» face | `Bio_Tissue_mound` key | - | 0 |
+| Fragments | `Bio_Cell_platelet_active` + `Bio_Cell_rbc_trapped` (or mound pieces) | - | 0 |
+| Wire, balloon, stent on the cutaway | `Bio_Tool_Wire`, `Bio_Tool_Stent` with fog chunks; `Scene4_ExhibitGlass` retired (-1) | C4 | 0 (-1) |
+| Two hearts, the cut slice, overlay with the S3-12 fragment spots, the locator ring (preferred form, K.3.2) | NEW `Bio_HeartModel` (one source, two instances, one geometry) | - | +1 |
+| Lens rim and housing | plain std (rim), `Bio_ShellBackdrop` (housing interior); content on the wall, tissue, clot and cell keys | no render target, no stencil | 0 |
+| Labels, gauges, digit markers | UI plate key; gauge needles on `Cockpit_LampMaterial` | - | 0 |
+
+Count: 39 today - 1 (glass, C4) + 1 (`Bio_HeartModel`) = 39 of 40. Each failed condition adds: C1 +1, C2 +1, C3 +3.
+
+Round 1's variant ("extend `Artery_Model`, 0 new": room, cutaway and hearts on one hand-written model program) is
+withdrawn as the plan and kept only as a RESERVE LEVER, for the render engineer to settle in Wave B. Why the render plan is
+better: the room is the only full-view surface and on the stock std + map key it pays only the stock lighting, while one
+shared model program would make every room fragment carry the hearts' deformation, overlay and wet-reflection branches and
+the cutaway's band logic; the hearts need per-vertex territory weights and the cut-form dissolve, which the cutaway does not;
+and C1-C4 already leave one program spare. The lever's value: if a condition fails and one program must be recovered,
+folding the heart deformation into the generalised `Bio_TreatmentModel` as a uniform-gated branch (weights 0 on the cutaway)
+recovers one; art accepts that if the hearts' look survives on the sheet.
+
+Room scene cost (render 7, P100, per eye / per frame): R-room 141.6 k / 283 k, 43 / 86 draws (+1 per eye if the satin room
+instance stays, K.1.6); worst M-clot-lens 166.7 k / 333 k, 51 / 102 draws (a flagged exception over the target of 100,
+under the hard 140). Art textures: Atlas A 5.33 + Atlas B 2.67 = 8.0 MiB; hearts, cutaway, cells and lens add 0 MiB. The
+heart label atlas and gauges are UI (render 5).
+
+### K.6 New palette rows and colour-blind check
+
+| Name | sRGB hex | Used for | Class |
+|---|---|---|---|
+| Myocardium | `#8E3A2F` (atria `#7E3329`) | heart muscle; muscle sliver under the cutaway; cut heart | REAL |
+| Groove Fat | `#E6CF96` | fat in the heart's grooves and round the cutaway | REAL `[F-177]` |
+| Coronary Paint | `#D24A3C` | arteries on the hearts | TINT (X-28) |
+| Great Vessel | `#D6B8A4` | aorta, pulmonary trunk, vena cava walls | REAL-WEAK |
+| Model Cap | `#BFB8AC` | flat caps of the great vessels | MATERIAL |
+| Scar Pale | `#CFC6B8` | scar on the heart (under the heart's sheen) and in the cut (R3: no longer used for the S3-12 spots, which are overlay code) | REAL `[F-192]` |
+| Overlay Hatch | `#EDE6DA` | hatch lines of the supply overlay | TINT (diagram) |
+| Elastic Model | `#8E6F6A` | inner elastic sheet on the cutaway | TINT (convention, X-29) |
+| Chamber Void | `#232630` | ventricle cavities in the cut heart | MATERIAL (no blood shown) |
+| Lens Deep (R2) | `#5A110E` | the back of the lens housing (Blood Haze darkened) | MATERIAL |
+| Room colours | K.1.5 | the room | MATERIAL |
+
+Computed pairs (C.4 method: Machado 2009 matrices at full severity in linear RGB, CIE Lab 1976; dE normal / red-weak /
+green-weak; dL; arithmetic by a script of round 1, not a test with viewers):
+
+| Pair | dE; dL | Second cue that carries it |
+|---|---|---|
+| Groove Fat - Coronary Paint | 63 / 40 / 32; 33 | none needed: arteries in the fat read for everyone |
+| Myocardium - Coronary Paint | 26 / 15 / 21; 15 | raised tube shape; most of each artery lies in pale fat, not on muscle |
+| Groove Fat - Lipid Yellow | 35 / 37 / 33; 10 | place (outside against inside the wall; opposite bands of the cut face); lobules against paste and bubbles (K.2.2) |
+| Groove Fat - Core Paste | 23 / 24 / 22; 12 | as above, plus crystal glints in the core |
+| Adventitia Linen - Groove Fat | 20 / 20 / 20; 2 | weave against lobules with septa; the soft boundary |
+| Myocardium - Scar Pale | 58 / 50 / 46; 44 | none needed |
+| Scar Pale - Groove Fat | 23 / 24 / 24; 4 | (R3: both now glossy) grey, fibrous, slightly sunken scar against cream, lobulated fat; place (the scar patch on the LV near the apex, kept clear of fat; fat only in the grooves) |
+| Myocardium - Muscle Dusk (overlay base) | 35 / 23 / 29; 3 | the hatch (Overlay Hatch on Muscle Dusk 60 / 59 / 58, dL 58) and the dashed outline; never the base alone |
+| Media Rose - Adventitia Linen | 28 / 20 / 17; 18 | stripes round the vessel against weave |
+| Cap Ivory - Media Rose | 32 / 26 / 22; 23 | fibres along against stripes round |
+| Blood Scarlet («Бодит цус») - Thrombus Dark | 28 / 17 / 23; 16 | lumpy, threaded clot against the flat, smooth fluid face |
+| Blood Scarlet - Myocardium | 23 / 10 / 15; 1 | never adjacent: the wall layers and the fat lie between them |
+| Great Vessel - Coronary Paint | 57 / 35 / 35; 26 | none needed |
+| Stent Alloy - Wall Milk (R2, not computed) | to be computed in Wave B | struts sunk into the surface; the crown pattern; kept low on purpose (K.2.8 shimmer rule) |
+
+### K.7 References (links only, licence with each; nothing copied into the repository) (R2)
+
+| Id | What | Link | Licence | For |
+|---|---|---|---|---|
+| R11 R-01 | NHLBI lengthwise half-cut artery with matching rings (eccentric plaque right; no remodelling, no fat: do not copy those) | https://commons.wikimedia.org/wiki/File:Atherosclerosis_diagram.png | public domain | K.2 composition, K.2.7 |
+| R11 R-03 | Blausen 0257: heart with a circled LAD segment and a half-pipe cutaway (concentric deposit and surface striations wrong) | https://commons.wikimedia.org/wiki/File:Blausen_0257_CoronaryArtery_Plaque.png | CC BY 3.0 | the U-3 composition (look only) |
+| R11 R-04 | "Late complications of atherosclerosis": states in a row, thrombus on a broken cap | https://commons.wikimedia.org/wiki/File:Late_complications_of_atherosclerosis.PNG | CC BY-SA 4.0 (look only; nothing copied) | K.2.5 state sequence |
+| R11 R-05 | Blausen 0463: anterior territory below an LAD occlusion | https://commons.wikimedia.org/wiki/File:Blausen_0463_HeartAttack.png | CC BY 3.0 | K.3.5 territory (purple colour NOT taken) |
+| R11 R-09 / U-R1 | OpenStax "Heart anatomy" and coronary vessels | https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy | CC BY 4.0 | K.3.2; coronary paths |
+| U-R2 | 17-segment model (Cerqueira et al. 2002), quoted in F-184 | https://pubmed.ncbi.nlm.nih.gov/11815441/ | journal article: look only | K.3.5 |
+| U-R3 | Whole coronary wall with thick intima (R1 A-20) and human coronary sections (R1 A-23) | R1 "Assets and licences" | CC BY-SA / look only | K.2.2 (dye colours NOT taken) |
+| R11 H-3 | Sketchfab "Realistic Human Heart", neshallads | https://sketchfab.com/3d-models/3f8072336ce94d18b3d0d055a1ece089 | CC BY 4.0 (API) | K.3.9 fallback (candidate C) |
+| R11 H-1 | University of Dundee CAHID exterior heart | https://sketchfab.com/3d-models/85e5baac304c426887128a8beeef806e | CC BY-SA 4.0: LOOK ONLY (D-022) | proportions and grooves, side-by-side sheet |
+| R11 H-10 | BodyParts3D parts | https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html | current release CC BY 4.0 per a search extract, NOT read; older releases CC BY-SA 2.1 JP | coronary path tracing only after the licence page is read |
+
+Round-1 rows U-R4 (BodyParts3D as a base mesh), U-R5 (Z-Anatomy) and U-R6 (NIH 3DPX-000900, which R11 found is CC BY-NC)
+are WITHDRAWN as candidates by D-022 (share-alike or NC). The sibling room (`../VRbioMicroscopeDev/src/lab-environment.js`)
+is a code reference, read only. The teacher's slides are not a reference of this document.
+
+### K.8 Questions closed (rounds 1 and 2) (R3)
+
+| Question | Status | Closed by |
+|---|---|---|
+| Q-K1 N, scale label, thinning wording | CLOSED (R3) | F-185 (a), bio C-1, D-025 (2): N about 43, computed by the build for the drawn red cell of about 0.5 degree at 1.55 m; label NOTE.note.30 / NOTE.note.35 in turn, no typed number (K.2.4, X-24) |
+| Q-K2 groove fat under the cutaway | CLOSED (R3) | R11 Q1 item 2; bio A-2: shown, as a band below and beside the artery, never a sleeve; no word on the exhibit; the teacher guide carries the sentence (K.2.1, K.2.2, K.2.7) |
+| Q-K3 white cells in the cutaway | CLOSED (R3) | F-185 (c), bio A-4: the true ratio, at most one white cell in view, no extra white cells (K.2.4) |
+| Q-K4 true-size fluid; effort wall motion; scar; wet sheen; beat amplitudes | CLOSED (R3) | «Бодит цус»: F-185 (d), bio A-3 - opaque RED, flat specimen face, no spill, no grain (K.2.6). Effort: bio item 12, F-194 (5) - no change. Scar: F-192, bio A-7 / A-8 - segments 7, 8, 13, 14, 17, two thirds to three quarters of the neighbour, sheen kept (K.3.3, K.3.5, K.3.7). Wet sheen: bio A-5 - accepted (K.3.3). Amplitudes: F-194, bio A-6 (K.3.5) |
+| Q-K5 one model program; atlas size; lens target | CLOSED (R2) | D-021 and the render plan (K.5, K.1.6); the lens form stays open to render (K.9 item 1) |
+| Q-K6 seat, distances, logo, lens place | CLOSED (R2) | D-020, xr 1.1 and 4.1, UI-120..UI-127 |
+| Q-K7 Scene 4 on the cutaway | CLOSED (R2) | D-024 (3) (K.2.8); F-155 and S4-04.cap.0 follow (bio L-6) |
+| R2 K.9 item 1: N at 1.55 m | CLOSED (R3) | bio C-1 (as Q-K1) |
+| R2 K.9 item 2: plaque length in the 15 mm window | CLOSED (R3) | bio C-2, D-025 (2): 40x, 3 mm + whole 10 mm plaque (core 7-8 mm) + 2 mm; 30x only if xr widens the band (K.2.1) |
+| R2 K.9 item 3: lens magnification | CLOSED (R3) | bio C-3, F-185 (g), D-025 (2): about 3,000x computed, own slow motion, own 1/N, scale bar (K.4.2, K.4.4) |
+| R2 K.9 item 4: amplitudes, sheen, scar thickness, fragment size, stent length, plaque side, ostium | CLOSED (R3) | F-194 / A-6; A-5; A-8; A-10 (fragments 3-8 mm on the model, no size stated); C-2 (stent about 13 mm, never stated); A-10 (plaque on the heart side: a design choice); C-2 (ostium accepted) |
+| Bio part 2.4: K.2.5 state 9 (fragment lodging in the side branch after the blockage) | CLOSED (R3) | the round-1 text was already replaced in R2; R3 states it beyond doubt: state 11 is a PARTIAL clot set in a covered frame, the piece leaves through the far end, nothing lodges on the model (K.2.5, K.2.10) |
+| Bio S-1: pale specks on the patient heart | CLOSED (R3) | supply-overlay spots, muscle colour unchanged (K.3.3, K.3.5, K.3.6) |
+| Bio S-2: recovery right after the reopening | CLOSED (R3) | state (c') (K.3.5) |
+| Bio A-9: cyan locator ring | CLOSED (R3) | dashed, just off the surface, round the SPOT, never a waist (K.3.2) |
+
+### K.9 Open questions (for the coordinator to route; none blocks Wave B starting with the room and the model) (R3)
+
+1. (quest-render-engineer) The lens form (K.4.3); the dithered dissolve for the lens and the cut heart instead of blending
+   (K.3.7, K.4.2); a third room draw for the satin instance (K.1.6); the per-instance depth tint in the lens (K.4.2).
+2. (quest-render-engineer, R3) The locator ring's form (drawn by `Bio_HeartModel` in rest-pose coordinates, or a small UI
+   ring placed each frame on the deformed anchor, K.3.2); the fragment-spot mask with a fixed 4-centre uniform array
+   (K.3.6); the cell count at N about 43 set by coverage (about 180-260 red cells, K.2.4, K.2.9); the «Бодит цус» face with
+   the mound texture's contrast at 0 rather than a sub-pixel texture scale (K.2.6).
+3. (xr-interaction-engineer) The right-wall section at the poster: perpendicular to the line from E, or the poster
+   foreshortened (K.1.7).
+4. CLOSED (bio round 4 item 4 / Simplification 48: 3 spots of 2.2 cm on hatch lines, built; bio visual m-6: the spots are
+   an X-30 diagram mark read through ROOM.call.2 and never carry NOTE.note.34). Was: (biomedical-content-expert, R3) The S3-12 fragment spots must be about 4-5 cm across on the 3x model (13-17 mm true) to
+   hold one legible hatch line inside the dashed outline (K.3.6): accept that size under X-32 / NOTE.note.34 "drawn
+   larger", or prefer smaller spots that carry the dashed outline and a solid Muscle Dusk fill only (no hatch inside),
+   which would bend the D.12 rule that every overlay state is carried by pattern.
+5. (art, with the sheet; bio informed) Deposit and groove fat now lie on the SAME (lower) band of the cut face (A-2 with
+   A-10). Kept apart by two wall layers, texture and colour (K.2.2). If the side-by-side sheet shows any confusion, the
+   plaque moves to the upper band - a design choice with no claim either way (K.2.1). No action unless the sheet fails.
+6. (lesson-designer, hemodynamics-sim-engineer; R3) Wiring owed elsewhere: S3-12 sets the cutaway to a PARTIAL clot in a
+   covered frame before the fragment (K.2.5 state 11, SCENES N-2); S4-06 page 1 uses heart state (c') and page 2 state
+   (d) (K.3.5, bio S-2); the lens closes at S0-09's completion (K.4.4, bio S-11); the teacher-guide fat sentence (bio A-2).
+7. (coordinator; when the K.3.9 fallback is triggered) R11 candidate C (H-3) needs the bio approval sheet of bio round 2
+   part 3.5 (front view at the seat's size about 150 px tall, a close-up, back and left views; 8 items identifiable
+   without labels); recorded in `docs/art/ASSETS.md` under the candidate's row.
+8. (physician, teacher; not blocking art) No human has read F-194, FACTS group K or the scar colour (Scar Pale rests on a
+   pointer page, F-192); every look here stays "hyp." until the side-by-side sheet and a device check.
+
+## V. Update 02 (T-008, D-036): bright minimal room, transparent standing body, zoom by fades, the red-cell ride
+
+Round 1 written 2026-12-07 by cell-lookdev-artist (Wave A of T-008). Inputs read: AGENTS.md; D-019, D-020, D-022,
+D-028..D-036; T-008; part K of this document; R12; E-003; tools/blender/README.md; FACTS F-002, F-010, F-011, F-017,
+F-020, F-035, F-036, F-042, F-048, F-055, F-177, F-179; UI_RULES RC-05..RC-11, UI-03. NOT read because they were being
+written in parallel: xr-interaction-engineer's ride limits and room layout (`docs/reviews/xr-2026-12-07-V02-layout.md`,
+UI_RULES amendment), quest-render-engineer's budget plan (`docs/reviews/render-2026-12-07-V02-budget.md`), the bio
+FACTS rows for the body, and the lesson-designer's SCENES part V. LATE READ: xr's rulings table UI_RULES J.16 (rulings
+1-9) appeared while this part was being written and is applied (pod = cockpit for the whole lesson, plinth 0.13 m,
+logo and badge places, ride limits v/d); its rows UI-140..UI-156 and its review file were not yet there. Where they disagree with this part, they win on their
+own ground (xr: every distance, angle, speed and zone; render: programs, bytes, draws; bio: every size, colour that
+claims to be real, and every label; lesson: which levels and rides exist and in what order). Every size, count and hex
+value here is a design figure (hyp.) until a side-by-side sheet and a device check exist. Nothing here is built.
+
+Tags as in part K: `[F-xxx]` FACTS row; `[no row]` = a design value or anatomy fact that needs a bio row before any
+student sees it as a number; `(V1)` = round 1 of this part.
+
+AMENDMENT 1 (2026-12-07, V.9; D-038, D-039, D-040, bio round 2): the heart stays IN the body for the whole story, with a
+dense vascular tree, faint rib outlines, frosted lungs and an ECG on the monitor. Items of V.0-V.8 that it replaces carry
+the mark **[SUPERSEDED: V.9.x]** (or **[AMENDED: ...]**) in place; the old text is kept for the history. Where V.9 and an
+earlier V item disagree, V.9 wins.
+
+### V.0 What changes in the rest of this document
+
+| Earlier rule | Status after Update 02 (V1) |
+|---|---|
+| K.1 model room (beech table, graphite stands, navy dado, tall window on the left, logo on the right wall) | REPLACED for the `u02` route by V.1 (bright minimal room). K.1 stays the look of the Update 01 route while `?u01=1` exists |
+| K.1.3 one fade colour (Glass Calm) for every non-scene change | AMENDED: fades between levels INSIDE the bright room use Room Mist (V.3.2), so the eye does not pump from bright to dark to bright; Glass Calm stays for calm states and for room <-> inside |
+| K.1.7 logo poster on the right wall | REPLACED by V.1.6 (far wall, large) and V.4.3 (badge on the cockpit frame) |
+| K.2 cutaway LAD at 40x | KEPT as zoom level L2 (V.3), on its own pale pedestal, no table |
+| K.3 hearts (E-003, upright pose) | KEPT: the same GLB and maps draw the life-size heart in the body (V.2.5), the 3x heart at L1 and, if the lesson keeps it, the two-heart comparison (V.3, L1-b). **[SUPERSEDED: V.9.4]** on route V only the in-body heart exists (D-040): no separate 3x heart, no two-heart comparison |
+| B.1 / B.2 "one lamp, no light inside the body", haze 3 -> 20 m | HOLDS for the ride (V.4): the pod carries the same declared lamp and the same haze |
+| B.2 "nothing pulses with the heartbeat in Scenes 1-3" | HOLDS for the ride (slow motion; V.4.5). At L0 and L1 the body runs in REAL time, so flow surges with the beat there (V.2.6): one clock per level, stated on the strip |
+| C "nothing blue, green or purple" on biological objects | HOLDS: veins dark red-plum, never blue `[F-010]`. The room may use soft colour (V.1.4), never cyan (UI), red or yellow (blood, fat) |
+| G "blood as a liquid: never shown" (amended in K.0 for «Бодит цус») | AMENDED once more: inside the see-through body the blood shows as coloured columns inside see-through vessels (V.2.4); nothing spills, drips or pools |
+| D.14 patient monitor: needle + flow bar, "never trace" | **[AMENDED: V.9.6]** on route V the needle becomes an ECG trace (D-040), pending bio's row and lesson's word; the flow bar, PAUSED drawing and every other D.14 rule stay |
+| UI-03 "the wall does not scroll in the seat frame"; AGENTS "never a flight" | AMENDED by D-036 (3) for the rides only, under xr's numeric limits; V.4 gives the look levers that keep vection low |
+| D.14 cockpit | ZONES HOLD; LOOK REPLACED on the u02 route: the cockpit becomes the red-cell-shaped pod for the whole lesson (xr UI_RULES J.16 ruling 1, UI-149); its look is V.4.2 |
+
+New exaggeration rows (they join the register of B.5; the words belong to SCRIPT and bio, never to this page):
+
+| # | What departs from reality | Hook value | Label (English working text) | Row |
+|---|---|---|---|---|
+| X-34 | Skin, bones, organs and vessel walls made see-through; only the heart and the blood in the large vessels are shown **[AMENDED: V.9.0]** now also the lungs and kidneys as faint outlines, the front rib arcs as faint lines; at L2 the chest wall is drawn away | `see-through`, `omitted` | "The body is drawn see-through. Only the heart and the large blood vessels are shown." (bio and SCRIPT own the words: V.note.2) | bio row needed |
+| X-35 | The smallest vessels shown (forearm, lower leg, head) drawn thicker than they are, so they do not flicker; capillaries and most branches left out **[AMENDED: V.9.1]** now three tiers incl. about 400 seeded twigs, all at or above the drawing floor | `enlarged`, `omitted` | "Small vessels drawn thicker; most vessels are too small to show." Only while the clamp of V.2.4 is active (Simplification 51, F-200) | bio row needed |
+| X-36 | Moving brighter streaks make the blood's motion visible; blood has no bright parts | `diagram` | "Brighter streaks show where the blood flows." **[SUPERSEDED: bio R-3]** the label is SCRIPT V.note.1b (Simplification 56); the pulse light has its own label V.note.1a (V.9.5) | bio row needed |
+| X-37 | The ride: the student rides as one red cell; the world is magnified about {RMAG} times, slowed about {RK} times, the blood thinned to 1/{RN}, lit by the pod's lamp | `other-magnification`, `time-scale`, `thinned`, `declared-light` | strip values computed by the build (V.4.1); the lamp sentence of B.1 | F-002, F-011, F-048; bio rows for RMAG and RK |
+| X-38 | The pod: a red cell's outline (true diameter) made much thicker so a seated student fits; a vehicle of the story, not biology (V.4.1) | `vehicle`, `stretched` | "Your pod is shaped like a red cell, but much thicker so that you fit. A real cell carries no one." (lesson-designer and bio decide whether it is said or only in the teacher guide) | F-002 (the true thickness, against which the stretch is stated) |
+
+### V.1 The room (D-036 (5); minimal, bright, soft colour, low contrast round the body)
+
+#### V.1.1 Look in one paragraph
+
+A calm, bright, almost empty studio-classroom on a soft overcast day. Warm white walls and a pale floor; daylight falls
+softly from a large ceiling skylight that the seated student never looks into. Straight ahead, about 2 m away, a
+see-through standing human body on a low round pale plinth, in front of a broad, curved, softly coloured backdrop
+(a cyclorama with no visible corner or floor line) that is darker than the walls, so the body's frosted outline and its
+red vessels stand out and nothing else does. On the far wall, off to the right of the body, the school logo hangs as a
+large matte print. Nothing else: no table, no shelves, no window frame in the forward view, no text, no props. The only
+things that move are the heart and the blood. Brightness is even: no surface in the forward 60 degrees is near white
+except the body's soft rim, and no large dark surface sits beside a bright one.
+
+#### V.1.2 What stays from Update 01, what goes
+
+| Thing | Update 02 | Why |
+|---|---|---|
+| Docked capsule (`Cockpit_Root`), dock cradle and plinth (`Room_Dock*`) | The capsule stays the rest frame but LOOKS like the red-cell pod (V.4.2, xr J.16 ruling 1); the dock cradle, if kept, in Plinth Chalk | rest frame, D-020 (1), UI-149 |
+| Two lights (one directional, one hemisphere), shared with the bio programs | KEPT, re-aimed: key from the skylight, above and slightly left | K.1.3; program keys unchanged |
+| Room on the stock std + map key, painted contact shadows, no real-time shadow, no env map | KEPT | K.1.3, K.1.6, render 3 |
+| Beech table `Room_Table`, graphite stands, back shelf | GONE | the owner: the body replaces the table of models |
+| Tall window on the left wall, Sky Pane | GONE from the forward view; a skylight replaces it (V.1.3). A window may stay BEHIND the seat for orientation if xr wants one | a bright pane at yaw -40..-75 is a glare edge for 12-15 minutes (DC-UI-28 risk); the owner asked for "not tiring" |
+| Navy-grey dado (Room Panel Navy) | GONE | dark band = high contrast round the body |
+| Cutaway LAD and ring | KEPT as level L2, on a slim pale pedestal in the studio cove (V.3) | D-036 (2) |
+| Two hearts on mounts | KEPT only as the L1-b variant (V.3), if the lesson keeps the comparison; mounts re-coloured to the backdrop (V.1.4) | D-036 (2) |
+| Magnifier lens | KEPT as K.4 wherever the lesson uses it | - |
+| Logo poster on the right wall | MOVED to the far wall (V.1.6) | D-036 (4) |
+
+#### V.1.3 Light (declared, the same two lights)
+
+- Key = soft daylight from a large ceiling skylight (a frosted diffuser panel about 2.5 x 1.5 m in the ceiling, its
+  centre above and a little in front of the body, slightly to the student's left). Directional light from that side,
+  elevation about 55 degrees, yaw about -20 (hyp.), colour Daylight `#FFF6EA`. The skylight panel is above elevation
+  +40 from the seat, so it is not in the resting view; its emissive value stays at or below 235/255 (no clipping).
+- Fill = hemisphere, sky `#F1EFEA`, ground `#CFC9BF`, about 0.75 of the key: softer and brighter than K.1.3's overcast
+  (0.6), so shadow sides stay open and contrast is low everywhere.
+- Painted contact shadows only: a soft round shadow under the plinth, a faint one where the plinth meets the body's feet,
+  soft darkening in the cove's lower curve. No shadow of the body on the backdrop (it would be a second silhouette).
+- Exposure: one constant, set under the fade; the mean value of the forward view about 70-75 % of white (L* 75-80)
+  with no area above 240/255 in the forward 60 degrees (L-12 style check from E). Brighter than Update 01's room, but
+  flat: the eye adapts once and is not pulled between bright and dark.
+- Fog: the room values of K.1.3 (near 60, far 120 m, fog amount 1) so the world fade still covers the room.
+- Foveation 0 (K.1.3).
+
+#### V.1.4 Palette (room; class MATERIAL)
+
+| Name | sRGB hex (lit target) | Used for | Note |
+|---|---|---|---|
+| Daylight | `#FFF6EA` | key light | as K.1.5 |
+| Sky Bounce / Floor Bounce (V) | `#F1EFEA` / `#CFC9BF` | hemisphere fill | brighter, flatter than K.1.5 |
+| Room Warm White | `#EEEAE4` (L* 93) | walls, ceiling a step lighter `#F3F1EC` | matte, faint seeded roller texture |
+| Floor Pale Ash | `#D3CDC4` (L* 83) | floor | fine low-contrast speckle; no grout grid |
+| Backdrop Sage (accent 1, DEFAULT **[SUPERSEDED: D-038]** fallback only) | `#A7B9B1` (L* 74) | the curved cove behind the body, about +-25 degrees of yaw, up to about +30 elevation | low-saturation grey-green; red vessels read by hue, the frosted rim by value (V.6) |
+| Backdrop Stone / Backdrop Powder (sheet variants) | `#C9C1B6` / `#AEBFCC` | the same cove | Stone: most neutral, least contrast for the rim; Powder: a soft grey-blue, far from UI Cyan, but blue beside the body may suggest "blue veins": second choice. **[SUPERSEDED: D-038]** POWDER IS THE COVE COLOUR (owner); the teacher guide keeps "blue for veins is only a textbook code"; contrast V.9.4.3 |
+| Plinth Chalk | `#E2DDD5` | the body's round plinth (about 0.8 m across, height per xr), the cutaway's pedestal, the dock cradle | matte |
+| Mount Sage (V) **[SUPERSEDED: V.9.4.4]** Mount Powder `#94A2AD` | `#8E9C97` | heart mounts and the cutaway pedestal stem when seen against the cove | the post nearly vanishes against the backdrop (replaces Mount Gunmetal on the u02 route) |
+| Logo Navy (accent 2) | the logo's own navy field | the far-wall logo | the only dark area in the room, off-axis (V.1.6) |
+| Skylight Diffuser | `#F7F5F0` emissive, plain std | the skylight panel | <= 235/255; out of the resting view |
+| Room Mist | `#DAD6CE` | fade colour between room levels (V.3.2) | close to the mean of the forward view |
+
+"Colourful" here means two soft accents (the cove's sage and the logo's navy) on warm white, plus the saturated
+biology (red blood, plum veins, red-brown heart), which are the only strong colours in view. No room surface uses red,
+yellow or cyan (K.1.5 rule kept). The owner chooses the cove colour on the sheet (open question V.8-1). **[CLOSED: D-038]**
+Powder; the two accents are now the cove's powder and the logo's navy.
+
+#### V.1.5 Layout intent (xr owns every number)
+
+- Body: straight ahead, yaw 0, distance about 2.0 m from E to the body's front surface (D-036), facing the student.
+- Plinth: RULED by xr (J.16 ruling 8, UI-151): life size, D 2.0 m, plinth 0.13 m for a 1.70 m body, heart +3.9
+  degrees from E (+6.8 slouched). Art note: from E (eye 1.10-1.35 m) the feet then lie at about -26 to -31 degrees,
+  partly under the sill line (-27.8); the body still reads as standing if the shins and ankles show and the plinth's
+  top edge does. xr's optional "legs fading behind the UI bands" is supported by the shell and vessel shaders (a height
+  fade uniform: alpha and streaks fade out over 0.15 m below a set height); art prefers no fade if the ankles clear the
+  sill (a body that fades out at the shins reads as a ghost).
+- Cove: about 1.2-1.5 m behind the body, curved floor-to-wall so no corner line runs behind the legs or the head.
+- Far wall: about 4.5-5 m from E; side walls about 3 m either side; ceiling about 3.2 m. Nothing between the body
+  and the student except air.
+- The cutaway, lens and hearts appear only at their levels (V.3), never all at once.
+
+#### V.1.6 The far-wall logo (D-036 (4); D-019, D-020 (3), UI-154)
+
+- Same file (`src/assets/brand/octolearn-london-school.jpeg`, no new asset row), drawn at load into a 512 x 512 region
+  of the room atlas (K.1.7 method: 8 px navy padding, brightest channel scaled to <= 240/255).
+- Place: RULED by xr (J.16 ruling 9, UI-154): far wall, outside the body's backdrop, yaw +31..+41, elevation +10..+20
+  (about 10 degrees square: at a far wall about 4.6 m away, a print about 0.8 m square, about 150 px). Never behind the
+  body's silhouette, never in the forward 20 degrees where the body and the heart lead. The cove (V.1.5) ends before
+  yaw +31 so the logo hangs on Room Warm White, not on sage.
+- Look: a matte printed panel flush on the wall (no frame needed; the navy field ends in a clean edge with a 1 cm
+  bevel), lit like the room, fogged, takes the world fade. No glow, no glass, no motion, never a target, never labelled.
+- Wrong if: it sits behind the body, glows, is the brightest thing in view, or is drawn with an unlit unfogged material.
+
+#### V.1.7 Materials and build
+
+- One static, uv-unwrapped room mesh (walls, cove, floor, ceiling, skylight frame, plinth, dock cradle, logo panel),
+  seeded, about 4-8 k triangles (fewer than K.1.6: no table, stands, shelf or window).
+- ONE atlas 1,024 x 1,024 RGBA8 with mips (5.33 MiB) instead of Atlas A + B (8.0 MiB): plain surfaces need little
+  texel detail; it holds the painted contact shadows, the cove gradient, the floor speckle and the logo (512 x 512
+  region). Saves 2.67 MiB against Update 01 (render decides whether the u01 atlases stay resident on that route).
+- Material instances: matte only (no satin: nothing in the room is laminate or steel now), plus the plain std emissive
+  instance for the skylight. 2 draws.
+- Everything STILL (RC-02).
+
+#### V.1.8 Wrong if (room)
+
+- [ ] Anything moves except the heart, the blood and the open lens picture; a light changes in view.
+- [ ] A surface in the forward 60 degrees is above 240/255, or a dark surface (other than the logo) sits next to the body.
+- [ ] A line, corner, seam, frame or texture edge runs behind the body's silhouette.
+- [ ] Red, yellow or cyan on a room surface; the room reads as a hospital, a lab at night or a game level.
+- [ ] More than the listed objects; any text in the room.
+
+### V.2 The transparent standing body (D-036 (2))
+
+#### V.2.1 What it is
+
+A life-size, anatomically neutral adult standing in the anatomical position, facing the student: height 1.70 m (hyp.;
+bio may prefer another value), arms relaxed about 15-20 degrees out from the body, palms turned forward, so the arm
+vessels are clear of the torso; feet slightly apart. Facing the student means the body's LEFT is the student's RIGHT:
+the heart sits right of the midline as the student sees it, as a clinician sees a patient (the teacher guide says so).
+The body is a frosted-glass outline; inside it only the heart (opaque, real colours, beating) and the blood in the
+large vessels (V.2.4) are shown. **[AMENDED: V.9.0-V.9.3]** plus the dense tree, the frosted lungs and kidneys and the faint
+front rib arcs. Shape source **[AMENDED: D-039, V.9.3]**: the MakeHuman hm08 CC0 base (R13), neutral adult, remeshed.
+
+#### V.2.2 The skin shell: frosted glass with a soft rim
+
+- Form: a smooth, generalised human form of average proportions, sex-neutral (no breasts, no genitals, a straight
+  torso, medium shoulders and hips), no hair, no nails, fingers together with faint separations, smooth feet.
+- Face: anatomically neutral and NOT creepy. Low-amplitude forms only (brow, nose, cheeks, lips and chin as soft
+  swellings, 2-4 mm of relief at most); NO eyes, eyelids, pupils or teeth, no open mouth, no ear detail beyond a smooth
+  ear shape; head upright, facing straight ahead, never turning or tracking the student. At 2 m the face reads through
+  the rim only (its outline), so the relief exists to stop the head reading as an egg (a blank egg-head is the uncanny
+  case), not to show features.
+- Shading (one pass, single layer): colour Body Frost `#F2EFEA`; alpha from a Fresnel term: about 0.05 where the surface
+  faces the eye, rising smoothly to about 0.50 at grazing (power about 2.5-3, hyp.), so the silhouette is a soft bright
+  line 3-5 px wide at 2 m and the inside stays clear. A soft key-light term (top surfaces about 10-15 % lighter) and one
+  broad, weak highlight (roughness about 0.35, strength about 0.15) give "glass" without plastic shine. No refraction, no
+  blur, no environment reflection, no thickness colour.
+- Milkiness: the low facing alpha lifts the vessels behind it by a few percent, which is the "frosted" read; nothing
+  else is needed. No noise texture on the shell (crawl risk in stereo; nothing to bake).
+- Drawn after every opaque object, depth test on, depth write off, back faces culled: one blended layer except where an
+  arm lies in front of the torso (two layers on a small area). No sorting problem: everything inside it is opaque.
+- Still: no breathing, no sway (V.1.8; RC-02). It is a sculpture, not a person.
+- Wrong if: it has eyes, a mouth line or hair; it reads as a ghost (glowing, blue, flickering), as a mannequin in a shop
+  (opaque, glossy), or as a corpse (grey, slack); its outline crawls or twinkles; it hides the heart.
+
+#### V.2.3 What is inside: heart and vessels only (no skeleton, no other organs) **[SUPERSEDED: V.9.2, V.9.3; bio R-10]**
+
+The "no lungs" and "no ribs" choices below are replaced: lungs are REQUIRED (bio R-10 (a)); faint front rib arcs are
+allowed (D-040) and drawn as V.9.2; kidneys recommended (R-10 (b)); the pulmonary stubs join the tree and show their blood
+(R-10 (d): `uVesselBlood` 1). Still no skull, spine, pelvis, limb bones, brain, liver or gut detail.
+
+RECOMMENDED: the heart and the large blood vessels only, plus the heart's own great-vessel stubs (E-003).
+
+- No skeleton. A skull and rib cage inside a glass body read as death to a 13-year-old (the "not creepy" rule), cross in
+  front of the heart (the rib cage covers it from the front), cost 10-20 k triangles and draw the eye away from the one
+  message (heart pumps blood through vessels). Rejected; not on the sheet unless the owner asks.
+- No lungs, brain, liver, gut or kidneys: their omission is labelled (X-34). The visceral branches of the aorta (to gut
+  and kidneys) are omitted too, so the abdominal aorta runs as a clean trunk to its split (open question V.8-3: bio may
+  ask for short stubs so the trunk does not imply "no branches").
+- Pulmonary vessels: the heart's own stubs only (pulmonary trunk, pulmonary veins as on E-003), coloured by the BLOOD
+  they carry if the "vessels show their blood" rule of V.2.4 is applied to the heart's vessels too (pulmonary trunk
+  plum, pulmonary veins red). This is true and is also the one place where "arteries red, veins plum" turns round; bio
+  decides whether the stubs keep their wall colour instead (open question V.8-2).
+
+#### V.2.4 The vascular tree
+
+Rule: the vessel walls are see-through like the skin (X-34), so what the student sees is the BLOOD inside each vessel:
+oxygen-rich blood bright red, oxygen-poor blood dark red-plum, never blue `[F-010]`. This keeps F-010's note ("the outside
+of a large vessel shows its wall, not its blood") true: here the wall is declared see-through and labelled.
+
+Look of a vessel: an opaque tube of blood colour, satin, with a faint lighter Fresnel edge (about +8 % at grazing) that
+suggests the see-through wall; the flow streaks of V.2.6 move inside it. Arteries Blood Scarlet `#A8201A` (REAL,
+`[F-010]`); veins Vein Plum `#57232F` (crown) / `#63293A` (flanks) as on the hearts (hue 338-352, B/R <= 0.65, `[F-010]`).
+Veins run beside their arteries, slightly larger and offset (deep veins), plus the large superficial arm and leg veins.
+
+Vessels and design calibres (true outer diameters; aorta and pulmonary trunk `[F-179]`, every other value `[no row]`,
+bio confirms or replaces; the list is the build's centreline table, not student text):
+
+| Arteries (red) | Diameter | Veins (plum) | Diameter |
+|---|---|---|---|
+| Ascending aorta / arch (from the E-003 stub) | 33 / 28 mm `[F-179]` | Superior / inferior vena cava | 20 / 25 mm **[AMENDED: bio R-11]** IVC 20-22 mm |
+| Descending thoracic / abdominal aorta | 24 / 19 mm | Brachiocephalic veins | 14 mm |
+| Brachiocephalic trunk | 12 mm | Internal jugular veins | 12 mm |
+| Common carotids, then internal / external carotid with 2-3 head branches each | 7, then 5 mm | Subclavian / axillary veins | 11 / 10 mm |
+| Subclavian -> axillary -> brachial | 9 -> 7 -> 4.5 mm | Brachial, basilic and cephalic veins | 5-7 mm |
+| Radial and ulnar, ending in the palm | 2.5 mm | Forearm veins | 3-4 mm |
+| Common iliac -> external iliac -> femoral -> popliteal | 10 -> 8 -> 7.5 -> 6 mm | Common iliac, femoral, popliteal veins | 14, 10, 8 mm |
+| Anterior and posterior tibial, ending on the foot | 3 mm | Great saphenous vein | 4-5 mm |
+| Coronary arteries | on the heart (E-003) | Cardiac veins | on the heart (E-003) |
+
+Drawing minimum: at 2.0 m one pixel is about 2.3 mm (15.2 px per degree), and a tube reads as a continuous line from
+about 3 px under 4x MSAA (A.4): about 7 mm. Below that a tube shimmers. Rule: the drawn radius is
+`max(true radius x level magnification, 3 px at the level's viewing distance)`, applied in the vertex shader from a
+per-vertex offset attribute (V.2.7), so the clamp follows the level: at L0 the brachial, radial, ulnar, tibial and head
+branches are clamped (up to about 2.8 times too thick, X-35 shown); at L1 (3x) nothing visible is clamped. Every
+vessel tapers smoothly; ends in the hands, feet and head fade into the shell over the last 5 cm (no blunt ends, no
+caps). Branch counts are kept low (about 40 arterial and 35 venous segments) so the tree reads as a clear diagram of
+real anatomy, not a tangle. **[SUPERSEDED: V.9.1]** the in-situ look (D-040) asks for a DENSE tree in three tiers (about
+266 authored segments + about 400 seeded twigs); legibility now comes from the value and width hierarchy, not from a low
+count. End fades: only as artery-and-vein pairs into one shared spot (bio R-10 (c)), in Network Mist (V.9.1).
+
+Where the tree meets the heart: the E-003 upright pose ends its continued great vessels in cut caps (D-034). In the
+body those ends are hidden inside the first tube of the tree (the tree starts 3 mm inside each cap with the cap's
+radius), and `Bio_HeartModel` gets a uniform `uVesselBlood` (0 on the Update 01 route) that turns the great-vessel band
+from its pale wall colour toward the colour of its blood with the same faint see-through edge, so aorta stub and aorta
+tube are one object. The coronary arteries on the heart follow the same rule at L0 / L1 (natural pale red -> Blood
+Scarlet, X-34 covers it; bio confirms, open question V.8-2).
+
+#### V.2.5 The heart in the chest (scale, place, readability)
+
+- Scale 1x: the E-003 geometry and maps (authored at 3x) drawn at 1/3: 12 x 8 x 6 cm `[F-177]`, "the size of your fist".
+  NOT enlarged: its true size is a teaching point and an enlargement would need a label against the life-size body.
+- Place `[no row]`: in the middle of the chest behind the lower sternum, about two thirds of its mass left of the
+  midline (student's right), apex pointing forward, down and to the body's left `[F-177]`, base at about the level of
+  the third rib; for a 1.70 m body its centre about 1.25-1.30 m above the soles. Pose: the E-003 upright pose (tilt 42
+  degrees, then 22 degrees apex forward) is already the anatomical one; its front (the LAD side) faces the student.
+- Readability at 2 m: 12 cm is about 3.4 degrees, about 52 px tall (A.4 scale). The heart is a SHAPE (chambers, the
+  apex, fat-and-muscle colour, the aorta leaving it), not a detail view: the coronaries (4 mm, under 2 px) do not
+  resolve, which is honest; L1 shows them. The beat reads: base descent 10-12 % of the length `[F-194]` is 1.2-1.4 cm,
+  5-6 px, with the twist. What makes it lead: (1) it is the ONLY opaque, saturated, warm mass inside a pale, clear
+  outline against a cool mid-tone backdrop (red-brown on sage, dE 61 normal / 44-45 colour-blind, V.6); (2) all flow
+  streaks start and end at it, so motion leads the eye there; (3) with the plinth it sits a few degrees above the eye
+  line, in the central view.
+- Same program, same geometry, same maps: a third material instance of `Bio_HeartModel` (beat from the shared cycle
+  driver, K.3.5) with object scale 1/3. Its wet highlight (R12 two-lobe film) is turned down at L0 (a 52 px heart with
+  sharp highlights twinkles): uniform, no new key.
+- Wrong if: the heart is enlarged in the body, sits in the middle or on the student's left, is hidden by anything, or
+  its highlight twinkles at 2 m. **[AMENDED: bio R-12]** the heart IS in the middle of the chest; wrong is "centred with the
+  apex straight down" or "on the body's right (the student's left)". "Hidden by anything" excludes the faint rib arcs
+  (V.9.2) and the lungs' edges, which lie in front of it in life.
+
+#### V.2.6 The flow look: beat pulses or a continuous, surging stream (bio rules which) **[SUPERSEDED in part: V.9.5; bio R-2, R-3, R-4]**
+
+Bio ruled: variant B (continuous surging streaks) REQUIRED; variant A's 1 m/s band REJECTED; the pulse light is drawn on
+top of B only as the pulse, at real speed (heart to feet in about 0.2 s), from BOTH great arteries, never in veins. Variant
+B's description below stays valid; speeds and the pulse light are V.9.5.
+
+At L0 and L1 the body runs in REAL time: the heart at 70 per minute `[F-040]`, and real blood speeds are slow enough to
+see at life size (LAD mean 13.9 cm/s `[F-042]` = about 4 degrees per second at 2 m; large arteries tens of cm per
+second in systole `[no row]`). Both variants draw the motion as brighter streaks INSIDE the blood colour, computed in the
+vessel shader from arc length and time (no texture, no particles, no bloom, no post-process). "Glow" = the streaks are
+lifted above the lit blood colour (Flow Fleck `#E0483A` in arteries, Vein Fleck `#7E3346` in veins; each about 16 / 11
+dE above its base, V.6) and are not darkened by the key's shading; nothing emits light onto anything else.
+
+- Variant A, BEAT PULSES. At each ventricular contraction one soft bright band (about 6-10 cm long on the body) leaves
+  the aortic root and runs out along every artery, fading with distance; veins show a slow, steady drift toward the
+  heart, no pulses. Reads instantly as "the heart pushes the blood out with each beat". Science risk: what travels down
+  an artery at each beat is the pressure PULSE (several metres per second `[no row]`), much faster than the blood
+  itself; a band slow enough to follow (about 1 m/s) is a slowed diagram of the pulse, and children will read it as the
+  blood's speed. Needs X-36 and a bio ruling.
+- Variant B, CONTINUOUS SURGING STREAM (RECOMMENDED). Fine elongated streaks (about 4-8 cm long, spaced about 10-15 cm,
+  duty about 30 %, a per-branch phase so the tree never strobes) move with the blood: away from the heart in arteries,
+  toward it in veins, at design speeds proportional to the real mean speeds `[no row]`. In the arteries the speed SURGES
+  with each beat (fast in systole, slow in diastole, never backward; a smoothed version of the real waveform), in the
+  veins it is steady and slower. The surge carries the "pumping" message; the streak speed is the blood's speed, so
+  nothing on screen is false except the visible streaks themselves (X-36). Angular speeds at 2 m stay small (xr checks
+  the systolic peak against RC-05 / RC-06).
+- Both: one clock. The surge or pulse is driven by the shared cardiac phase uniform (K.3.5), so heart, flow, monitor and
+  heartbeat sound agree. At L1 (3x) the same real time is shown at 3x size: streaks move 3x faster across the view
+  (xr may ask for a slowed L1 with a time label instead).
+- Calm view: the flow streaks freeze in place and the heart eases to its resting (end-diastolic) shape over about 0.5 s,
+  then nothing moves (AGENTS calm rule). Leaving Calm view resumes both from the frozen state (no jump).
+- Wrong if: anything flashes, strobes or blooms; arteries and veins flow the same way; the veins pulse; streaks run
+  faster than the beat implies; the streaks read as particles or bubbles.
+
+#### V.2.7 Build: `tools/blender/body.py` (headless, project-made, D-028 method) **[SUPERSEDED in part: D-037 (5), D-039, V.9.1, V.9.3]**
+
+Changes: (1) the shell comes from the MakeHuman hm08 CC0 base (R13 conditions: our own parser, pinned inputs in
+`tools/blender/makehuman/`, helpers deleted, voxel remesh, decimate), not from SDF capsules; (2) the vessels are NOT a mesh
+in the GLB: body.py authors and exports the centreline TABLE (a generated JS data module) and the app sweeps it at load;
+(3) the GLB's blended mesh also holds the lungs, kidneys and rib arcs (V.9.3 order). The SDF capsule body stays the
+fallback if E-004 fails.
+
+- Headless Blender 5.3 (`-b --factory-startup -P tools/blender/body.py -- --out <path>`), fixed seed, deterministic, no
+  add-on, no downloaded mesh, texture, HDRI or reference trace. Proportions from published canon ratios (head heights,
+  limb ratios) typed into the script as numbers with a comment, not traced from any picture.
+- Shell: signed-distance field of smooth-unioned capsules and ellipsoids (heart.py method), surface nets, decimation to
+  about 4-6 k triangles; silhouette quality is what matters (the rim shows every facet edge, so more triangles on the
+  outline curvature, fewer on the flat front).
+- Vessels: authored centrelines (anatomical landmarks in body coordinates) with radius per point, swept as tubes of 8
+  sides (aorta, venae cavae 12; small vessels 6), about 8-12 k triangles. Per-vertex attributes: arc length from the
+  heart (for the streaks), artery / vein flag, branch phase, and the offset vector from the centreline (true radius x
+  direction) so the vertex shader can apply the V.2.4 clamp. The script imports `heart.py` as a module to read the E-003
+  upright great-vessel end positions and radii, so the joins match the shipped heart without re-baking it.
+- Output: one GLB, KHR_mesh_quantization (positions int16, attributes normalized bytes / shorts), no stored normals if
+  render prefers load-time normals, meshes `Body_Shell` and `Body_Vessels`; no texture. Estimated 120-220 kB before
+  gzip (hyp.; render writes the E.1 row). The heart is NOT in this file (it stays heart-e003.glb).
+- Planned candidate row in `docs/art/ASSETS.md`. Rule as for the heart: never edit the result by hand.
+
+#### V.2.8 Wrong if (body)
+
+- [ ] It looks like a ghost, a corpse, a shop mannequin or a person watching the student (eyes, gaze, turned head).
+- [ ] A skeleton, skull or organ appears (unless a later decision asks for one). **[AMENDED: V.9.2, V.9.3]** faint front
+  rib arcs, lungs and kidneys as frosted outlines are now required or allowed; any OTHER bone or organ is still wrong.
+- [ ] Any vessel is blue or violet; arteries and veins cannot be told apart in grey (V.6 dL 15: shape and place carry it).
+- [ ] A vessel shimmers, ends in a blunt cap, or floats outside the outline.
+- [ ] The heart is not the first thing the eye goes to.
+
+### V.3 The zoom: body -> heart -> artery -> ride, by fades only
+
+#### V.3.1 The levels (lesson-designer chooses which steps use which; xr owns distances) **[SUPERSEDED: V.9.4]**
+
+D-040: L1-a is replaced by the in-situ chest L1 (2.5x, V.9.4), L1-b (two hearts) is dropped on route V, and a new L2 shows
+the LAD on the in-body heart before the cutaway. Bio round 2 S-4 / R-10 (e) ("large heart alone") is superseded by D-040
+(2). The table below is the round 1 history.
+
+| Level | What the student sees | Scale (strip value) | Setting | Exhibit distance | Program cost |
+|---|---|---|---|---|---|
+| L0 Body | The whole standing body, frosted outline, beating heart, blood streaks (V.2) | life size «1×» | the bright room (V.1) | about 2.0 m | room 2 draws + shell 1 + vessels 1 + heart 1 |
+| L1-a Chest (RECOMMENDED for the zoom) | The same body drawn 3x larger round the heart: the heart (36 cm, about 182 px tall at 1.8 m, K.3.1) at the centre, the frosted rim of chest, neck and shoulders at the edges of view, the aorta arching out of the top and the large vessels running off the frame, the coronary arteries now visible on the heart | «3×» (X-27) | studio cove (V.3.3): the room falls away, the backdrop colour stays | heart about 1.8 m | the same 3 body draws + cove 1; the shell now covers about a third of the view as one blended layer (render checks) |
+| L1-b Two hearts (if the comparison stays) | Update 01 hearts (K.3) on their mounts, re-coloured mounts (Mount Sage) | «3×» | studio cove | K.1.4 | as K.3.8 |
+| L2 Coronary artery | The 40x cutaway LAD with its ring (K.2), on one slim Plinth Chalk pedestal, its cut face to the student; the lens where the lesson opens it (K.4) | «40×» | studio cove | 1.55 m (K.2.1) | as K.2.9 |
+| L3 Ride | Inside the LAD at cell scale in the red-cell pod (V.4) | «{RMAG}×», time «{RK}× slower», «1/{RN}» | the vessel interior, B.2 light and haze | neighbours from about 3 m (xr) | V.4.6 |
+
+Continuity cues (no zoom is ever shown moving): before each fade, a dashed UI Cyan locator ring (K.3.2 rules: round
+the SPOT, never round a tube, no glow, no pulse, no word) marks what the next level shows: the heart on the body at L0
+(a ring about 16 cm across floating just in front of the chest outline), the plaque's place on the LAD at L1 (K.3.2
+exactly), the spot on the cutaway's lumen surface at L2. After the fade the same spot is at the centre of the new
+view. The strip value changes in the covered frame.
+
+#### V.3.2 Fade colours
+
+- L0 <-> L1 <-> L2 (all bright): Room Mist `#DAD6CE`, about the mean of the room view, so the luminance hardly
+  changes through the fade (no bright-dark-bright pumping over 12-15 minutes). One colour per fade, a constant uniform.
+- Any level <-> L3 (bright to inside): Glass Calm `#2C2A2E` (K.1.3), so the room never "goes red" before the student is
+  inside the blood, and the drop in brightness happens behind a neutral veil.
+- Calm states: Glass Calm (UI-13, unchanged).
+
+#### V.3.3 The studio cove (L1, L2) **[AMENDED: D-038, V.9.4.4]** Sage -> Powder wherever "sage" is named below
+
+At 3x the body is 5.1 m tall; in the room its legs would pass through the floor. So L1 and L2 drop the room and show a
+seamless cove: a large inverted dome round the seat, coloured by a vertical gradient from Backdrop Sage at and below
+eye level to Room Warm White overhead (painted in a strip of the room atlas, so the room material draws it: 0 programs,
+1 draw, about 1 k triangles). No floor line, no horizon, nothing else. The cockpit stays. Because the cove carries the
+same sage as the room's backdrop, the change of setting reads as "the room fell away", not as a new place.
+
+### V.4 The ride: one red cell among cells (D-036 (3))
+
+#### V.4.1 Scale: the pod is a red cell's size, and the neighbours are the same size
+
+xr has ruled (UI_RULES J.16 ruling 1, UI-149; written in parallel with this part): THE POD IS THE COCKPIT FOR THE WHOLE
+LESSON - one rest frame from the first frame to the end, a red-cell-shaped pod that replaces the capsule's look, keeps
+every zone, never moves (a ride slides `Ride_Root` past it, ruling 2), with a window of yaw +-44 and elevation -27.8 to
++25 and a pod frame that covers about 43 % of the default view; pod diameter about 2.4 m. This part adopts that ruling and
+gives its look (V.4.2).
+
+Honesty rule: the pod's OUTLINE is a red cell's, so its diameter equals every red neighbour's; the world is magnified by
+one constant RMAG = pod diameter / 7.8 um `[F-002]`, computed by the build and shown on the strip (two significant
+figures, like the lens, K.4.4): about 310,000 at 2.4 m. What cannot be true: a red cell is 0.81 um thick at its centre and
+2.57 um at its rim (Evans-Fung, `[F-002]`; computed) = 0.25 m and 0.79 m at this RMAG **[CORRECTED 2026-12-09, bio experience-v3 part 2.4: that centre is the salt-solution model; in plasma the centre / rim ratio is 0.55 (F-003, the built rbc-geometry.js): centre 1.375 um = 0.40-0.43 m, rim 0.77-0.80 m, across 2.3-2.7 m]**, so no pod holds a seated child
+without being made THICKER. The pod is therefore a cell-shaped vehicle stretched in thickness only (diameter true, inside
+height about 1.8-2.0 m, xr's zones decide), declared by X-38 ("your pod is shaped like a red cell, but much thicker so
+that you fit; a real cell carries no one"; bio and lesson own the words). The neighbours keep the TRUE thin shape, so the
+student can see the difference. (The art's first proposal - the capsule resting in the upper dish of a true-shaped
+4.7 m cell, its rim as a gunwale, no stretch - is withdrawn in favour of xr's single rest frame; it stays an option only
+if the adult ride test, DC-UI-30, rejects the window pod.)
+
+What RMAG about 310,000 makes of the world (all from FACTS, computed): red cell 2.4 m (0.25 m **[CORRECTED: 0.40-0.43 m, F-003 ratio 0.55]** thick at the centre,
+0.79 m at the rim); platelet 3.6 x 1.0 um `[F-017]` = 1.1 x 0.3 m; white cell in flowing blood 6-8 um `[F-020]` =
+1.8-2.5 m (about a red cell's width, NOT the larger slide size); lining cell 30-50 um long and 10-30 um wide `[F-035]` =
+9-15 m x 3-9 m, its nuclear bulge (1-2 um, design value) 0.3-0.6 m high; a thin cap (55-65 um) = 17-20 m; a stent strut
+(about 90 um, OPEN-4) = 28 m; the 3 mm LAD lumen `[F-029]` = 920 m (its curvature is invisible: the wall is a plain). True
+blood is opaque within about 6 um `[F-011]` = 1.8 m; the haze (B.2, 3 -> 20 m) covers 10-65 um here, so the ride's blood
+is thinned (RN, computed by the sim like F-148).
+
+Speed (xr's limits, UI-142: v/d <= 0.25 per s, v <= 1.0 m/s, planning 0.6; forward axis; no narrowing, branch, bend or
+capillary): cells in shear flow move at shear rate x distance from the wall `[F-048]` (time-mean about 370 per second).
+Riding a few um above the wall (no cell-free gap drawn, `[F-055]`) the pod's true speed is a few mm/s; shown at 0.6 m/s at
+RMAG 310,000 the slow-motion factor RK is in the low thousands (computed; label). Consequence the look must show, because
+it is true: the wall slides backward under the pod, cells at the pod's height drift little, cells higher up overtake
+slowly, cells lower down fall behind. Nothing pulses (B.2: one beat is minutes of shown time).
+
+#### V.4.2 The pod (look of xr's lesson-wide rest frame)
+
+Seen from inside, the pod must read as a red cell WITHOUT ever being seen from outside. Three cues carry it:
+
+1. The RIM: the window (yaw +-44, elevation -27.8..+25) is framed by a thick, softly rounded torus band, the cell's rim,
+   curving round the student at the sides and below; its lip at the window edge is a rolled, rounded edge (radius about
+   4-6 cm) that catches a soft highlight, never a hard line or a bevel (xr's "rim line" is this lip).
+2. The DIMPLE: above the window the membrane sags gently toward the centre as a shallow dome (the "brow"), and the floor
+   dips the same way below the seat, so the inside height is least at the middle - the biconcave form felt from inside.
+   The brow carries the lamp (D.14's hoop moves into it) and stays above +25 (UI-43 brow).
+3. The MEMBRANE: one smooth, matte, seamless skin (OPEN-1: a red cell is smooth and matte), no panels, bolts, seams or
+   graphics; a very faint low-frequency undulation (period about 0.3-0.5 m, from the resident noise texture, amplitude
+   tiny), never a pattern that could read as text or a grid.
+
+Colour and light: the D.1 single-cell palette, so the pod is the SAME colour as every red neighbour (honesty): RBC Thin
+`#F0D8C5` where the membrane is thin (the brow's centre, the lip), shading to RBC Thick `#D4805A` where the rim is thick
+(the sides and below). Not a deep red: the pod frame fills about 43 % of the view for the whole lesson, also in the bright
+room, and a saturated red surround would tire the eyes, tint the room and fight the body for attention. "Translucent" is
+faked on an OPAQUE surface: a wrap / transmission term lightens the thin lip and the brow toward the scene's key light
+(in the room the skylight, in the ride the pod lamp seen through the membrane as a warm glow on the brow), and the thick
+rim stays a step darker. Lit values: the lip about L* 88 (RBC Thin), the thick rim about L* 62 (RBC Thick), so the
+window edge is a soft step against the room (L* 74-93, V.6), not a dark frame round a bright picture. Never blended (43 % of the view would be one more full layer; B.2: nothing
+blended in the blood), never emissive, never animated, never pulsing.
+
+Being opaque, the rim hides the wall in the near lower field during the ride, which is where vection is strongest.
+
+What stays of D.14: every zone, the sill line at -27.8, the control bar, the UI shell, the cyan instrument accents (UI
+only), the scale rod. Cockpit Graphite gives way to the membrane colours on the hull parts; the instruments keep their own
+materials.
+
+Badge (D-036 (4); xr UI-155: centre yaw +33, elevation -21.5, 3.5 degrees, on the pod frame at the bar's row on the right):
+the school logo as a small flat enamel plate set INTO the membrane (flush, with a 3 mm rounded Cockpit Graphite rim so it
+reads as a fitted badge, not a sticker), lit like the pod, matte, brightest channel <= 240/255, no glow, not a target;
+present in every scene (the pod is always there). The logo is drawn at load into a 256 x 256 region of an existing UI /
+cockpit atlas (no new file, no new asset row).
+
+Wrong if: the pod is darker or redder than its neighbours without a label, glows, pulses, or is blended; it shows seams,
+panels or graphics; the brow comes below +25; the badge moves with the head, sits in a UI zone or looks like a button.
+
+#### V.4.3 The vessel interior for the ride (realistic endothelium, low contrast)
+
+The same wall as Scenes 1-3 (D.5, `[F-035, F-036, F-037]`), magnified about 15 times further:
+
+- Lining cells as long, flow-aligned tiles 9-15 m long and 3-9 m wide, seams not gaps (OPEN-6); each with a soft
+  nuclear bulge about 3-4 m long, 1.5-2 m wide and 0.3-0.6 m high (a 1-2 um bulge, design value; `[F-035]` says only "a
+  bulge"); cell borders as faint shallow seams. Wall Milk `#EDE6DA` lit, Wall Shade in its own shading (C.1).
+- Glycocalyx `[F-036]`: thickness disputed, so NO layer with a thickness; only a faint soft sheen at grazing angles
+  (the "faint glycocalyx sheen" of the look rules), never a fuzzy layer, never labelled with a number.
+- LOW CONTRAST for vection (xr owns the limits; these are the look levers): albedo variation between cells at most
+  about 4-5 %; seams darken at most about 5 %; the bulges read by broad shading only (no sharp rim); no feature smaller
+  than about 0.5 m within 10 m of the eye (the large cell size helps: at 0.6 m/s one cell border passes every 15-25 s);
+  the wall is hazed (B.2) so its far part dissolves; nothing on the wall twinkles (no sharp specular, the wet sheen
+  broad as J.3); no motes, streaks or particles anywhere (RC-02, near optic flow); the opaque pod rim hides the wall in
+  the near lower field.
+- Where the wall is: below the pod (a stable ground plane, the head's natural reference), at the distance d that xr's
+  v/d limit sets (UI-142: at 0.6 m/s, d of 3 m or more; art proposes 3-4 m, the pod about 1-1.5 cell widths above the
+  wall), flat to the haze, constant along the ride (UI-141). UI-147's texture rules (xr) bind over these levers.
+- Build: `Bio_Wall` with its resident textures, the cell pattern scaled by a uniform (about 15x the Scene 1 scale), the
+  fine detail texture at a period of about 0.5-1 m, faded by distance; 0 new textures. Render confirms the existing
+  tiles hold at this texel density (they should: the wall is meant to be soft).
+- States the lesson may ride over (lesson-designer chooses; one look each): HEALTHY (as above); OVER THE PLAQUE: the
+  wall rises as a very gentle slope (the plaque is a hill kilometres long at this scale; even a thin cap is 17-20 m
+  thick, so no yellow shows through), the ride stops before the narrowing (UI-141), the lining disordered (rounder, unaligned cells, `[F-035, F-038]`), one or two white cells
+  attached and flattened; AFTER THE STENT: struts as broad low metal bands about 28 m wide (90 um, OPEN-4 / D.13) under
+  the flow, crossing the floor at the strut pattern's angle, matte steel, low contrast.
+
+#### V.4.4 Neighbours
+
+- Red cells: the D.1 cell (Evans-Fung, RBC Thin / Thick, wrap lighting, per-instance colour and size variance), 2.4 m
+  across and TRULY thin (0.25 m **[CORRECTED: 0.40-0.43 m; rim 0.77-0.80 m]** at the centre, beside the stretched pod: X-38); near LOD (about 500-800 triangles, the dimple modelled) within about 12 m, the existing low disc beyond, haze
+  from 3 m; slow tumbling (at most a few degrees per second); about 12-25 in view (density from RN; xr sets the nearest
+  distance, art proposes 3 m or more from the eye and never crossing the pod).
+- Platelets: pale lens discs 1.1 x 0.3 m, Platelet Grey, about 1 for every 15-20 red cells `[F-015]`, at every height
+  `[F-056]`.
+- One white cell at most, now and then `[F-015]`: Leuko Pearl, ruffled (D.3), 1.8-2.5 m (about a red cell's width,
+  `[F-020]`), carried by the flow like the others (in the healthy artery it does not roll on the wall; over the plaque one
+  may be attached, V.4.3). It may pass at the pod's height so the student sees it is no bigger than a red cell in the
+  blood.
+- No LDL beads, no fibrin, no plasma particles in the healthy ride (each is a separate step elsewhere).
+
+#### V.4.5 Light in the ride
+
+B.1 / B.2 exactly: the cockpit lamp (declared light, its strip note), the hemisphere fill (wall below = warm ground,
+stream above = dim red sky), haze Plasma Amber near to Blood Haze far. The darkest tone stays at or above 13/255. The
+ride is darker than the bright room by design (it is inside the body); the Glass Calm fade hides the change, and
+exposure is set under the fade.
+
+#### V.4.6 Cost notes (render rules)
+
+Pod: the hull geometry of D.14 reshaped (render counts it; it replaces the capsule, so no net draw), membrane on the
+cockpit's stock key with a baked gradient (0 new). Wall: `Bio_Wall`, as Scene 1. Neighbours: the existing
+instanced cell programs and flow keys, counts within S1 (fewer cells, larger on screen: fill rate, not vertices, is the
+cost to check). The pod frame covers about 43 % of the view, opaque (early depth: it saves wall fragments).
+
+### V.5 Program, texture and geometry sharing (for quest-render-engineer's plan; render decides)
+
+| Thing | Program (key) | New programs | Textures | Triangles (hyp.) | Draws |
+|---|---|---|---|---|---|
+| Room shell, cove, plinth, pedestal, logo | stock std + map (matte instance) | 0 | ONE room atlas 1,024^2 (5.33 MiB), replacing Atlas A + B (8.0 MiB) on this route | 4-8 k | 1 |
+| Skylight panel | plain std, emissive uniform | 0 | 0 | < 0.1 k | 1 |
+| Studio cove (L1, L2) | the room's std + map key (gradient strip in the atlas) | 0 | 0 | about 1 k | 1 |
+| Body shell **[AMENDED: V.9.3]** + lungs, kidneys, rib arcs in the same mesh, at most 10 k | NEW `Bio_GlassShell` (transparent: three.js puts `opaque` in the program key, so it cannot share an opaque key); Fresnel alpha, key term, fog chunk | +1 | 0 | 4-6 k | 1 |
+| Vessel tree **[AMENDED: V.9.1, V.9.8]** about 21 k triangles from a load-time sweep | PREFERRED: `Bio_HeartModel` with a uniform-gated "body vessel" band (no beat deformation, streak function from the shared cycle uniform, the offset clamp); FALLBACK: new `Bio_BodyVessels` (+1) | 0 (+1 fallback) | 0 | 8-12 k | 1 |
+| Heart in the body (1x) and at L1 (3x) | `Bio_HeartModel`, a third material instance, shared E-003 geometry and maps; `uVesselBlood` uniform | 0 | 0 (E-003 maps resident) | 12 k (shared) | 1 |
+| Pod (the cockpit hull reshaped, xr UI-149) | the cockpit's stock std key, membrane gradient from vertex colour or a small region of an existing atlas; transmission faked by the painted gradient and the hemisphere fill (the red-cell program over 43 % of the view is NOT proposed: fill cost) | 0 | resident noise or none | replaces the hull (render counts) | 0 net |
+| Ride wall, neighbours | `Bio_Wall`, `Bio_Cell_*` flow keys | 0 | resident | as Scene 1 | as Scene 1 |
+| Logo badge | the UI plate / cockpit key with the logo in a 256^2 atlas region | 0 | 0 new files | < 0.1 k | 1 (0 if merged with a cockpit plate) |
+| Locator ring | as K.3.2 | 0 | 0 | - | - |
+
+Totals at L0 (proposal): +1 program (`Bio_GlassShell`), textures -2.67 MiB against Update 01, about 30-38 k triangles
+per eye for room + body + heart before the cockpit and UI, 5 draws for the exhibits. Retirements render may count:
+the table, stands and shelf (geometry), Atlas B, the satin room instance. If one program must be saved, the reserve
+lever is to draw the shell through an existing transparent program generalised by a uniform (render to name one; the
+instanced, additive `Bio_LDL_Halo` is the nearest relative). Putting the pod on `Bio_GlassShell` is NOT a lever: the
+pod must stay opaque (V.4.2).
+
+### V.6 New palette rows and colour-blind check
+
+| Name | sRGB hex | Used for | Class |
+|---|---|---|---|
+| Body Frost | `#F2EFEA` | the body shell (alpha by Fresnel) | MATERIAL (declared see-through, X-34) |
+| Flow Fleck | `#E0483A` | streaks in arteries | DIAGRAM (X-36) |
+| Vein Fleck | `#7E3346` | streaks in veins (hue 345, B/R 0.56: inside F-010's plum rule) | DIAGRAM (X-36) |
+| Room Warm White, Floor Pale Ash, Backdrop Sage / Stone / Powder, Plinth Chalk, Mount Sage, Skylight Diffuser, Room Mist | V.1.4 | the room | MATERIAL |
+| (reused) Blood Scarlet, Vein Plum | C.1, K.3.3 | blood in arteries / veins | REAL `[F-010]` |
+
+Computed pairs (C.4 method: Machado 2009 at full severity in linear RGB, CIE Lab 1976; dE normal / protan / deutan; dL;
+script run 2026-12-07 by this agent, not a test with viewers):
+
+| Pair | dE; dL | Second cue that carries it |
+|---|---|---|
+| Body Frost - Backdrop Sage | 22 / 20 / 21; 21 | value alone (the rim is lighter for everyone); Stone gives 17 / 17 / 16; 16, Powder 22 / 20 / 22; 18 |
+| Blood Scarlet - Backdrop Sage | 80 / 52 / 53; 37 | none needed |
+| Vein Plum - Backdrop Sage | 62 / 56 / 50; 52 | none needed |
+| Blood Scarlet - Vein Plum | 47 / 30 / 41; 15 | veins larger, darker and paired beside arteries; flow direction opposite; the deep veins lie behind (V.2.4) |
+| Flow Fleck - Blood Scarlet | 17 / 16 / 17; 16 | motion |
+| Vein Fleck - Vein Plum | 14 / 10 / 11; 11 | motion; intentionally quieter than the arterial streaks |
+| Myocardium - Backdrop Sage | 61 / 45 / 44; 38 | none needed |
+| Myocardium - Blood Scarlet | 23 / 10 / 15; 1 | never confused in use: the tree leaves the heart as tubes; the heart is a mass with fat |
+| Room Warm White - Backdrop Sage | 21 / 19 / 20; 19 | a soft step on purpose (low contrast round the body) |
+| Pod membrane (RBC Thick) - Blood Haze | 37 / 37 / 33; 34 | the frame near, the haze far |
+| Pod membrane: RBC Thick - Room Warm White; RBC Thin (lip) - Room Warm White | 52 / 44 / 44; 31 and 11 / 10 / 11; 5 | the thick rim is a clear but soft frame; the lip that meets the room's view is close to the walls in value, so the window edge is gentle |
+| Logo navy field (about `#46536B`) - Room Warm White | 61 / 60 / 62; 58 | the one strong contrast in the room, kept off-axis (V.1.6) |
+
+### V.7 References (look only; links, licence with each; nothing copied, traced or downloaded)
+
+| Id | What | Link | Licence | For |
+|---|---|---|---|---|
+| V-R1 | OpenStax A and P 2e, 20.5 Circulatory Pathways (systemic arteries figure 20.24, aorta 20.25, veins) | https://openstax.org/books/anatomy-and-physiology-2e/pages/20-5-circulatory-pathways | CC BY 4.0 (look only; nothing copied) | V.2.4 tree layout and names |
+| V-R2 | OpenStax A and P 2e, 19.1 Heart Anatomy (position of the heart in the chest) | https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy | CC BY 4.0 | V.2.5 place |
+| V-R3 | Deutsches Hygiene-Museum Dresden, "Transparent Man" (1930), the classic see-through standing body | https://dhmd.de/en/about-us/the-museum/history | museum page: look only | V.2.2 pose and the "glass body" idea (we draw only heart and vessels) |
+| V-R4 | R1 endothelium SEM rows (D.5) and F-035 sources | see R1 "Assets and licences" | as listed there | V.4.3 |
+| V-R5 | The Evans-Fung shape as in F-002 | F-002 sources | journal / arXiv: look only | V.4.1, V.4.2 |
+| V-R6 | YouTube film "Recognizing a heart attack \| 3D Animation" (channel Dr. Paulien Moyaert; named by the owner 2026-12-10) | YouTube, by that title (link from the owner; not re-checked here) | all rights reserved: ideas only, described in words; nothing copied, traced, embedded or committed | V.12.4 |
+
+The board of high-end "glass body" medical renders that a teenager would compare this with is open (V.8-7); none is
+needed to build, only for the side-by-side sheet.
+
+### V.8 Open questions (for the coordinator to route)
+
+1. (owner, on the sheet) Cove colour: Sage (default), Stone or Powder (V.1.4). **[CLOSED: D-038 Powder]**
+2. **[CLOSED: bio R-10 (d)]** in the body every vessel shows its blood (`uVesselBlood` 1). (biomedical-content-expert) "Vessels show their blood" at L0 / L1: the great-vessel stubs and the coronary arteries
+   on the heart turn to blood colour via `uVesselBlood` (pulmonary trunk plum, pulmonary veins red), or they keep their
+   wall colours (V.2.3, V.2.4). Wording of X-34 and X-35.
+3. **[CLOSED: bio R-10, R-11, R-12]** (biomedical-content-expert) Vessel list and calibres of V.2.4 (only the aorta and pulmonary trunk have a row,
+   F-179); omit the visceral branches or show short stubs; the heart's place and level in the chest (V.2.5); body height.
+4. **[CLOSED: bio R-2, R-3; open part in V.9.11]** (biomedical-content-expert, then xr) Flow variant A (beat pulses) or B (continuous surging stream, recommended);
+   design speeds per vessel; real time at L1 or a slowed L1 with a time label (V.2.6).
+5. **[CLOSED: bio R-6, R-7, R-9]** (biomedical-content-expert, owner) The pod: a red cell's outline stretched in thickness to hold the seat (X-38) -
+   acceptable with a label, and in which words? Its colour: D.1's pale red-orange (honest, the same as every
+   neighbour, calm over 43 % of the view) or the deeper RBC Tint fallback with label X-04 (V.4.2). The ride height
+   above the wall (no cell-free gap, F-055). RMAG about 310,000 at 2.4 m (xr says "about 300,000").
+6. (xr-interaction-engineer) Applied from J.16: plinth 0.13 m, logo, badge, pod = cockpit, v/d. Still open: whether the
+   ankles clear the sill at 0.13 m or the legs fade (art prefers no fade, V.1.5); the pod's inside height and brow shape
+   (V.4.2) inside UI-149; the wall distance d for the ride (art proposes 3-4 m, V.4.3); UI-147's wall texture rules
+   against the look levers of V.4.3.
+7. (realism-researcher, optional) A look-only reference board of medical "glass body" animation and of the vascular
+   tree as high-end renders, for the side-by-side sheet (V.7).
+8. (quest-render-engineer) `Bio_GlassShell` as the one new program; the vessel tree as a band of `Bio_HeartModel`;
+   the L1 shell covering about a third of the view as one blended layer; one room atlas instead of two; body GLB bytes.
+9. (lesson-designer) Which levels and rides exist (L1-a or L1-b, which ride states of V.4.3), and whether X-38 is said
+   on screen or only in the teacher guide.
+
+### V.9 Amendment 1: the heart in situ (D-040; D-037, D-038, D-039; bio round 2)
+
+Written 2026-12-07 23:11 +0800 by cell-lookdev-artist. Inputs read: D-036..D-040; `docs/reviews/bio-2026-12-07-V02-round2.md`
+(S-1, S-2, S-4, R-2..R-4, R-10..R-12) and FACTS F-010, F-189, F-195, F-198..F-205 with their round 2 clauses;
+`docs/reviews/render-2026-12-07-V02-budget.md` (V-C1, V-R3, V-D1..V-D5, part 5); `docs/reviews/xr-2026-12-07-V02-layout.md`
+and UI_RULES UI-19, UI-80, UI-151..UI-156; R13 (MakeHuman CC0, allowed with conditions); K.3.2, K.3.5, K.3.6, D.14.
+
+Look reference: the owner's SciePro short "Watch as a Heart Attack unfolds!" is LOOK-ONLY and copyrighted. Nothing is
+copied, traced, colour-picked, frame-grabbed into the repository or framed shot-for-shot. It informs only four qualities:
+a dense, hierarchical vascular tree round the heart in situ; faint frosted skin and rib outlines; a vivid, central heart;
+an ECG on a monitor. Its black background is NOT taken (V.9.4.3). Every number below is a design value (hyp.) until the
+side-by-side sheet and the device checks exist. Owners as in V: xr every distance, angle and speed; render programs,
+bytes, draws and the blended share; bio every claim, colour that claims to be real, and label; lesson which steps use
+which level.
+
+#### V.9.0 What this amendment changes
+
+| Item | Round 1 (V.0-V.8) | Now |
+|---|---|---|
+| Heart stages | L1-a chest at 3x (recommended) or L1-b two hearts; bio S-4 then ruled "large heart alone in the cove" | ONE heart for the whole story, the in-body heart (D-040 (1)): L0 body, L1 chest in situ, L2 the LAD on the in-body heart, then cutaway and ride (V.9.4). No separate large heart, no two-heart comparison on route V |
+| Inside the body | heart and large vessels only; no skeleton, no organs | heart; dense three-tier tree (V.9.1); two lungs as frosted outlines (REQUIRED, bio R-10 (a)); two faint kidney outlines (recommended, R-10 (b)); faint FRONT rib arcs (V.9.2). Still no skull, spine, pelvis, limb bones, brain, liver or gut detail |
+| Vessel count | about 40 arterial + 35 venous segments, "not a tangle" | about 266 authored segments + about 400 seeded twigs, about 21 k triangles; read by a value and width hierarchy |
+| Vessel source | swept in Blender, inside the GLB | a centreline TABLE swept at load (D-037 (5), V-D5); body.py authors and exports it |
+| Skin source | SDF capsules | MakeHuman hm08 CC0 base (D-039, R13), remeshed and decimated by `tools/blender/body.py`; SDF body = fallback |
+| Flow | variant A or B | variant B REQUIRED, plus the pulse light at real speed (V.9.5) |
+| Backdrop | Sage | Powder `#AEBFCC` (D-038); cove, mount and fade colour follow (V.9.4.4) |
+| Monitor | needle + flow bar ("never trace") | ECG trace + flow bar on route V (V.9.6), pending bio's row and lesson's word |
+| Blocked state | on the large heart alone; the body's heart always healthy (bio V-17) | on the in-body heart at L1 and L2, supply overlay, ramps, never an instant colour change (V.9.7); bio re-rules the "what if" frame (D-040 (2)) |
+
+#### V.9.1 The vascular tree in situ: density and hierarchy
+
+In one sentence: from the seat the body reads as a red-and-plum tree that is densest round the heart, in the lungs, the
+neck and the shoulders, thinner down the arms and sparse in the legs; trunks dark, saturated and continuous, branches a
+step lighter and thinner, the finest twigs lightest and ending in a soft pale spot - an aerial perspective INSIDE the body
+that leads the eye to the heart.
+
+Rules that bind every tier: arteries red, veins dark plum, never blue or violet `[F-010]`; in the neck and limbs every
+artery runs beside its vein `[F-198 (2)]`; the loop is closed: an artery never ends alone, it and its vein end in the SAME
+small fade spot `[F-198 (1), bio R-10 (c)]`; no artery joins a vein; the coronaries leave the aortic root `[F-198 (4)]`
+(they are on the E-003 heart, `uVesselBlood` 1, R-10 (d)); a vessel is never drawn wider than one that is wider in the
+body, equal allowed at the floor `[F-199 order rule]`; no vessel crosses the FRONT of the face (eyes, nose, mouth zone):
+head branches run at the sides and the back of the head only, so the head never reads as a "veined face".
+
+| Tier | What (placement anatomy-true; names are teacher guide only, G-191..G-193) | Source | Sides / max ring spacing | Drawn width floor (at the level's eye distance) | Colour artery / vein | Streaks / pulse light |
+|---|---|---|---|---|---|---|
+| T1 trunks (F-198, calibres F-199 incl. R-11) | aorta (root, arch, thoracic, abdominal); brachiocephalic trunk; common, internal, external carotids; subclavian -> axillary -> brachial -> radial / ulnar; common iliac -> external iliac -> femoral -> popliteal -> tibials. Venae cavae (IVC 20-22 mm); brachiocephalic, internal jugular, subclavian, axillary, brachial, basilic, cephalic veins; iliac, femoral, popliteal veins, great saphenous. Pulmonary trunk, right and left pulmonary arteries, four pulmonary veins. Renal artery and vein pairs; one gut trunk pair into haze (R-10 (b)) | table | 12 / 3 cm (aorta, venae cavae, pulmonary trunk); 8 / 3 cm (neck, chest, arms); 6 / 4 cm (abdomen, legs) | max(true x M, 0.20 degree: 7 mm at 2 m, 3 px) | Blood Scarlet `#A8201A` / Vein Plum `#57232F` (REAL) | streaks full; pulse light in all T1 arteries incl. the pulmonary arteries (R-4) |
+| T2 branches | chest: intercostal pairs in rib spaces 2-7 on each side (front and side arcs only; they echo the ribs), internal thoracic pairs beside the breastbone; lungs: lobar (3 right, 2 left) and about 10 segmental branches per lung, arteries and veins; neck and head: vertebral, thyroid, the external carotid's side branches (facial at the jaw angle only, temporal, occipital) with their veins, external jugular; shoulders and arms: thoracoacromial, lateral thoracic, subscapular, circumflex, deep brachial, elbow and forearm muscle branches; abdomen: renal branches into the kidney outlines; legs: deep femoral, circumflex, knee branches | table | 6 / 3 cm (5 sides for the thinnest) | max(true x M, 0.15 degree: 5.2 mm at 2 m, 2.3 px; UI-80) | Branch Scarlet `#B2382C` / Branch Plum `#66293A` (DIAGRAM step, X-34) | streaks at 0.6 of T1 strength; pulse light fading along s, gone before T3 |
+| T3 twigs | short tapered twigs, 3-6 cm of body length, always an artery + vein PAIR from paired parents ending in one shared fade spot. In the lungs the plum pulmonary-artery twig and the red pulmonary-vein twig meet in the same spot under the lung's frosted layer: the colour turns there (F-206, R-10 (a)) | seeded generator at load (per-parent density, side and length rules, about 0.4 kB; fixed seed, every headset draws the same tree) | 5 / 2 segments + tip | 0.15 degree and NEVER thinner: a twig ends by fading in COLOUR to Network Mist over its last 2 cm, not by tapering below the floor (a sub-floor taper shimmers) | Twig Scarlet `#BE5646` / Twig Plum `#7A3447` | none (2-3 px streaks shimmer) |
+
+Fade target: Network Mist `#EADFDB` (warm pale rose-white), never the backdrop colour. Computed: Twig Plum fading to Network
+Mist passes hue 346 -> 350 -> 355 (rose); fading to Powder would pass hue 323 and 260 (violet, then blue) - a violet vein
+end is wrong under F-010. The fade spot reads as a tiny pale mist at the end of the pair: the "fine network" (Simplification
+50), the same tone as the lung haze.
+
+Counts and triangles (design; render allowance 25 k in the 15-30 k range, one draw on `Bio_HeartModel`, V-C1):
+
+| Region | T1 + T2 segments (table) | T3 twig pairs | Triangles (about) | Share |
+|---|---|---|---|---|
+| Chest, great vessels, lungs | 30 + 80 | 95 (60 in the lungs, 35 chest wall and shoulders) | 8.0 k | 39 % |
+| Neck and head (sides and back of the head only) | 12 + 24 | 20 | 2.0 k | 10 % |
+| Arms, both | 26 + 36 | 50 | 5.7 k | 28 % |
+| Abdomen and pelvis | 10 + 10 | 10 | 1.0 k | 5 % |
+| Legs, both | 18 + 20 | 25 | 3.4 k | 16 % |
+| Joins and tips | - | - | 0.5 k | 2 % |
+| Total | about 96 + 170 = 266 segments, about 700 control points | 200 pairs (400 twigs) | about 20.6 k (4.4 k under the allowance, kept as the sheet's tuning margin) | |
+
+Where the density goes, and why: (1) chest and lungs: the heart's surroundings are the subject, the small circulation must
+read (R-10 (a)), and density round the heart makes it the visual centre; (2) neck, shoulders, arms: in the forward view,
+clear of every UI band, and the student's own pulse is at the wrist (F-202); (3) legs sparse: xr's band table puts the
+caption over the hips and hands, the strip over the knees, the bar over the shins; nothing the lesson asks is there;
+(4) abdomen sparse: the clean aorta is accepted (V.note.2), with kidney and gut stubs into haze.
+
+Data and sweep (D-037 (5), V-D5): about 700 points x 7 B (three int16 in mm, body frame; one uint8 log radius) + 266
+segment headers x 6 B (parent, position on the parent, kind, tier, end spot) = about 6.5 kB raw, about 8.7 kB base64,
+inside render's 8-12 kB; sweep and twig generator about 4-6 kB of code. Catmull-Rom between points; rings added on
+curvature up to the tier's spacing; parallel-transport frames (no twist); a branch starts 2 mm inside its parent with the
+parent's tangent blended over 1 cm (no visible kink, no collar). Per-vertex: band code (tier, artery / vein / pulmonary),
+arc length s (arteries from the heart outward, veins from the periphery inward), radius share, the centreline offset
+(direction x true radius) for the clamp, and the twig fade weight (render picks the channel). The clamp is in the vertex
+shader: drawn radius = max(true radius x M, tan(floor / 2) x eye distance of the vertex), then clamped to the parent's
+drawn radius at the join.
+
+Authoring: `tools/blender/body.py` places the centrelines on anatomical landmarks of the FITTED MakeHuman body (clavicle,
+sternal angle, costal margin, elbow, wrist, iliac crest, knee, ankle), imports `heart.py` for the E-003 great-vessel ends
+(the tree starts 3 mm inside each), and writes the table as a generated JS module that is never edited by hand. The table
+is project-made (no row needed); the GLB row is in ASSETS.md.
+
+Wrong if: a tangle of equally dark lines; a vessel blue, violet or black; an artery or a twig ending alone; a vessel
+crossing the face; legs as dense as the arms; twigs shimmering or tapering to nothing; a visible kink or collar at a branch.
+
+#### V.9.2 Faint rib outlines (never a skeleton)
+
+- What: the FRONT and SIDE arcs of ribs 2-9 on both sides (8 pairs), from about the mid-axillary line round to the end of
+  the bony rib, and their costal cartilages to the breastbone's edge at half strength (they form the costal arch). Not
+  drawn: rib 1 (under the clavicle), ribs 10-12, the back halves of the ribs, the breastbone's body, the clavicles, the
+  spine, the skull, the pelvis, any limb bone.
+- How (chosen): thin GLASS RODS inside the one blended shell mesh, on `Bio_GlassShell`: 4-6 sides, 8-10 mm across (a rib
+  is 10-15 mm wide: drawn thinner, never thicker), Fresnel-only alpha (0 facing the eye, peak 0.20 at grazing on the bony
+  arc, 0.10 on the cartilage), colour Body Frost. A rod therefore reads as one or two fine light lines, an etched outline,
+  like the skin's own rim at a smaller scale. No ivory, no bone shading, no fill: ivory and shading are what make a
+  skeleton.
+- Rejected: opaque pale lines on the tree's program (a solid pale line reads as bone); a texture on the skin (crawl
+  risk, a new texture).
+- Place: anatomically sloped (down and forward), 1-2 cm under the skin, fitted to the MakeHuman torso. The arcs cross IN
+  FRONT of the heart, as in life (the heart lies behind the 3rd-5th cartilages, F-201); at alpha 0.20 or less the heart
+  stays fully readable through them.
+- Levels: drawn at L0 and L1; hidden at L2 ("the chest wall drawn away", X-34) by the mesh's draw range, set under the
+  fade (V.9.3 order). Still: never moves, never breathes.
+- Cost: about 16 rods x 80 triangles = about 1.3 k inside the shell mesh, 0 draws, 0 programs; blended area under 0.3 %
+  of the eye buffer at L0, about 2-3 % at L1.
+- Wrong if: the ribs read as bones (solid, ivory, shaded) or as a cage that hides the heart; the back of the cage, a
+  spine or a skull shows; a rod twinkles at 2 m (then: rods 12 mm, grazing peak 0.15; the sheet decides).
+
+#### V.9.3 The lungs (REQUIRED, bio R-10 (a)) and the kidneys (recommended, R-10 (b))
+
+- Lungs, form: two lungs in true outline: apex 2-3 cm above the clavicle, base on the diaphragm dome (the right a little
+  higher), the outer surface following the ribs, the inner surface hugging the heart, the LEFT lung's cardiac notch round
+  the apex side, the hilum where the pulmonary arteries enter and the pulmonary veins leave. One smooth surface each: no
+  lobes, fissures, airways, alveolar pattern or noise (crawl). The heart sits between them, in the middle of the chest
+  `[F-201]`.
+- Shading: `Bio_GlassShell`, the same mesh as the skin, a per-vertex region value selects colour and alpha: Lung Frost
+  `#F0DEDA` (warm pale rose; dE 7 from Body Frost, a tint, not a new object colour), facing alpha 0.08 (above the skin's
+  0.05: the "fine haze" of R-10 (a)), rim 0.30 (below the skin's 0.50). The lung's facing layer mutes the pulmonary twigs
+  under it a little: that IS the haze in which the colour turns.
+- Colour turn: pulmonary arteries plum (oxygen-poor) enter the lungs and branch (T2); their T3 twigs meet red
+  pulmonary-vein twigs in shared Network Mist spots; the pulmonary veins leave red to the left atrium. The pulse light runs
+  in the pulmonary arteries (R-4) and fades before the twigs; never in the pulmonary veins.
+- Kidneys: two faint bean outlines at about T12-L3 (Lung Frost colour, facing 0.06, rim 0.25), where the renal pairs end;
+  about 200 triangles each. The gut has no outline: its trunk pair ends in a fade spot. No brain outline (allowed by
+  F-198 (3), not taken: an outline over the head adds a skull read and the head vessels already end in fade spots).
+- Order inside the ONE blended mesh `Body_Skin` (index order = draw order; FrontSide; depth write off): lungs, kidneys,
+  ribs, skin. Back-to-front holds for the frontal view, and one `drawRange` switch, set under a complete fade (0 uploads),
+  selects: L0 and L1 everything; L2 the lungs only.
+- Cost: lungs 2 x 0.6-0.75 k, kidneys 0.4 k, ribs 1.3 k, skin 6-7 k = about 9.5-10 k triangles: at the top of render's
+  10 k skin block (if over, the skin's flat front gives way first; the silhouette keeps its triangles). Blended share,
+  for render's V-R3 test (the lungs must be counted): a second layer over about 1 % of the eye buffer at L0, about 8-12 %
+  at L1 (inside the skin), about 10-15 % alone at L2.
+- Wrong if: the lungs read as pink solid organs, balloons or sponges; they hide the heart; fissures, airways or texture
+  appear; the colour turns anywhere but in the lungs' haze; the lungs move (no breathing: still, RC-02).
+
+#### V.9.4 The levels, all in the body: framing, backdrop, contrast
+
+##### V.9.4.1 The levels (design values; xr rules every distance and the factors, the build computes the strip values)
+
+| Level | Factor (strip) | Setting | Heart centre from E | What fills the window (yaw +-44, elevation -27.8..+25; zone W -21..+21, -3..+17) | Shell draw range | Cue to the next level |
+|---|---|---|---|---|---|---|
+| L0 Body | «1×» | bright room, Powder cove | about 2.1 m (body front 2.0 m, xr UI-151); heart at +3.9 | the whole standing body; the heart 12 cm, about 52 px, the darkest saturated mass at the centre of the densest part of the tree; lungs faint rose either side; rib arcs faint; neck, arms and head branches round it | all | dashed UI Cyan locator ring round the heart (V.3.1 rule: round the spot, about 16 cm, just in front of the chest outline) |
+| L1 Chest in situ | «2.5×» (design) | studio cove, Powder | about 2.0 m, at about +7 (grown upwards, xr UI-153 direction rule) | the heart 30 cm (8.6 degrees, about 130 px) with the aortic arch, the pulmonary trunk and the venae cavae; the lungs' outlines from about +17 down to about -1.5, filling the sides; shoulders at about +-14 degrees, the arm vessels leaving the frame at the shoulders and down the upper arms at +-16-20; the neck vessels running out of the window's top (the window's top edge cuts the neck below the jaw: no face in view); rib arcs and intercostal pairs crossing the chest; the coronaries now resolve (3.5 mm x 2.5 = about 4 px) | all | the locator ring round the plaque spot on the LAD of the in-body heart (K.3.2 rules) |
+| L2 The LAD on the in-body heart | «5×» (design) | studio cove, Powder | about 2.1 m (front surface about 1.95 m), at about +7 | the front of the heart, 60 cm tall (about 16 degrees, elevation about -1 to +15, inside W): the LAD as a red blood column (16.5 mm, about 0.5 degree, 7 px) in the front groove from under the left auricle to the apex with its diagonal branches, the cardiac veins plum beside them, the aortic root and the pulmonary trunk above; the lungs' inner outlines at the sides (yaw about +-12..25), frosted; skin and ribs drawn away | lungs only | the locator ring round the plaque spot; the blocked state lives here (V.9.7) |
+| L3 Cutaway | «40×» (K.2) | studio cove, Powder | the cutaway at 1.55 m (K.2.1) | K.2 unchanged: "a piece of this LAD, cut open"; its spot is where L2's ring was | hidden | K.2 / lesson |
+| L4 Ride | «{M}×» | inside the LAD | - | V.4 unchanged | hidden | - |
+
+Arithmetic behind the factors (xr checks): at 2.5x and 2.0 m the shoulders sit at about +-14 degrees and the chin about
++28 (out of the window), so the chest, the lungs, the arm roots and the neck are framed without a face. At 2.5x the
+chest's front skin is about 0.2 m in front of the heart's centre: about 1.8 m from E, render's nearest-shell floor (V-R3);
+a nearer heart needs a smaller factor. At 5x the beat's return would peak at about 12.9 deg/s with F-194's 10 % base
+descent (K.3.5 scaled: 9 deg/s x 60/36 x 1.8/2.1), over UI-19's 12, so at L2 the base descent is UNDERSTATED to 8 %
+(about 10.3 deg/s; F-194 allows down to about 6 %, never more). The L1 beat (about 6.8 deg/s) needs no change. The
+magnification steps (2.5, then 2) read as "closer" each time; the heart keeps its direction within xr's 4 degrees.
+
+Bio's S-4 / R-10 (e) objection (the grandfather's states drawn inside a body) is superseded by D-040 (2); bio re-rules how
+the "what if" frame is said for a generic model body (V.9.11). Art keeps the body anonymous: no face detail, the head out
+of view at L1 and L2.
+
+##### V.9.4.2 Frame rules at every level
+
+- The heart is the most saturated warm mass, at the centre, and nothing opaque crosses it; only the faint rib arcs (L0,
+  L1), the lungs' edges (all levels) and the locator ring lie over it.
+- Density falls off away from the heart (V.9.1 tiers), so the frame's visual weight is central at every level.
+- No vessel ends at the window edge as a cut: they run out of the window (the body continues) or end in a fade spot.
+- At L1 the skin's blended share is render's V-R3 test (at most 40 %; estimate 15-25 % at 2.5x, lungs counted separately);
+  at L2 only the lungs blend (estimate 10-15 %).
+
+##### V.9.4.3 Contrast in a bright room (the reference uses black; we keep the bright room)
+
+In the reference the vessels glow on black: contrast by light. Here the vessels are DARK lines on a mid-light ground
+(Powder, L* 76): contrast by value and hue, like a fine anatomical plate on paper, and the "glow" lives INSIDE each tube.
+Computed (C.4 method; dE normal / protan / deutan; dL):
+
+1. Value carries the tree for every viewer: Blood Scarlet on Powder 84 / 60 / 63, dL 40; Vein Plum on Powder 63 / 59 / 55,
+   dL 55. No hue is needed to see the tree.
+2. Hierarchy by value, not by count: T1 L* 37 / 22, T2 L* 42 / 26, T3 L* 50 / 32 (artery / vein); on Powder T2 76 / 54 /
+   57 and 61 / 55 / 50, T3 64 / 44 / 49 and 58 / 49 / 45. The tree gets lighter and thinner away from the heart, so the
+   darkest, most saturated mass is the heart and the great vessels, and a dense tree does not read as a dirty tangle.
+3. Hue: red and plum against a cool grey-blue are near-complementary, so the saturation reads at once.
+4. Glow on a light ground: streaks and the pulse light are LIGHTER than their tube (Flow Fleck L* 53 inside L* 37-42; dE
+   16-17 against T1 and T2), a light-in-dark contrast inside each tube that does not depend on the background.
+5. Two layers by value: the outlines (skin rim, Body Frost, dL 18 above Powder; lungs, Lung Frost, dL 13; rib arcs) are
+   LIGHT lines on the mid ground, the vessels DARK lines: they never merge.
+6. Area: the tree covers under 1.5 % of the view at L0 and about 6-8 % with the heart at L1, so the room's mean (V.1.3)
+   does not move and the eye does not re-adapt between levels.
+7. No black: nothing below L* 20 except the logo's navy field; every vessel is lit by the key and the fill, never a black
+   silhouette.
+8. Optional lever (sheet only, not default): the cove 3-5 % darker behind the torso in a broad gradient (Michelson at most
+   0.03, inside UI-156) if the skin rim needs more lift.
+
+##### V.9.4.4 Powder in the rest of part V (D-038)
+
+- Cove (V.3.3): Backdrop Powder at and below eye level, grading to Room Warm White overhead (same atlas strip).
+- Mount Powder `#94A2AD` (dE 11 below Powder) replaces Mount Sage for the cutaway's pedestal stem: the post nearly vanishes.
+- Fade colour L0 <-> L1 <-> L2: Room Mist `#DAD6CE` as the start value; in Wave B it is set to the measured mean of the L0
+  and L1 forward views (one constant), so neither fade pumps brightness. L2 <-> L3 and the ride keep V.3.2's rules.
+- The teacher guide keeps "blue for veins is only a textbook code" (D-038): no blue appears inside the body.
+
+#### V.9.5 Flow and the pulse light (bio R-2, R-3, R-4; F-204, F-205)
+
+- Variant B, REQUIRED: continuous streaks (V.2.6 B) in every T1 and T2 vessel, all the time; arteries surge with each beat
+  and never run backward; veins slower and steady; no streaks in T3 (their fade spots stand for the slow fine network).
+- Speeds: L0 at REAL speed: means of about 10-20 cm/s in the large vessels (F-204) = about 3-6 deg/s at 2 m. The systolic
+  surge is capped at xr's 10 deg/s (0.35 m/s at 2 m, UI-152): the real aortic peak (about 1.4 m/s) is drawn gentler.
+  L1 (2.5x): the same real time moves 2.5x faster in the view; the aortic mean is about 7 deg/s and the surge is cut by
+  the cap (bio R-2: real time at L1 is acceptable; a slowed L1 needs a time label). L2 (5x): the LAD's 13.9 cm/s
+  (F-042) is about 0.7 m/s, about 20 deg/s: over the cap; L2 needs streaks at about half speed with a label, or a time
+  label for the level (V.9.11 (2)).
+- Pulse light, at REAL speed (bio R-3 default, the owner's brief): at the start of each ventricular squeeze a soft
+  brightening leaves BOTH the aortic root and the pulmonary trunk (R-4) and runs out through the arteries only, at about
+  6-7 m/s (F-204: pulse wave velocity 6.2 m/s under 30), head to feet in about 0.2 s; it fades with s and ends before the
+  twigs; never in veins, pulmonary veins, twigs, the lung haze or round the loop. Form: NOT a band (a band at about 200
+  deg/s is a streak and a flicker) but a long, soft cosine envelope about 0.6-0.8 m along the vessel, so each point
+  brightens and dims over about 0.1-0.15 s; lift at most +30 % of the tube's lit luminance (UI-152), in Flow Fleck; at
+  most about 1-2 % of the view brightens at once (UI-152 allows 5 %). It reads as "the arteries throb outward from the
+  heart with each beat". 1.17 Hz at 70 per minute, 1.67 Hz at 100: below the 3 Hz flash range; no full-field change.
+- Conflict to rule: xr UI-152 says the pressure wave is NOT drawn as a moving glow at life size; bio R-3 and the owner
+  want real speed. The envelope above is the softest form at real speed; xr re-rules UI-152 for it; if it flickers on the
+  headset, bio's fallback is no slower than 3 m/s with «Цохилтыг удаашруулж зурсан.» The 1 m/s band stays rejected.
+- Labels: V.note.1a (the light is the pulse), V.note.1b (streaks show the flow); X-35 while any visible vessel is clamped.
+- One clock: the shared phase object drives heart, pulse light, surge, ECG (V.9.6) and the heartbeat sound.
+- Calm view: streaks freeze in place; the pulse envelope fades out over 0.25 s (a light frozen mid-body would read as a
+  stuck blob); leaving Calm view resumes from the frozen state with the next beat.
+
+#### V.9.6 The ECG on the monitor (D-040; amends D.14 on route V)
+
+- Where: `Cockpit_Monitor` in zone M (yaw 22-30 on the read-out side, elevation +6 to -2.5), unchanged place, Panel Ink
+  face, opaque, unlit, not tone-mapped (UI-33, UI-156: the bright room never reaches into a panel). The ECG replaces the
+  needle (`Cockpit_HeartGauge`) in the upper part of the face (about 8 x 3.5 degrees); the flow bar stays below it. Still
+  no word and no digit on the face.
+- Shape: one generic lead, normal rhythm: small P, flat PR, sharp narrow QRS (small Q, tall R, small S), flat ST at the
+  baseline, broad T, flat TP. R height at most 3 degrees (D.14's needle travel), baseline at 40 % of the strip. Timing
+  against the one clock (K.3.5, design values, bio row needed): P about 160 ms before the first sound, R about 40 ms before
+  it (electrical before mechanical), T peak about 250 ms after it, T ending near the second sound.
+- Sweep: left to right, a small erase gap (about 0.4 degree) ahead of a head dot (0.3 degree), the trace otherwise
+  constant in brightness; no glow, no trailing fade, no flash, no beep tied to the picture (sound designer owns sound).
+- Build, 0 new programs and 0 uploads: the x axis is in BEATS, not seconds: the static trace holds 3 identical complexes
+  (3 beats per sweep), so a rate change (70 -> 100 on the stairs) changes only the sweep speed; the head dot's height is
+  the template evaluated on the CPU from the shared phase and set as a position (a matrix, like the old needle, no buffer
+  write); the gap is a Panel Ink quad moved by a matrix. Trace on the monitor's existing UI line / plate key (render
+  confirms the key). If bio wants complexes that close up at 100 per minute, a second static trace in the same geometry
+  is selected by draw range at a sweep wrap (still 0 uploads).
+- Line: at least 0.15 degree wide (UI-80); about 0.2 recommended.
+- Colour: UI Cyan `#62D6E8` on Panel Ink (10.3:1), DEFAULT. Green is not used by default: cyan is the lesson's one
+  instrument colour (C.3) and a second instrument colour is one more code for students to learn. A green trace (the
+  hospital convention the reference shows) is allowed ONLY as an owner choice and only on this face: Monitor Green
+  `#74D98F` (10.1:1 on Panel Ink; against UI Cyan dE 50 / 48 / 46 but dL 1, so the two differ by hue only), with its own
+  paused tone (to compute) and never on any world object or overlay (C rule "nothing green", UI-80, UI-82).
+- PAUSED drawing (D.14 unchanged): trace, gap and dot frozen where they are, recoloured to Monitor Paused `#3B7884` by the
+  colour uniform, under the two pause bars. A pause never shows a flat line `[F-164]`.
+- States: by default the trace stays a normal rhythm in every state, including the blockage (the heart keeps beating,
+  F-164), and is labelled as a drawn model, not a measurement (X-40). Option for bio only: a raised ST segment in the
+  blocked state (true of an anterior heart attack in the leads that face it; needs a FACTS row and a line, and a second
+  static trace). Never an arrhythmia, a flat line, a chaotic trace or an alarm look.
+- D.14's word rule ("needle everywhere, never trace") is superseded on route V: the word is lesson's and bio's
+  («зүрхний цахилгаан бичлэг» or another GLOSSARY term; V.9.11 (4)).
+- Wrong if: the trace is green without the owner's choice, glows, flashes or beeps with the picture; it drifts out of
+  step with the heart and the sound; it goes flat or chaotic; it carries a number or a word.
+
+#### V.9.7 The blocked state on the in-body heart (supply overlay; F-189, F-195, K.3.6)
+
+- Where: on the in-body heart (D-040 (1)) at L2, where the LAD, the block and the territory beyond it are all legible;
+  it may persist at L1. NOT at L0: at 52 px the hatch cannot hold even one line, so it would read as a smudge, i.e. as
+  an instant colour change. Back at L0 the body's heart shows no overlay.
+- Overlay (K.3.6 unchanged): enough blood = none; too little blood, can recover = SINGLE hatch; dead = CROSS-hatch; scar
+  (months later) = STIPPLE; a dashed outline (at least 0.15 degree) round the region in every overlay state; Overlay Hatch
+  `#EDE6DA` on a base darkened towards Muscle Dusk `#6E5560` only under the hatch (Hatch on Dusk 55 / 54 / 53, dL 53).
+  Pattern in rest-pose object coordinates (rides with the beat, never swims). Hatch scale is a uniform per level so the
+  lines stay at least 0.3 degree wide and 0.9 degree apart: at L2 the K.3.6 object-space values give about 0.55 / 1.6
+  degrees (fine); at L1 they would give about 0.24 / 0.72, so the uniform widens them about 1.3x there.
+- The LAD itself (vessel walls are see-through in the body, so the BLOOD column shows; bio rules this, V.9.11 (3)): at the
+  plaque spot the red column narrows to the story's degree (an angiogram-like read, from the same value the cutaway uses);
+  when the clot closes it, a short dark plug fills the column at the spot (the clot look of D.11: dark red, paler at the
+  platelet-rich head); beyond it the column stays (blood is still there) and keeps its colour, but its streaks ease to a
+  stop over about 1 s and the pulse light no longer passes the plug.
+- Sequence, never instant: (1) the plug closes (at the locator ring's spot); (2) beyond it the streaks ease out over about
+  1 s; (3) the dashed outline draws in over 0.5 s; (4) the single hatch ramps in uniformly over about 2 s (K.3.6 allows
+  0.25 s minimum; slower here, and NOT as a spreading wave, which would read as something flowing); (5) the territory's
+  contraction falls to the F-189 weight (0-0.2) over the same 2 s, moved passively by the rest, never bulging. The MUSCLE's
+  own colour never changes (a visible change takes hours); there is no grey, no pallor, no darkening outside the hatch.
+- Time jumps only by a caption (lesson): cross-hatch (dead) only after a stated time; stipple (scar) only in "months
+  later" (state d). Reopened (stent): streaks resume beyond the spot over about 1 s; the living part keeps its SINGLE
+  hatch and barely contracts (stunned, F-195, F-189 round 2 (2)); no recovery shown until "months later".
+- Calm view: overlay frozen at its current level, no ramp continues.
+- Wrong if: the muscle turns grey, pale, black or blue; anything changes in one frame; the overlay spreads like a wave,
+  pulses with the beat or shows at L0; the territory bulges outward; the blocked LAD column vanishes; the ECG goes flat.
+
+#### V.9.8 Cost summary (for quest-render-engineer; render decides)
+
+| Thing | Program | Triangles | Draws | Bytes / textures |
+|---|---|---|---|---|
+| `Body_Skin` (skin + lungs + kidneys + rib arcs, one blended mesh, draw range per level) | `Bio_GlassShell` (the one new program, D-037 (1)) | 9.5-10 k | 1 | GLB about 95-105 kB before gzip (render estimated 82 kB at 8 k: about +20 kB), 0 textures |
+| Vessel tree (T1, T2, T3) | `Bio_HeartModel` band (V-C1) | about 20.6 k (allowance 25 k) | 1 | table about 8.7 kB base64 + 4-6 kB code; 0 textures |
+| In-body heart | `Bio_HeartModel` (shared E-003) | 12 k | 1 | 0 |
+| ECG (trace, gap, head dot) | the monitor's existing key | under 0.5 k | +2 at most (render may merge) | 0 |
+| Overlay, plug, column narrowing | `Bio_HeartModel` uniforms; the plug on the clot's existing key | under 0.2 k | 0-1 | 0 |
+
+This amendment adds 0 programs and 0 textures. Per frame: 0 buffer writes, 0 uploads; draw-range switches only under a
+complete fade. Render re-runs V-R3 with the lungs counted (L1 and L2) and the `body-glass` audit with the draw ranges.
+
+#### V.9.9 New palette rows and checks (C.4 method, script run 2026-12-07 by this agent; not a test with viewers)
+
+| Name | sRGB hex | L*; hue; B/R | Used for | Class |
+|---|---|---|---|---|
+| Branch Scarlet / Twig Scarlet | `#B2382C` / `#BE5646` | 42; 5 / 50; 8 | T2 / T3 arteries | DIAGRAM step (X-34) |
+| Branch Plum / Twig Plum | `#66293A` / `#7A3447` | 26; 343; 0.57 / 32; 344; 0.58 | T2 / T3 veins (inside F-010: hue 338-352, B/R at most 0.65) | DIAGRAM step |
+| Network Mist | `#EADFDB` | 90; 16 | the fade spot where an artery-vein pair ends (the fine network) | DIAGRAM (Simplification 50) |
+| Lung Frost | `#F0DEDA` | 90; 11 | lungs and kidneys (alpha by Fresnel) | MATERIAL, declared see-through (X-34) |
+| Mount Powder | `#94A2AD` | 66; 206 | cutaway pedestal stem | MATERIAL |
+| Monitor Green (owner option only) | `#74D98F` | 79; 136 | ECG trace if the owner asks | UI |
+
+| Pair | dE normal / protan / deutan; dL | Note |
+|---|---|---|
+| T2 artery - T2 vein; T3 artery - T3 vein | 41 / 31 / 38; 16 and 33 / 29 / 33; 18 | plus pairing, place and flow direction |
+| Flow Fleck - Branch Scarlet | 16 / 10 / 14; 11 | motion carries it (T2 streaks at 0.6 strength) |
+| Network Mist - Powder; Lung Frost - Powder; Lung Frost - Body Frost | 19 / 16 / 19; 13 and 20 / 16 / 20; 13 and 7 / 5 / 5; 5 | light marks on the mid ground; lungs a tint of the skin on purpose |
+| Mount Powder - Powder | 11 / 11 / 11; 11 | the stem nearly vanishes, on purpose |
+| UI Cyan / Monitor Green on Panel Ink (contrast ratio) | 10.3:1 / 10.1:1 | both pass UI-32 |
+| Twig Plum fading to Network Mist (25, 50, 75 %) | hue 346, 350, 355; B/R 0.72-0.88 | rose, never violet; to Powder it would pass hue 323 and 260 (rejected) |
+
+#### V.9.10 New and changed exaggeration rows (words belong to SCRIPT and bio)
+
+| # | What departs from reality | Hook value | Working text | Row |
+|---|---|---|---|---|
+| X-34 (amended) | skin, bones, organs and vessel walls see-through; lungs, kidneys and the front rib arcs as faint outlines; chest wall drawn away at L2 | `see-through`, `omitted` | V.note.2 and bio | F-198 round 2 |
+| X-35 (amended) | small vessels and twigs thickened to the floor; most vessels still omitted | `enlarged`, `omitted` | Simplification 51 | F-200 |
+| X-39 | the pulse drawn as a light (blood does not glow) | `diagram` | V.note.1a | F-204 |
+| X-40 | the ECG is a drawn model trace on the cockpit monitor, not a measurement of this body | `diagram` | bio | bio row needed |
+| X-41 | at L2 (and the "what if" states) the generic model body's heart shows the story's states | `model` | bio (D-040 (2)) | bio re-rules |
+
+#### V.9.11 Open questions (for the coordinator to route; defaults taken, nothing blocks Wave B's tree and shell)
+
+1. (xr) The factors and distances of V.9.4.1 (L1 2.5x at about 2.0 m, L2 5x at about 2.1 m, the L2 beat understated to
+   8 %); the pulse envelope at real speed against UI-152 (V.9.5); the ECG strip inside zone M.
+2. (bio, then xr) Streak speeds: the capped systolic surge at L0; real time at L1 with the surge cut by the cap; L2's
+   coronary streaks at about half speed with a label, or a time label for L2.
+3. (bio) The blocked LAD at L2 as a blood column that narrows at the plaque and is plugged by the clot (angiogram-like;
+   V.9.7); its colour beyond the plug unchanged; the "what if" states on a generic model body (D-040 (2)), and whether
+   the overlay may persist at L1.
+4. (bio, lesson) The ECG: a FACTS row for its shape and timing; normal rhythm in every state (default) or a raised ST in
+   the blocked state; the student word that replaces "needle" on route V; X-40's wording.
+5. (owner) ECG colour: UI Cyan (default) or Monitor Green on the monitor face only.
+6. (render) `Body_Skin` at 9.5-10 k with the lungs, kidneys and ribs; the lungs in the V-R3 share; the draw-range
+   switch; GLB bytes about +20 kB over the 8 k estimate; the tree at about 20.6 k.
+7. (bio) T2 and T3 placement as listed in V.9.1 (intercostal, internal thoracic, lobar and segmental, head side
+   branches, kidney outlines) and the "no vessel across the face" rule; Network Mist as the fine-network spot.
+
+### V.10 As built in T-008 Wave B (2026-12-08, cell-lookdev-artist; desktop evidence only, device checks owed)
+
+Where this section and V.0-V.9 disagree on a built value, this section states what the code does; the design rules of
+V.9 stay the target. Captures: `docs/research/evidence/T-008-art/` (`?dev=u02-art`, desktop 1280 x 800 and emulated XR).
+
+| Part | Built | Departs from V.9 by | Why / owner to rule |
+|---|---|---|---|
+| `Body_Skin` (`tools/blender/body.py` + `body_inner.py`) | ONE mesh, index order lungs 2 x 720, kidneys 2 x 240, rib arcs 1-10 both sides with cartilages (1-7 to the breastbone's edge, 8-10 to the cartilage above) and a faint breastbone outline 1,392, skin 5,200 = 8,512 triangles; `_REGION` 0-4; extras `drawRanges` (`all`, `lungs`, `kidneys`, `ribs`, `skin`); 112,148 B (gzip 84,271) | ribs 1-10 (bio A-5, F-211) instead of 2-9; a faint breastbone outline added (F-211 (1): the breastbone in front of the heart; teacher guide "the ribs and the breastbone") | bio confirms the outline |
+| `Bio_GlassShell` (`src/bio/glass-shell.js`) | render's exact key (B.3 ruling 4), uniforms per region (V.2.2, V.9.2, V.9.3 values), `uHeart` softens the rib arcs to a quarter over the heart (F-211 (4)), `uFocus` fades the far body at L1 / L2, `uShareProbe` | the rib-end fade rides in the normal's length (the 0-4 `_REGION` code stays pure) | - |
+| Vessel tree (`body_tree.py` -> `src/bio/vessel-table.js`, swept by `src/bio/vessel-tree.js`) | 266 segments (90 trunks, 176 branches), 1,165 points, 12,530 B (base64 16,708); 171 seeded twig pairs; 22,220 triangles (T1 7,392, T2 6,278, T3 8,550), 1 draw on `Bio_HeartModel` band 7; floor 0.15 degree (trunks 0.20) in the vertex shader | 171 twig pairs instead of about 200 (the triangle allowance); table base64 16.7 kB vs render's 8-12 kB estimate (still in the u02 chunk, not the main chunk) | render rules the bytes; twig count is a tuning value |
+| Colours by oxygen | arteries and pulmonary veins Blood / Branch / Twig Scarlet; veins and pulmonary arteries Vein / Branch / Twig Plum; Network Mist at most 55 % (branches) / 40 % (twigs) at the spot ends; the in-body heart's great-vessel stubs by heart.py's own centrelines (aorta, branches, pulmonary veins red; pulmonary trunk and arteries, venae cavae plum), coronary arteries Blood Scarlet (`uVesselBlood` 1) | the mist never reaches the full Network Mist (a full-mist tip reads as a white needle on Powder) | sheet |
+| Streaks and pulse light (`src/bio/body-flow.js`) | speeds from the sim's `streakTable()` (D-042: L0 1, L1 0.51, L2 0.28, V.note.15 at L1 / L2); three lanes round each tube with staggered phases (fine flecks, never rings); trunks at the class speed, branches 5/8; pulse light 6.2 m/s from both great arteries, 50 ms after the first sound, 0.7 m envelope, +30 % at most, arteries only; calm freezes, pulse out in 0.25 s | - | xr's UI-152 re-rule (step 4a) still owed |
+| Levels | L0 all; L1 all, the far body thinned and paled beyond 0.42 m of the heart, ribs softened over the heart; L2 lungs only, the chest / belly wall vessels (internal thoracic, intercostals, thoracoacromial, lateral thoracic, inferior epigastric) drawn away with the skin, the tree thinned beyond 0.24 m | the chest-wall vessels are drawn away at L2 (they crossed the LAD) | bio (X-34 "chest wall drawn away") |
+| LAD column (heart-model.js, the sim's `uLadColumn` / `uLadFlow` / `uLadOverlay` bound by `body.bindLad(lad)`) | narrowing over the plaque (sin^2 up to the throat at 0.4 of 10 mm, cos^2 beyond), plug at the throat (about 6-7 mm true, dark red with a paler upstream head, matte), streaks beyond and the pulse past the spot by `uLadFlow`; overlay outline separate from the hatch (`uOverlayEdge`) | at L2 the narrowing is 1-2 px from the seat (the column is 16.5 mm wide at 5x): it reads in the close look, barely at the seat | xr / lesson: a closer L2 or the cutaway carries the narrowing |
+| Pod (`src/bio/pod.js`) | `Pod_Hull`: membrane (inside of the rim torus, widest at the eye line, sagging dimple over the head), rolled lip round the window (yaw +-44, elevation -27.8..+25, rounded corners), rim line at the eye line round the back; 11,684 triangles, 3 draws, ONE key (MeshStandardMaterial + a 128 x 256 map made at load, 0.17 MiB, `fog: false`, a dim warm emissive for the shadow side), opaque | the key is std + map + no fog: a new program unless render names a resident one (render B.3 7 asked for "the cockpit's stock key with an atlas region") | render |
+| Ride wall (`createRideWall`, wall.js) | `Ride_Wall`, a `Bio_Wall` instance: paving 62 m, grain 47 m, relief 0.9, no specular, sheen 0.15, haze strength 0.55; lane x -8..36 m on a 0.25 m grid + far plane to +-30 m on 2 m; plane at eye - 3.5 m (the sim's `ride.wallY`) | haze strength 0.55 (the wall stays the visible reference, UI-147) | xr / render (UI-147 share) |
+
+Measured mean colour of the forward views (desktop and emulated-XR captures, region yaw about +-25, from the sill line to
+about +30, sRGB): L0 `#ADBCC9`, L1 `#AAB4BF` (both dominated by the Powder cove of the dev stand-in room; the u02 room's warm
+white walls are not in the dev rig, so L0 must be re-measured on xr's room). Proposed Room Mist for the L0 <-> L1 <-> L2
+fades: `#ABB8C4` (render changes `ROOM_MIST`).
+
+Open (for Wave C): the twigs read as thin thorns at L1 / L2 (a forked or curled twig is the next lever, inside the
+triangle allowance); tube shading is satin plastic at L2 close range (a stronger see-through-wall Fresnel edge is the lever);
+DC rows for the body (DC-UI-32, DC-UI-35) and the ride wall (DC-UI-30) are the evidence that counts.
+
+#### V.10.1 Polish pass (T-008 art polish, 2026-12-08, cell-lookdev-artist; desktop evidence only, device checks owed)
+
+Why: the main session's review of `art-L0` / `art-L1` against the owner's look target (D-040, look only: dense, smooth,
+curved red and dark vessels round a vivid heart in situ, faint glass skin and ribs): the tree read SPARSE, the twigs as
+THORNS, the tubes ANGULAR, veins and arteries alike, skin and lungs too faint; the LAD's narrowing 1-2 px from the seat at
+L2; the ride wall pale. Before / after sheets: `docs/research/evidence/T-008-art/polish-sheet-*.jpg` (left Wave B, right
+now).
+
+| Part | Now | Was (V.10) |
+|---|---|---|
+| Centrelines (`vessel-tree.js`) | centripetal Catmull-Rom sampled every 3 mm, then Laplacian smoothing (ends held) sized so no bend is tighter than about three drawn radii; a trunk and the child that continues it from its open end (the best-aligned one) are smoothed as ONE chain and split at the join, so subclavian -> axillary -> brachial, aorta -> iliac -> femoral and the like never show a corner; every other branch takes off along a blend of its parent's course and its own (an acute take-off, a rounded crotch); a root keeps its first course along its cut end's axis (the tube covers the heart's stub); rings where the tangent turned 10 degrees (trunks) / 17 degrees (branches), at most 7.5 / 9 cm apart on straight runs; parallel-transport frames | a ring every 4.5-5 cm whatever the bend; each segment swept alone (a corner at every join) |
+| Branching (`body_tree.py`) | 425 segments (91 trunks, 334 branches), 1,732 points, 45.6 m of centreline. Added (named anatomy; every artery with its vein beside it unless noted): the thyrocervical trunk's inferior thyroid, transverse cervical and suprascapular; the anterior jugular vein (superficial, no artery); the musculophrenic; the thoracoacromial trunk's pectoral and deltoid branches; the subscapular on as the thoracodorsal, the circumflex scapular; the superficial palmar arch and three common palmar digital pairs; the median cubital vein (superficial, no artery); the azygos vein (right of the spine, arching forward over the right lung root into the superior vena cava), the hemiazygos and accessory hemiazygos (crossing behind the aorta); posterior intercostal arteries of spaces 5-10 from the descending aorta round the back along the lower rib edge to the side, each vein above its artery into the azygos system (chest-wall vessels: drawn away at L2); two sub-segmental artery + vein pairs per lung segment (40 pairs, gently arced, each pair ending in one spot), the segmental branches arced too | 266 segments, 1,165 points, 35.3 m |
+| Twigs | 98 pairs (0.62 x the authored per-metre counts; lung segmentals 30 / m instead of 75): 2.2-4.2 cm, leaving forward at 34-57 degrees and arcing (mostly back towards the parent's course); true radius 0.55 -> 0.3 mm AND floor factor 0.9 -> 0.4 along the twig (they taper to a point); the vein twig starts beside the artery twig and meets it at the tip (closed loop, R-10 (c)); 4 sides, 3 segments; Network Mist at most 22 % over the last 30 % | 171 pairs; straight 3-point arcs out across the parent, drawn at the full floor width to the tip (constant-width spikes); mist up to 40 % |
+| Branch ends | spot ends taper in true radius to 55 % over their last half and in floor factor to 0.62; the last ring takes 12 % mist, only the rounded tip 40 % (on a short straight branch the rings are far apart and a ring value spread over the whole branch: grey "rods") | mist 55 % over the last 2 cm at the ring vertices |
+| Floor factor per vertex (`uv.y`, band-7 vertex path) | trunks 1.33, branches 1, veins 1.2 x their class (veins drawn wider at every distance, F-199 / R-11), tapering at spot ends and twigs | one factor per tier from the colour code |
+| Colours (`TREE_COLORS`; F-010 plum rule checked: hue 338-341, B/R 0.58-0.60, never blue or violet) | plum rows darker: T1 `#4C1C2C`, T2 `#5A2236`, T3 `#6C2B40`; red rows: T1 `#A8201A` (Blood Scarlet, unchanged), T2 `#B82C22`, T3 `#C0443A` | `#57232F`, `#66293A`, `#7A3447`; `#B2382C`, `#BE5646` |
+| Sheen and rim (band-7 fragment) | oxygen-rich trunks and branches a soft wet sheen (gloss 0.75), red twigs 0.35, plum tubes nearly matte (0.12); the blood column a little deeper at its edges; a soft pale rim (Network Mist x sky, power 3; 0.42 on red, 0.26 on plum: the thicker artery wall) only where a tube is drawn wider than about two floor widths (on a 2-3 px line a rim pales the whole line) | gloss 0.3 for all, an 8 % edge lift |
+| Far tree at L1 / L2 | beyond the focus radius the tube thins to HALF and fades into the fog colour after the fog (on the u02 route the fog colour IS the clear colour of the bright levels, render `BRIGHT_LEVEL`); not drawn at the end; the chest-wall vessels drawn away at L2 the same way | thinned to a point and paled to Network Mist: long pale needles round the L2 view |
+| Glass (`GLASS_LOOK`) | skin `#F4F1EC` 0.06 facing / 0.70 grazing, power 2.2, highlight 0.2; lungs `#F2D8D3` 0.08 / 0.60, power 1.6, 0.14; kidneys 0.09 / 0.38; ribs 0 / 0.18 (faint); same mesh, ranges and draw order: the blended share is unchanged | skin 0.05 / 0.5, power 2.7; lungs 0.08 / 0.3, power 2.2; ribs 0 / 0.2 |
+| LAD at L2 (`BODY_LEVELS.L2` `ladWiden` 1.8, `ladSleeve` 1; heart-model.js `uLadWiden`, `uLadSleeve`, `uLadPlaque`) | the LAD drawn 1.8 x wide within 2-3.5 cm (true) of the plaque place, true width beyond; `Body_Heart_Model` exaggeration gains 'enlarged' at L2 only; the plaque drawn as a pale Cap Ivory (`#E4DAC6`) sleeve in the see-through wall round the blood column, the red core inside it as wide (across the tube as seen) as the lumen's share of the diameter (the sin^2 / cos^2 profile of V.9.7, the sim's `uLadColumn.x`); the outer tube keeps its size (no sinking under the groove fat). `ladSleeve` 0 restores the Wave B column narrowing | the column itself narrowed along its normals and sank under the fat at 75 % (1-2 px from the seat) |
+| Ride wall (`RIDE_WALL`) | haze strength 1.1 (fog share at the sill's 7.5 m slant about 29 %; UI-147 <= 60 %), wall gain 0.88, Wall Milk / Wall Shade x (1.0, 0.80, 0.78): the near wall band in the window measured `#B58A7A` (luma 146) | haze 0.55, gain 1.24, untinted: `#CDB2A4` (luma 183) |
+
+Numbers (desktop, `?dev=u02-art`): tree 23,812 triangles (T1 6,880, T2 11,444, T3 5,488; was 22,220), 14,401 vertices,
+621 tubes, 1 draw, 0 new programs, built in 55-57 ms at load; table 18,974 B (base64 25,300; module 27,463 B; was 12,530 /
+16,708); `body-u02.glb` 112,148 B, SHA-256 `c1ab2899...f357`, bit-identical on a second run (only the extras' table numbers
+changed; the skin mesh is the same). Frames (dev rig): L0 12 calls / 49,914 triangles, L1 4 / 44,438, L2 4 / 37,366, pod 13
+/ 59,706, ride 8 / 28,072. LAD at L2 from the seat (desktop 1280 x 800, 56 degree field, about 14.3 px per degree, near the
+headset's 15.2): healthy against today (frozen frame) differ in a 10 x 21 px patch (8-10 px across the column), luma 89 ->
+133 (the pale sleeve); the red core inside it is 1-3 px. Mean colour of the forward view on xr's u02 room (above the sill,
+yaw about +-25): L0 `#D6D0C8`, L1 `#CFC5BE`, L2 `#C1B1AB`; dE 2.1 (L0) and 6.1 (L1) from `ROOM_MIST` `#DAD6CE`, which is also
+the clear colour there (13.3 at L2, where the heart fills the view): keep `ROOM_MIST`, or `#D6D0C8` if render wants the
+L0 mean exactly (the V.10 proposal `#ABB8C4` was the Powder dev cove and is withdrawn).
+
+Open after the polish (for Wave C): bio confirms the added branches, the plaque sleeve at L2 and the darker plum rows;
+render confirms the triangle count and the table bytes (base64 25.3 kB, in the u02 chunk); the venous angle (internal
+jugular into the brachiocephalic vein) still shows a crotch at L2 close range (anatomically a near right angle).
+
+### V.11 T-009 (D-046): a backdrop the glass body stands out against; the ride at medical-animation level (2026-12-09, cell-lookdev-artist; desktop evidence only, device checks owed)
+
+Evidence: `docs/research/evidence/T-009/backdrop/` and `docs/research/evidence/T-009/ride/` (`?dev=u02-art`, desktop 1280 x 800
+and emulated XR). Bio ruling for the ride: `docs/reviews/bio-2026-12-09-experience-v3.md` part 2 (F-208 (19)-(21)).
+
+#### V.11.1 Backdrop (D-046 (2); supersedes the bright-room colour rows of V.1.4 and V.9.4.3 once the owner picks)
+
+The glass skin is a LIGHT Fresnel rim (Body Frost about L* 93) over a near-white veil; on the shipped clear colour Room Mist
+`#DAD6CE` (L* 86) it has nothing to stand against. Measured from seat captures of the glass alone (`vessels=0`), rim = the
+outer quarter of the silhouette band, against the clear colour:
+
+| Option (dev `bg=`) | Clear + fog | Floor | Glass rim L* / ratio to backdrop | Veil (body mean) dL | Arteries dE / veins dE (vs the veiled glass) |
+|---|---|---|---|---|---|
+| now | `#DAD6CE` | `#D3CDC4` flat | 83 / 1.07:1 (gone) | -4 | 65 / 47 |
+| A slate | `#1D2733` | pool `#3B4756` | 58 / 4.5:1 | +13 | 50 / 22 |
+| B teal-grey | `#203538` | pool `#3B5457` | 60 / 4.1:1 | +12 | 52 / 25 |
+| C charcoal | `#34373C` | pool `#5B5E63` | 62 / 4.0:1 | +12 | 46 / 21 |
+| D light room + dark cove | room `#E4E1DC`, cove `#6D7A85` | `#D8D3CB` | 73 / 2.1:1 (on the cove) | +6 | 53 / 30 |
+| **REC** (A refined) | `#1D2733` | pool `#313D4B`, r 3.2 m | 60 / 4.8:1 | +15 | 50 / 24 |
+
+RECOMMENDED: A refined, "deep slate", the high-end medical-visualisation setting in its calmest form (no black, no
+vignette, no glow, nothing moves). Values (sRGB):
+
+- Clear colour AND fog colour of the bright levels L0-L3: `#1D2733` (L* 15; never below 13/255 per channel's mean rule of
+  B.2). The far tree at L1 / L2 already fades into the fog colour, so it fades into the slate.
+- Floor: no visible floor edge. A floor pool under the body: one opaque disc, radius about 3.2 m centred on the plinth, a
+  radial gradient `#313D4B` (inner 35 %) to exactly `#1D2733` at the rim (MeshBasic + map, fog, not tone-mapped: the logo's
+  program key, 0 new programs; a 128 x 128 canvas map, 85 KiB with mips). It replaces the flat Lambert floor (whose edge ran
+  behind the legs as a horizon line).
+- Plinth: `#5C6773` (Plinth Chalk would be the brightest object in view, under the body's feet).
+- Glass: NO change. The light rim reads best on the dark ground; alphas stay D-044's.
+- Veins: the plum rows one step lighter on the dark ground (F-010 kept: hue 340-344, B/R 0.58-0.61): T1 `#7A3447`,
+  T2 `#8A3D52`, T3 `#96475C` (`TREE_COLORS` 1, 3, 5 in heart-model.js; dev `veins=lift`). On the slate the old plum rows
+  (L* 17-26) sit at the ground's own value; the lifted rows separate by value and hue.
+- Room Mist (the fade colour between L0-L2, V.9.4.4): the measured mean of the slate views, about `#222C38`; Glass Calm
+  `#2C2A2E` (bright level <-> ride) is then the same brightness, so no fade pumps.
+- Logo: unchanged (navy on slate, the frame `#9AA0A6` carries it).
+
+Owners: render (`ENVIRONMENTS` bright levels in src/render/environment.js, `ROOM_MIST`), xr (floor pool, plinth colour in
+src/core/u02-room.js; the reading card: a warm-white card is now the brightest area in view, a step down to about L* 80-85
+or a slate card with light text is xr's call under UI-32), art (veins rows, after the owner's pick). Comfort: the forward
+view's mean drops from L* about 80 to about 20; the eye adapts once (the ride is dark too, so the lesson no longer
+alternates bright and dark). Wrong if: a black (below L* 10) area, a visible floor edge or horizon behind the body, a light
+UI panel larger than the body in the forward view, any colour in the room that reads as blood (red) or as a UI mark (cyan).
+
+#### V.11.2 The ride: what looked crude (route before T-009) and what changed
+
+Audit captures: `ride/before-*` (the route's lighting: the bio rig stayed on the ROOM preset during L4 - nothing set the inside
+lamp, so the ride's cells and lining were lit by the room's daylight and pale ceiling fill).
+
+| # | Crude point (before) | Change (src/bio) |
+|---|---|---|
+| 1 | A flat, uniform Blood Haze field behind everything: no depth, no space, "a red wall a metre away" | `Ride_Sky`: a sphere of directions at the far plane in the wall's own program (`Bio_Wall`, 0 programs, +1 draw, 960 triangles) drawing `bioRideSky`: the pod lamp's light scattered in the plasma ahead as a broad glow round the vanishing point (`#C8553A`, cos^2.2 round seat forward, a band about +-20 degrees high centred 2 degrees up, 0.75), Blood Haze away from it, 0.5 x darker overhead. A gradient, never a shaft or beam; steady (no pulse, bio part 2.1) |
+| 2 | Far cells and the far lining went flat to the fog colour; against any gradient they stood as dark cut-out blobs | `bioRideHaze` pre-compensates every cell and lining fragment before the fog chunk, so the fog ends exactly at the sky's colour in that direction (mix(c', F, f) = mix(c, S, f)); cells fade out by alpha-to-coverage in the last of the haze (f 0.88 -> 0.98; their program already has A2C); lining vertices beyond 16 m go behind the sky's depth, so the far lining ends in the lit haze |
+| 3 | Cells pale salmon, lit by the room's daylight from the left: flat, plastic, "jelly beans" | a `ride` preset of the bio rig (`setBioLightPreset('ride')`): the SAME pod lamp (B.2 direction), softer and warmer (`#FFE6CF` x 0.95), warm plasma fill above (`#C8553A` x 0.42), rose lining bounce below (`#E9C3B4` x 0.36), and `uHazeBack` 1.6: the lit plasma shines through each cell's thin centre (cell-material back term x thin^2 x sky): centre paler, rim deeper, the D.1 palette kept (bio part 2.4: "translucent look, no glow") |
+| 4 | Nothing switched the rig at L4 | `Body_Root.userData.setLevel` (called by xr's room in the level fade's covered frame) now sets the rig: 'ride' at L4, 'room' at L0-L3; 'calm' keeps it |
+| 5 | Lining: chalky, near white, the seams' 1-texel ridges magnified into stitched zig-zag lines; star-like streaks on the far plane | paving sampled no finer than mip 2 in the ride (`uPaveMinLod` 2: seams become soft furrows about 25 cm wide, the 9-15 m cells and their bulges stay); moist grazing sheen 0.15 -> 0.32 (glycocalyx sheen only); rosier under the new rig |
+| 6 | No sense of depth from size: every cell equally washed | depth now reads by haze into the glow, the far cells dissolving rather than darkening |
+
+Not changed (rules): no pulse anywhere in the ride (bio part 2.1); spin is the sim's (lateral axis, 5 deg/s accepted);
+D.1 colours (a saturated "medical-animation red" only with NOTE.note.2 in the strip - lesson's wiring; not used);
+no white cell (bio part 2.4); platelets as built (1.1 x 0.31 m, 1 per 20); no shafts, motes, bubbles, bloom.
+
+Cost: 0 new programs (all changes are uniforms and source in `Bio_Wall` and `Bio_Cell_*`; the u01 walls and cells take
+the no-op path: `uRideSky.w` 0, `uHazeBack` 0, `uPaveMinLod` 0). +1 draw and +960 triangles (the sky; it shades only
+background pixels, depth at the far plane, drawn last). Per frame 0 uploads, 0 allocations. Bytes: the ride code is in the
+student path (wall.js, cell-material.js in boot-shared; lighting.js in the main bundle); to pay for it, the GLSL comments of
+every src/bio shader moved into JS comments (`${/* ... */ ''}`, stripped by the minifier): release build net -15,235 B
+(gzip -8.4 kB) against HEAD.
+
+### V.12 T-009 wave 2 (D-047, D-048): the lengthwise section as the main stage; ride pass 2 (2026-12-09, cell-lookdev-artist; desktop evidence only, device checks owed)
+
+Evidence: `docs/research/evidence/T-009/section/` (`section-sheet-before-after.jpg`, `section-sheet-tear-tools.jpg`) and
+`docs/research/evidence/T-009/ride2/ride-sheet-pass1-pass2.jpg` (`?dev=u02-art art=section | ride`). Rulings: bio
+`docs/reviews/bio-2026-12-09-experience-v31.md` (Q-A M = 100 from one constant; cap at 65 at most about 1.3 cm; yellowing
+preferred to drawn particles; at most one white cell; the balloon on its own visible shaft; the clot's own cells drawn
+during the hold; no gore); `bio-2026-12-09-experience-v3.md` part 2 (the ride). Perf: PERF_BUDGET D.8 SE-1..SE-5.
+
+#### V.12.1 The section at 100x (V3.1 W4-W7; route V; most look changes apply to the U01 cutaway too)
+
+- Size: the SAME model (K.2) drawn `SECTION_SCALE` = 2.5 times larger, the ONE constant of src/sim/params-v31.js (M = 2.5 x
+  40 = 100, «1 м=10 мм»); `createCutawayModel({ layout: 'v31', scale: SECTION_SCALE })` and `sectionLayoutV31(scale)`
+  (src/bio/cutaway.js) give the design numbers: 1.50 x 0.59 m at the cut face's 1.55 m = 51.6 x 21.5 degrees, the healthy
+  channel 11.1 degrees tall; N 17 at the 0.5-degree rule (drawn red cell 13.5 mm in the room, `cellLocalM` 5.4 mm in the
+  model's own metres); the cap at 65 drawn 1.0 cm (5.8 mm at the shoulder). xr places the group (design: face centre yaw 0,
+  elevation 0, the cut face normal to E). SUPERSEDED for distance and angles by D-049 (1.30 m, tilt 15): V.12.5; M, N,
+  `cellLocalM` and every size in metres stand.
+- The ring section on its arm is hidden on route V (`ring: true` or `setRingVisible(true)` shows it); its vertices
+  collapse inside the same draw.
+- Lighting: the cut face 40 % brighter than the room daylight gives (`uShow.y` 0.4 on V3.1; the lumen 12 %): it stands
+  alone on the dark slate (D-048) and the room rig is shared with the heart.
+- Lumen (far half): Lining Rose `#ECC9BD` 70 % into Wall Milk (the living lining through the plasma); a cavity term (the
+  back brightest, the sides 16 % darker) and the top's fill lifted (light bounced inside the open tube), so the far half
+  reads as a TUBE and its top never goes muddy. Low-frequency mottling replaces the 2 mm paving grain (sub-pixel at 15.2 px
+  per degree: it shimmered). The hump over the plaque is shaded like the rest of the lining: its wet sheen fades over the
+  deposit and the far half's sheen is capped, so no bright halo outlines the plaque (bio 2026-12-10 defect 4: nothing on
+  the hump brighter than the brightest lining in the same frame).
+- Where the core sits (bio 2026-12-10 defect 1; F-080 round 2026-12-10; `CORE_LENS` in model-material.js; the U01 cutaway
+  too): the lipid core is a lens ON the inner elastic sheet, not a crescent on a pale dome. Its base follows the sheet
+  (0.18 x the plaque thickness above it: at most 20 %; flat or bowed toward the media, never a dome); along the vessel it
+  is full from x -0.11 to -0.04 (model metres; the tear at -0.09 inside, the crest at -0.02 at its full height's
+  edge), fading over 3 cm upstream and 10 cm downstream; its top rises to the cap as the core grows. The pale fibrous tissue is the cap above it
+  and the two shoulders. Measured with the JS twin of the section: the core is 5 / 19 / 34 / 40 % of the plaque's cut
+  area at 35 / 45 / 55 / 65 (bio: 25-45 % at 65); at 35 a small lens just above the sheet, at 45 the cap forming over a
+  growing core. The outward bulge of the media is unchanged.
+- Cut face: the fibrous cap is its own band, Cap Blush `#F0DCD3` (pink-white collagen, brighter toward the lumen). The
+  cap at 65 is drawn 1.0 cm at the crest (100 um true) and 5.8 mm at the shoulder (58 um true); never thicker than
+  1.3 cm anywhere at 65 (bio V3.1 defect 6). The core mottled Core Paste / Lipid Yellow, darker deep in and at its soft
+  paste rim (no capsule); cholesterol clefts as glassy antialiased needles on a 4.2 mm grid in the model's own metres
+  (10.5 mm drawn at 100x, about 105 um true), in the core only, none crossing the cap (F-081); calcium specks in the deep
+  half of the core only, none within 1 cm (drawn) of the cap (bio defect 2; F-080, F-082); foam cells as CLUSTERS at the
+  core's two shoulders and under the cap's shoulders, never a beaded line along the core's base (bio defect 3, D.9).
+  The inner elastic sheet is a fine BRIGHT glassy wavy line with a faint shadow on its media side
+  (fresh elastic tissue is refractile; amends K.2.2's dark line). The media keeps its ticks ROUND the vessel (F-032; never
+  stripes along it), darker at its two boundaries, with a fine glassy outer elastic line; the adventitia a loose wavy
+  weave. No stain colour.
+- Remodelling: unchanged (the sheet bulges outward to 4.0 mm first, F-085); at 2.5x the outward bulge of the lower wall
+  reads at 35-45 before the channel narrows.
+- The tear (the cutaway's `crack` 0..1, pushed by the sim's `story.setTear`, no clock): on the cut face a ragged dark
+  wedge opens from the lining at `crackX` down through the thin shoulder cap into the core (up to 1.1 cm wide at 100x),
+  the lining broken over it; on the far half a ragged slit runs back round the shoulder as the tear grows, the core's
+  paste in shadow in it. Nothing red comes out of the wall (K.2.10 G).
+- The clot (`pale` / `red` / `block` from the sim's `clotArtParams(T)`, the ONE mapping): a pale platelet-rich HEAD at
+  the tear (Thrombus Pale warmed with Cap Blush, soft clumps) and a red TAIL downstream: red cells packed in the fibrin net
+  drawn at the model cells' own size (face-on discs with the paler dimple, tilted ones as ellipses, dark gaps), in a faint
+  directionless pale fibrin haze in the gaps: no single thread is drawn until NOTE.note.6 has a computed {KF} (bio
+  lesson D-7; a true fibre is far below a millimetre at 100x). The pale head has a defined LUMPY surface
+  toward the lumen (bio defect 5: the clot height over the head is modulated +-12 % in the section and its JS twin, and
+  the head shows clumps with shaded crevices); only its boundary with the red tail stays soft (a mixed zone is real).
+  The sim's own stuck platelets and caught red cells stand on it. No glow, wet pool, drip or bulge out of the cut.
+- Tools (in the model's own program and draw; the sim pushes `{ tools: { wireX, balloonArrive, balloonOpen, stentOpen,
+  withdraw }, stentOpen, struts }` through `setParams`): the guide wire (0.36 mm, satin steel, a darker coiled soft J tip)
+  enters flush at the upstream end face and crosses the clot; the balloon (Balloon Film `#C4D0D6`, opaque, two marker
+  bands) rides in on ITS OWN shaft (about 0.9 mm, Shaft Slate `#6E8796`) over the wire (bio V3.1 Q-B), folded in three
+  wings, opens and presses clot and deposit into the wall; while it is full during the stent's hold it carries the stent
+  (zig-zag steel), the struts painted in the lumen and the cut (K.2.8); it empties and leaves without the stent. It never
+  grows wider than the channel it presses: it fills the OPEN channel (lining to the pressed clot's top), centred in it,
+  and a guard keeps it inside the healthy lumen (radius r0 - 2 mm) at every x; the full balloon (opening 0.85) has
+  pressed the clot flat (at most 4 mm; the press runs 0 -> full over 0 -> 0.85, GLSL and the JS twin alike). Fix
+  2026-12-10: the lesson's full-balloon stop drew it over the remaining 15 % of the clot (`section/balloon-fix-*`). The drawn opening never narrows again when the stent's hold starts
+  (max of the sim's stentOpen and 0.85 x balloonOpen).
+
+- Bio round 2 (R2-3..R2-5): the clot on the far half is patterned by height (by angle it drew vertical streaks); the red
+  tail rests on the plaque along its whole length and the blocked channel is closed wall to wall at the clot
+  (`section/e-blocked-close.jpg`, `r2-blocked.jpg`). The cap is measured ACROSS the surface: on the cut face the column
+  depth is stretched by the flank's slope (vertex shader, two section samples), so no core pixel comes nearer the lumen
+  than the cap value outside the tear: measured on the upstream flank 21-22 px down the column, about 16 px = 7.3 mm
+  drawn across the slope (bio minimum 5.8 mm; `r2-narrowed-close-capfoot.jpg`). The tear's slit on the far half is
+  pressed flat as the balloon and the stent open the channel (no wisp rising from the wall: `d-restored-r2.jpg`).
+
+#### V.12.2 Ride pass 2 (bio part 2 kept: no pulse, lateral tumble, D.1, platelets 1 per 20)
+
+- Cells: a soft broad rim from the haze right behind each cell (`bioRideSky` along the view ray, in linear values; the
+  ride rig only): the lit plasma wrapping round the silhouette reads the biconcave rim; weight `uHazeBack x 0.5 x
+  fres^1.5`, mixed toward the haze and never past it (bio 2026-12-10 D-6, ruled in round 2 R2-1, rim only, lighting.js
+  unchanged): The rim term adds at most the haze colour behind the cell. The lit body follows the pod lamp and the D.1
+  colours. Its brightness falls with distance from the lamp, as the lining's does. No cell is brighter than another cell
+  or the lining at the same distance and angle to the lamp. No cell's outline is brighter than its own lit body.
+  Measured (fov 60): the edge-on cell 196 against the haze around it 80 (lamp-lit body, accepted); the nearest face-on
+  cell 217, the brightest object, is the nearest to the lamp (accepted), its paler centre visible.
+- Edge-on cells (bio round 2 R2-2): the ride's meshes keep the centre at 0.551 (near 'scan') and 0.561 (far 'full') of
+  the rim's thickness (F-003 0.55; measured from the vertices). Seen EXACTLY edge-on, a biconcave disc's outline is the
+  envelope of its rim (a capsule): the rim hides the thinner centre along every line of sight, so the waist shows only in
+  a cut. Turned 15 degrees the dimple reads (`ride2/r2-edge-on-0deg.jpg`, `r2-edge-on-15deg.jpg`; dev `art=ride look=edge
+  edge=1 tilt=<deg>`, a still stand-in). Packed view («Бодит цус», bio lesson D-6; `art=ride packed=1`): same meshes
+  and program, no change. A face-on stand-in among the packed cells shows the paler centre (sampled 255,201,173 at
+  the centre against 240,166,138 at the rim); turned 35 degrees, the dish shows as a darker band across the middle
+  between paler rims. The "egg" in W3-ride-truedensity is this tilted read of a cell 1 m away at fov 100, not a
+  dome (`ride2/r2-packed-xr.jpg`, `r2-packed-faceon.jpg`, `r2-packed-35deg.jpg`).
+- Platelets in the ride: a smooth pale grey lens (F-017; bio 2026-12-10 ride density): `PLATELET_LODS.ride` in
+  small-cells.js, 24 sides x 9 profile rings (336 triangles; the 8-sided 'detailed' read as a polygon at 1.1 m). Same
+  program (geometry only); about 13 platelets in the 240-cell view: +4.4 k triangles. Wiring: `createRide({ geometries:
+  { platelet: createPlateletGeometry('ride') } })` (u02-world, or the sim's default).
+- Lining: curves with the artery's TRUE radius at 310,000x (1.5 mm x 310,000 = 465 m, F-029): the far band rises about
+  1 m at 30 m to the side (it lay flat); relief 0.9 -> 1.15, broad moist sheen 0.32 -> 0.4. Curving all round the view
+  would be false at this scale (the opposite wall is 930 m away).
+- Pod window: rounder corners (12 degrees), the membrane's cut snapped onto the outline (no stair steps), a thinner toned
+  lip (2.2 cm, `#C9B2A8` x map) on the same outline, the membrane thinning to RBC Thin over the last 14 degrees before the
+  opening (baked in the same map): an opening in a membrane rather than a bezel. xr's window box (UI-149) unchanged.
+- Still owed for "inside a living vessel" (the sim's numbers, proposed in the T-009 art report): more depth layers of
+  cells in the far haze.
+
+#### V.12.3 Cost
+
+0 new programs (tools, ring hide, tear and clot are source and uniforms of `Bio_TreatmentModel`; the rim of
+`Bio_Cell_*`; pod and wall unchanged keys). Draws: section 1 (tools inside it; no draw of their own). Triangles: the
+cutaway mesh 13.9 k -> 18.0 k (tools 4.1 k, collapsed when hidden); pod about the same. Textures: none new. Per frame:
+0 uploads, 0 allocations (setParams writes uniforms). Bytes (production, HEAD 2299ba0 + these files): boot-shared
++8,535 B (gzip +2,924), boot-u02 +534 B (gzip +254), main 0.
+Bio fixes (2026-12-10, bio-2026-12-10-section-v312.md D-1..D-7 and the ride-density platelet; HEAD 06f0b98 + the fix
+set): boot-shared +695 B (gzip +259), main 0. Bio round 2 (R2-2..R2-5; HEAD 5b499a3 + the set): boot-shared +266 B
+(gzip +81), main 0. Balloon fit + clot press + fibrin haze (2026-12-10, HEAD ebdfc1f + the set): boot-shared +2 B
+(gzip +9), main 0 (the old thread code paid for it). Wave 2 in all +10,032 B (gzip +3,527): at the art allowance. Still one draw, 18.0 k
+triangles, 0 new programs, 0 per-frame allocations.
+
+#### V.12.4 Look pass after the owner's reference film (T-009, 2026-12-10, cell-lookdev-artist; route V L3 only; desktop evidence only, device checks owed)
+
+Reference V-R6: the YouTube film "Recognizing a heart attack | 3D Animation" (channel Dr. Paulien Moyaert), which the
+owner named as the look he likes. Licence: all rights reserved. IDEAS ONLY, described in words here: no frame or part of
+a frame is copied, traced, embedded or committed (the owner's stills stayed in a scratch folder outside the repository).
+Bio rulings (`bio-2026-12-10-section-v312.md`, `bio-2026-12-09-experience-v31.md`) keep priority over the reference.
+
+What the film does, in words: (a) the artery is cut as a half tube seen a little from above, so the curved inner lining
+of the far half reads as a wet trough with depth, not a flat diagram; (b) a soft wet sheen and a warm glow from inside
+the tissue on the lining and the cut layers, with a gentle depth of field; (c) the plaque is a granular yellow mass with
+volume that bulges the wall and narrows the channel; (d) a dark-red clump of clot at the throat; (e) cells streaming
+through the throat. The heart: glossy wet red, fine surface vessels, dark red haze with drifting specks behind.
+
+What we take, what we do not:
+- (a) taken as shading of the trough (below); the view angle is xr's (D-049): proposal in the last row.
+- (b) taken: sheen and warm scatter. NOT the depth of field: in a headset the eye focuses itself, a drawn blur is a
+  comfort and legibility risk.
+- (c) taken as VOLUME of the core (relief and light), not as its position: our core lies on the inner elastic sheet under
+  a pale cap (bio D-1, F-080); the film's yellow mass lying open in the channel with no cap is not our science. The
+  core is a lumpy paste (lipid and debris), NOT a field of beads: the bubbly foam cells stay clusters at the shoulders
+  (bio D-3).
+- (d) already ours with the true order: pale platelet head at the tear, red tail downstream (the film's all-red clump
+  is not taken). (e) already ours (the sim's cells).
+- The heart: not changed. Its wet film is already a GGX lobe on the baked maps (K.3.3, R12 Q4.3); the film's broad
+  highlight facing the camera would need a second, camera-side key on a program shared with route S: proposal only.
+
+As built (`uShow.w` = 1 on the V3.1 section only, set in cutaway.js; Scene 4 and the U01 cutaway draw exactly as before;
+`?dev=u02-art art=section lookpass=0` shows the section without it):
+- Relief, no texture: a height field in model metres, turned into a shading normal by screen-space derivatives after the
+  colour branches (no new varying, no map). Each cut layer swells a little out of the cut (0.09 x min(T, 2 cm), zero
+  at its two edges so the field stays continuous); the core swells up to 4.5 mm in its middle, plus a lumpy relief
+  from its own mottling; the foam clusters are bubble domes; the fat lobules cushions; the far half's lining a low
+  ripple drawn from its mottling, elongated along the flow (wet). The fine relief fades out where one pixel covers more
+  than 2-3.5 mm drawn (the headset at 1.55 m: about 1.8 mm per pixel, full relief; the old 2 mm paving grain shimmered).
+- Declared light, added to the slate stage (D-048): a soft warm STUDIO KEY from above the student, world direction
+  (-0.35, 0.7, 0.62), colour (1.0, 0.9, 0.8). It gives modelling (0.22 x albedo x n.l on the cut face; a third of that
+  on the far half) and the wet lobe (cut face 0.1 x (R.L)^14, far half 0.18 x (R.L)^6, plus half again at grazing
+  Fresnel). The lobe never lies on the plaque's hump or on the clot (masked by the plaque thickness under the lining and
+  the clot flag): the clot stays matte, and bio defect 4 holds. The room key and fill are unchanged; the cut face's
+  slate lift drops from 40 % to 20 % to pay for the studio key.
+- Warm scatter (a fake of subsurface light): + albedo^2 x (0.08 + 0.2 s) x the key colour, s = 1 in the lining and the
+  cap (fading over 6 mm of model depth), 1 on the far half's lining off the hump, 0 elsewhere. Deeper and redder than
+  the lit colour, bounded by albedo^2: nothing glows.
+- The trough: the cavity term toward the cut edges darker (sides 0.64 of the back; was 0.84); ambient occlusion at the
+  throat: the far half up to 30 % darker as the open channel closes (smoothstep 0.3-0.95 of the closed fraction), so
+  a narrowed or blocked throat reads closed in.
+- Measured (desktop 1280 x 800, fov 34, narrowed 65): the hump at most 174 against the lining's 227-230 (before 182
+  against 216-221); the lining's mean 187 -> 206, its edge by the cut 149 -> 154; the balloon at most 224, below the
+  lining (never the brightest thing). Evidence: `docs/research/evidence/T-009/look-ref/` (before | after sheet:
+  healthy, narrowed 65, torn + clot, blocked, balloon, the tear close; and the tilt proposal).
+- Tilt proposal for xr (D-049, xr decides): a view about 15 degrees from above (the cut face's top turned 15 degrees
+  toward the student, or the section 15 degrees below eye level with its face kept vertical). The top of the slab then
+  shows as a lit strip, the trough's floor opens and the section reads as an object; at 25 degrees the upper cut band
+  begins to hide the top of the far half. Never turned with its underside showing (top away from the eye): that reads
+  as seen from below. Dev: `stilt=-15`.
+- Wrong if: the core reads as beads or foam cells throughout; any sheen on the hump or the clot; any part of the
+  section brighter than the lit lining except the cut's own wet highlights; the ripples or the core's relief crawl
+  when the head moves (device check).
+- Cost: 0 new programs (same source, a uniform), 0 draws, 0 triangles, no texture, no varying, 0 uploads, 0 per-frame
+  allocations. Per pixel on the section only: one fwidth, four derivatives and a few multiply-adds. Bytes (HEAD d92db5a
+  + model-material.js, cutaway.js, the dev scene): boot-shared +239 B (gzip +533 B), main 0, boot-u02 0. The raw bytes
+  were paid by compacting this file's GLSL (comment-only lines folded onto the next code line, no padding spaces inside
+  parentheses: about 1.9 kB); gzip is the feature's own cost. Known minor: in close desktop frames the relief shows a
+  faint kink at a few of the cut face's mesh column edges (the height comes from interpolated values); not seen at the
+  seat framing.
+- Bio add-on C-1..C-5 (`bio-2026-12-11-look-pass`, PASS-WITH-FIXES), MEASURED in sRGB on the PNG frames at xr's D-049
+  place (V.12.5), state narrowed 65 (desktop 1280 x 800, fov 34 from E) and the tear close (`look=close st=torn`, fov 34,
+  0.6 m along the face normal); evidence `docs/research/evidence/T-009/closer-art/after-narrowed-fov34.jpg`,
+  `after-tear-close.jpg`. Pixels are picked by projecting the section's JS twin (`cutawaySection`, the core lens and the
+  cap's slope stretch of the vertex shader) with the same camera; checked against the frame (the face's top edge at
+  x = 0 projects to row 96 / 239 and the frame shows it at row 96 / 239). Results:
+  - C-1 core (x -0.105..-0.045 model m, the lens minus 3 % at its top and base; the tear frame without +-9 mm round the
+    fissure): narrowed 16,788 px, tear close 17,924 px. Mean hue 42.0 / 42.0 deg (band 38-50: PASS). Darkest 10 %: mean
+    hue 42.0 / 42.1, lowest hue in it 38.2 / 37.4 (>= 32: PASS); HSV value at the 10th percentile 0.447 / 0.459, mean of
+    the darkest 10 % 0.427 / 0.435 (>= 0.40: PASS read as the set's level); per pixel, 0.43 % / 0.11 % of the core pixels
+    lie at V 0.36-0.40, all on the soft paste rim (albedo x 0.78 at the lens edge): a strict "every pixel" reading would
+    fail by those few rim pixels; not changed (no fix is ruled for C-1; bio to say if the rim must lift). No core pixel
+    under hue 25 (lowest 35.6 / 33.9): PASS. 60 / 144 near-grey pixels (saturation <= 0.12: clefts' glints, calcium)
+    left out of the hue figures.
+  - C-2: the wet lobe on the core's cut face stays (allowed); the "wrong if" line above stays binding.
+  - C-3 the core's relief inside its outline: by construction (the core's height term lives only inside `inCore`, 0 at
+    the core's top and base) and MEASURED: the look pass's luminance ratio (on / `lookpass=0`) along cap rows over the core
+    (x -0.105..-0.045) at 0.15 / 0.5 / 0.85 of the cap: mean 1.312 / 1.272 / 1.242, sd 0.035 / 0.029 / 0.041; on the same
+    rows where no core lies under the cap (x 0.10..0.16): sd 0.050 / 0.059 / 0.065: no extra shading of the cap band
+    from the core. The cap band from the lumen line to the core's top is at least 8 px (fov 34) / 4 px (fov 60) wide
+    over the whole core outside the tear: the relief never reaches the lumen line: PASS.
+  - C-4 lining (far half, angles 1.25-1.75 pi, x -0.285..-0.205 and 0.235..0.285: off the hump, away from the throat):
+    narrowed 2,361 px mean sRGB 189,168,156: G/R 0.887, B/R 0.826 (>= 0.85 / 0.78: PASS); tear close (189 px in frame)
+    0.887 / 0.825: PASS. The scatter colour is NOT changed (`albedo * albedo` stays).
+  - C-5 cap band at the crest (x -0.035..-0.005, 1.8-3.1 mm under the lumen line, under the cap's 4 mm and below the
+    lining line): 247 px mean 197,178,172: G/R 0.903, B/R 0.871 (>= 0.90 / 0.85: PASS, 0.003 margin on G/R); in the tear
+    close frame (crest out of frame; the same band at x -0.065..-0.045) 0.905 / 0.871: PASS.
+  - Hump: brightest far-half lining in the narrowed frame luma 226 (98th percentile 220), the hump (clot pixels left
+    out) at most 219 (p98 207); tear close 222 / 216: never brighter: PASS.
+  - Flow ripple: along the flow at the back of the far half (three rows, healthy upstream part) the look pass raises the
+    luminance sd from 4.9-6.5 to 7.9-8.1 (4.4-5.3 % of the mean, the same largest pixel step as without it, 29-37 from
+    the flowing cells): a soft mottle, not folds: amplitude kept.
+
+#### V.12.5 The section closer (D-049: slant 1.30 m, ~60 x 25.5 deg, tilt 15; T-009, 2026-12-11, cell-lookdev-artist; desktop evidence only, device checks owed)
+
+xr moved the section (src/core/u02-layout.js `SECTION_V31` = R 1.30 slant, elevation +9.5, the face pitched to E and its
+top turned 15 degrees further towards the student, yaw +3). The art's numbers follow (src/bio/cutaway.js
+`SECTION_PLACE`, a design copy of `SECTION_V31`, which wins; `sectionLayoutV31(scale, place)`; the art's own placement of
+`createCutawayModel({ layout: 'v31' })` now equals xr's, which route V overrides anyway; the dev sheet
+`?dev=u02-art art=section` stands the section at xr's place, `place=155` = the old place, `stilt=<deg>`, `seye=<m>`).
+Evidence `docs/research/evidence/T-009/closer-art/` (`before-155-narrowed.jpg` | `after-130-narrowed.jpg`,
+`after-130-blocked.jpg`, `after-narrowed-fov34.jpg`, `after-tear-close.jpg`, `top-edge-eye150.jpg`,
+`route-W4-01-xr.jpg`: route main stopped at W4-01 in emulated XR).
+
+Numbers at the face (15.2 px per degree; 1 px = 1.78 mm drawn at 1.55 m, 1.49 mm at 1.30 m; every drawn size in metres
+is unchanged: moved, not rescaled; so every feature is 1.19 times larger in pixels):
+
+| Feature (drawn at 100x) | 1.55 m (V.12.1) | 1.30 m (D-049) |
+|---|---|---|
+| Face 1.50 x 0.5875 m | 51.6 x 21.5 deg | 60.0 x 25.5 deg (tilted, at E: elevation -2.15..+22.55) |
+| Healthy channel 0.30 m | 11.1 deg | 13.2 deg (200 px) |
+| Wall 7.5 cm: outer / middle / inner (aged) layer | 42 px: 16.5 / 14.8 / 11.0 | 50 px: 19.6 / 17.6 / 13.1 |
+| Red cell 13.5 mm (N 17) | 0.50 deg, 7.6 px | 0.60 deg, 9.1 px |
+| Platelet 6.1 mm / white cell 17-20 mm (same N) | 3.4 / 9.6-11.3 px | 4.1 / 11.4-13.4 px |
+| Cap at 65: crest 1.0 cm / shoulder 5.8 mm | 5.6 / 3.3 px | 6.7 / 3.9 px |
+| Lining line (about 3.3 mm) / inner elastic line (about 4 mm) | 1.9 / 2.2 px | 2.2 / 2.7 px |
+| Cleft spacing 10.5 mm (needle about 1.3 mm wide, antialiased glint) | 5.9 px | 7.0 px |
+| Stent strut 6-8 mm / wire 36 mm | 3.4-4.5 / 20 px | 4.0-5.4 / 24 px |
+| Finest grains: inner-layer grain 2.8 mm (5 % amplitude), clot-head fine noise 4 mm, fatty-streak dots 5.5 mm, core fine mottle 7 mm, media ticks 9 mm, lumen mottle 9.6 mm | 1.6 / 2.3 / 3.1 / 3.9 / 5.1 / 5.4 px | 1.9 / 2.7 / 3.7 / 4.7 / 6.0 / 6.4 px |
+| Relief fade (pixel footprint 2-3.5 mm drawn) | about 70 % of full | about 99 % (full) |
+
+What follows: (1) nothing falls under a rule it met before (A.4: line from 3 px, dot under 5 px, blob 5-10 px; UI-80
+0.15 degree): the struts become continuous lines, the shoulder cap a 4 px band, the clefts and the media ticks coarser
+than at 1.55 m. (2) Nothing new shimmers: every pattern is coarser in pixels; the finest (the inner-layer grain, 5 %
+amplitude) stays under 2 px as before. (3) Nothing turns mushy: all detail is procedural in the shader (no texture is
+magnified), so no grain constant needed a change; the relief is now at full strength from the seat (it was about 70 %):
+the "relief crawls when the head moves" row of V.12.4's "wrong if" is a device check (DC-075's run). (4) N: the 0.5-degree
+rule taken literally at 1.30 m would give N 15 (11.3 mm); N stays 17 (FACTS F-185 (q): 17 preferred, any N from the smallest
+that reads as a disc up to 43 accepted; the sim's ONE `MODEL_ENLARGEMENT`, the label «{CN}» and audit V-01 read it); the red
+cell is now 0.60 degree (9.1 px, a clearer disc than 7.6 px). A change of N is the sim's constant and a label, i.e. bio's
+and sim's call, not an art number. (5) Counts are the sim's lanes in the model's volume: the same count now covers 1.4
+times the solid angle (sparser per degree, never denser): unchanged.
+
+The far edge above the face (item raised with D-049: "the slab edge shows about 1 degree above the face"): MEASURED with
+the JS twin projected from E, nothing of the model shows above the cut face's top edge except the far half's own outer
+surface (the satin adventitia continuing the face's top band): 0.01-0.03 degree in the middle, at most 0.08 degree (1.2
+px) at the two ends; from E - 0.10 at most 0.03. The fat and muscle slab behind the far half (its shelf at the axis
+height, its back 14 cm behind the cut in model metres) projects 8-9 degrees BELOW the face's top and is hidden by the face
+everywhere; the ends of the far half recede behind the face. The "+23.0" top of xr's scratch model came from a slab box
+of the face's full height; the drawn far half is a half tube. Why so little shows: the section stands ABOVE the eye
+(+9.5), so the 15-degree view from above holds at the face centre and the channel (about 12 degrees at the healthy
+throat: the trough's floor opens, as V.12.4 wanted), but the top edge at +22.5 is seen only about 2 degrees from above:
+V.12.4's "the top of the slab shows as a lit strip" does NOT happen at this placement. DECISION: no fix (0 bytes, 0
+cost). Only if the eye rises well above E after the seated recentre: +0.15 m 0.13-0.22 degree (2-3 px), no brighter than
+the band below (measured 176-182 against 168-177); +0.30 m (standing up) 0.43 degree, a 5 px pale strip, luma 232-241,
+above the lining's 226 in the same frame (`top-edge-eye150.jpg`): a breach of V.12.4's "brightest" row for a standing
+student only. The cheapest fix if the headset shows it: damp the studio key on the outer surface where it faces up (one
+multiply in model-material.js, 0 draws); not done (not visible from E). Device-check note for DC-075 (xr's L3 run): look
+for a pale line along the section's top when standing.
+
+Cost: 0 programs, 0 draws, 0 triangles, 0 textures, 0 per-frame work (placement at build time). Bytes (production,
+HEAD d7005cd + the lesson agent's uncommitted files in both builds; gzip -9): boot-shared +373 B (gzip +162), index
++0 (gzip +1), boot-u02 0; dev chunks only otherwise. Checks: `bash tools/check.sh` GREEN; route V audit
+(`dev=play preview=1 u02=1 route=main limit=1200`) all 22 assertions pass.
+
+#### V.12.6 The section zoomed in (D-051: a shorter piece at a higher M at the D-049 place; T-009, 2026-12-11, cell-lookdev-artist; desktop evidence only, device checks owed)
+
+Owner (D-051 (1)): the wall, the deposit and the channel read too small; show a SHORTER piece at a HIGHER magnification,
+target 1.6-2x the D-049 angular size, same place (1.30 m slant, about 60 degrees wide, elevation +9.5, tilt 15), the
+deposit whole, the round cut-end profile kept, M one constant.
+
+Built: `SECTION_SCALE` 2.5 -> 2.75 (src/sim/params-v31.js, one line; M = 40 x 2.75 = 110, every label computed: «110×»,
+«1 м=9 мм» (9.09 rounded by `groupDigits`), N 16 (15.8), K_M 2,750 shown «2800× удаан»). The piece (`SECTION_PIECE`,
+src/bio/cutaway.js; route V only, U01 keeps the 15 mm model): x -0.25 .. +0.29 model metres = 13.5 mm of artery = the
+whole deposit (-0.18 .. +0.22: both shoulders, the core, the cap, the tear at -0.09, the clot to +0.14) AND the whole
+stent (-0.24 .. +0.28) with 0.01 model metres (0.25 mm true, 2.75 cm drawn) of healthy wall beyond each stent end; both end faces at healthy wall
+(the round cross-wise profile). The tools enter flush with the new upstream face (`TOOLS_V31.entry`); the fragment fades
+at the new downstream face; the look pass's relief now uses the section's own scale (`uSect.x`, was a typed 2.5: the
+relief's slopes look the same at any M). Cost: 0 programs, 0 draws, 0 textures; the piece has the same vertex count
+(the grid spans a shorter x), 0 per-frame work.
+
+Why only 1.1x, not 1.6-2x (the binding limit is the HEIGHT, not the length): the face's height is the artery's full
+diameter plus the groove fat and the muscle sliver (0.235 model metres); it grows with M whatever the length. At the D-049
+place the section must stand between the L3 card band (top -4.25 from E, 1.0 gap: lower edge >= -3.25) and its own
+previous top (+22.55 measured, V.12.5) plus a small margin. COMPUTED (JS twin of the section projected from E at the
+D-049 transform, the same model that reproduces V.12.5's -2.15 .. +22.55):
+
+| M (SECTION_SCALE) | piece | face W x H (deg) | elevation from E (E - 0.10) | yaw | plaque shoulders (yaw) | 65 throat (yaw, elev) | fits D-049? |
+|---|---|---|---|---|---|---|---|
+| 100 (2.5), BEFORE | 15 mm | 60.0 x 25.5 | -2.15 .. +22.55 (+1.70 .. +26.63) | -29.9 .. +35.9 | -16.8 .. +26.7 | +0.6, +17.4 | yes |
+| **110 (2.75), BUILT** | 13.5 mm | **59.5 x 27.9** | **-3.21 .. +23.89** (+0.72 .. +27.93) | -27.9 .. +37.8 | -18.6 .. +28.8 | +0.4, +18.3 | yes: gap 1.04, top +1.34 |
+| 125 (3.125) | 13.5 mm | 66.0 x 31.5 | -4.76 .. +25.90 | -31.7 .. +41.7 | -21.3 .. +31.9 | 0.0, +19.5 | no: lower edge 0.5 below the card top, top +3.4 |
+| 160 (4) | 13.5 mm | 79.4 x 39.8 | -8.21 .. +30.57 | -39.6 .. +49.9 | -27.2 .. +38.4 | -0.9, +22.3 | no: 4.0 into the card band, top +8.0 |
+| 200 (5) | 13.5 mm | 92.2 x 48.6 | -11.85 .. +35.81 | -47.3 .. +57.4 | -33.3 .. +44.9 | -2.1, +25.6 | no |
+
+Shortening the piece only narrows the section; it cannot help the height. Trimming the fat and muscle slab under the
+artery on route V (tried on paper: fat to -0.12, muscle to -0.126, the fat following the outer wall where the balloon and
+the stent push it down to -0.129) buys one step (M 120 fits, -3.24 .. +23.93 with the content re-centred), but 120 gives
+«1 м=8 мм» for a true 8.33 mm (4 % off; the strip rounds to whole millimetres) and the muscle sliver becomes 0.8 degree:
+not built. M 125 is the next step with an exact label («1 м=8 мм»). The owner's 1.6-2x needs about 40-50 degrees of
+height: only possible if xr moves the L3 card band out from under the section (for example the card beside it, or the
+section's lower slab allowed behind a nearer card), which is xr's and the owner's call (D-049 rejected the nearer card
+and the lower section).
+
+Angular sizes at the face (slant 1.30 m; 15.2 px per degree; 1 px = 1.49 mm drawn):
+
+| Feature | D-049, M 100 | D-051, M 110 | x |
+|---|---|---|---|
+| Healthy channel (lumen 3.0 mm) | 13.16 deg (200 px) | 14.47 deg (220 px) | 1.10 |
+| Wall at 15 (inner + middle + outer layer, 0.65 mm) | 2.89 deg (44 px) | 3.17 deg (48 px) | 1.10 |
+| Wall at 65 (healthy part, 0.75 mm) | 3.30 deg (50 px) | 3.63 deg (55 px) | 1.10 |
+| Deposit at 65 at the throat (lumen floor to the inner elastic sheet, 3.05 mm) | 13.40 deg (204 px) | 14.73 deg (224 px) | 1.10 |
+| Open channel at the 65-year throat (0.75 mm) | 3.30 deg (50 px) | 3.63 deg (55 px) | 1.10 |
+| Cap at 65: crest / shoulder (drawn) | 1.0 cm / 5.8 mm (6.7 / 3.9 px) | 1.1 cm / 6.4 mm (7.4 / 4.3 px) | 1.10 |
+| Red cell (room size kept; N 17 -> 16) | 0.60 deg (9.1 px) | 0.60 deg (9.1 px) | 1.00 |
+| Finest grain (inner-layer grain 2.8 -> 3.1 mm) | 1.9 px | 2.1 px | 1.10 |
+
+Rules met: the cap at 65 stays under bio's "about 1.3 cm" (1.1 cm); nothing new falls under A.4 / UI-80 (every pattern is
+coarser in pixels); the plaque's shoulders now reach yaw -18.6 .. +28.8, 1.6 / 2.8 degrees past D-049 (3)'s central cone
+(-17 .. +26): xr's re-check. The L2 -> L3 spot -> throat direction MEASURED 11.72 degrees (route V audit, limit 14).
+
+Owed by others: the sim's lanes still run the 15 mm model (-0.30 .. +0.30), so cells appear in the air up to 0.15 m
+before the new upstream face (and 0.03 m past the downstream one) until `createCutawayFlow` takes `SECTION_PIECE` as its
+ends on route V (visible in `zoom/after-*`); the sim's new particle entry must stay inside the piece too.
+
+Evidence `docs/research/evidence/T-009/zoom/`: `before-*` (HEAD cdb1ada, M 100) and `after-*` (M 110) for `?dev=u02-art
+art=section` st=healthy / narrowed age=45 / narrowed (65) / blocked / balloon / stent (desktop, from E) and the route
+(`dev=play preview=1 u02=1 route=main`, emulated XR: `W4-hold` = `stop=W4-01 holdstop=1`, `W5-tear` = `stop=W5-01 page=2`,
+`W7-wire` = `stop=W7-01 page=3`; the shot tool's "VR button not ready" FAIL is the driver already being in XR, PNGs good);
+`option-M125-narrowed.jpg`, `option-M160-narrowed.jpg` (`sscale=3.125`, `sscale=4`: what a larger step looks like, no UI
+in that sheet). New dev key: `sscale=<s>` (art=section only).
+
+### V.13 The wall close-up (D-052; route V W4, age 15 -> 25; T-009, 2026-12-11, cell-lookdev-artist; desktop evidence only, device checks owed)
+
+One more magnification step into the inner wall at the plaque site, so that "cholesterol goes INTO the wall" is seen:
+the lining as one layer of separate cells, a particle passing THROUGH a cell, held in the inner layer and gathering.
+Built to bio's binding rules (docs/reviews/bio-2026-12-11-d051.md item 3, D-5..D-7; FACTS F-212..F-217).
+
+#### V.13.1 Scale: one constant
+
+`WALL_SCALE` = 75 (src/bio/wall-closeup.js), `WALL_MAGNIFICATION` = 40 x 75 = **M 3,000**; every size below is computed
+from it (`WALL_K` = 3,000 x 10^-6 drawn metres per micrometre). The strip shows «{M}×» only, no scale value (F-217 (1)).
+Why 3,000: the largest M whose cut-face window (the inner layer at 25 = 138 um at `siteX`, the elastic sheet, a sliver of
+muscle; 156 um) plus the lining seen from above and a plain channel strip fit about 27 degrees of height at 1.30 m
+(the D-049 place). M 3,500-4,500 (bio's range) overflows the height at 25 (the section's own inner layer grows 100 -> 138
+um even at healthy wall, cutaway.js AGE_TABLE); M 2,000 makes the cells 2.5 degrees and needs a 6-times lining.
+`siteX` -0.175 (model metres, the deposit's upstream shoulder): inner layer 100 um at 15, 138 um at 25, read from the
+section's JS twin (`cutawaySection`), inside F-213 (112 +/- 55 um at a mean age of 27), thicker at 25 than at 15.
+
+#### V.13.2 What is drawn (one mesh `WallCU_Slab`, one draw, `Bio_TreatmentModel` mode 2)
+
+Frame: origin on the lining's surface at the middle of the front edge; x along the flow (left to right from E), y into
+the channel, z towards the student; the cut face is z = 0. Slab 466 um long (1.40 m, 56.5 degrees at 1.30 m), the lining
+seen from above 110 um deep, the cut-face window 156 um under the lining's surface, a plain channel strip 20 um.
+
+| Part | Look (true size x M unless named; not the droplets) | Angular size at 1.30 m (15.2 px/degree) |
+|---|---|---|
+| Lining from above (code 40) | Polygonal, NOT aligned cells (plaque-prone site, F-035, F-212): seeded Voronoi on a staggered, jittered grid, 28 x 24 um spacing (20-50 um along the cut, F-217 (2)); neighbours meet edge to edge, each junction a fine soft furrow (no gap); one oval nucleus per cell, 12 x 7 um, a gentle parabolic dome; off-white (Wall Milk / Lining Rose, F-037), a broad moist sheen, no sugar coat drawn (F-036); the plain channel's tone toward the back | cell 3.7 x 3.2 deg (56 x 48 px); nucleus 1.6 x 0.9 deg |
+| Lining's cut edge (code 41) | The cell sheet DRAWN 4 um (true about 1 um, F-212: x4, needs **V.note.21** «Дотор давхрааны эсийг зузаан зурсан.» in the turns, F-217 (2)); a cut nucleus (dusky lens) wherever a nucleus crosses the cut, the bulge 2.5 um over the sheet (art estimate, F-212; 1.6 times the drawn sheet, rule: at most 3); junctions as a faint line (no notch, no gap); a faint basement line at its underside (unnamed) | sheet 0.53 deg (8 px); bulge 0.33 deg |
+| Inner layer (code 42, above the sheet) | SOLID tissue (F-213, D-6): pale matrix (Cap Ivory into Lining Rose, brighter under the lining) with faint wisps; a few spindle smooth-muscle cells (one per 80 x 30 um cell at most, half-length 24-35 um, 4.8 um thick at the middle, tapered ends; each a cell lying in the matrix: a fill a little warmer than the matrix toward Media Rose at about its brightness, soft edge, no outline or relief, a darker cigar nucleus 15 x 2.6 um; no orientation rule, F-214; C-3); held fat as pale yellow droplets drawn 3-8 um (ENLARGED with the particles: real extracellular droplets are 30-400 nm, F-216; covered by NOTE.note.5 and NOTE.note.14) DEEP in the layer, within about 40 um above the sheet (F-216), appearing with age (`gather` 0 at 13 -> 1 at 25; F-072) | 13.2 deg at 15, 18.1 deg at 25 |
+| Inner elastic sheet | Distinct, continuous, bright glassy line, gently wavy (+-1.5 um, about 42 um period), a few small openings (nothing passes through), a soft shadow on its media side; 2.5 um (art estimate, no number found, F-214); unnamed | 0.33 deg (5 px) |
+| Middle layer sliver | Muscle cells cut ACROSS (round-oval profiles about 5.8 x 4.8 um in staggered rows, a round nucleus in 4 of 10), Media Rose toward Cap Ivory, low contrast (F-214, D-7); never spindles along the cut | 27 um at 15, about 15 um at 25 |
+| Channel strip (code 43) | Plain (no blood cells, F-217 (7); NOTE.note.7 stands), the lining's tone fading into the slate at its top and ends | 20 um |
+
+Particles are the sim's (one InstancedMesh in `anchors.particles`); the art gives the places:
+`zones.channel` (arrival over the lining), `zones.lining` (surface y 0, underside -4 um x M, tallest nucleus),
+`zones.crossings` (front-edge spots in a cell's thin part, >= 4 um from any junction: the particle goes THROUGH a cell,
+F-215, F-217 (4)), `zones.maxParticleM` = 0.6 x the drawn sheet = 7.2 mm drawn (0.32 degree, F-217 (3)),
+`layers(age)` (the sheet's top and underside, `restY0` under the lining .. `restY1` above the sheet, the preferred deep
+band `deepY0` .. `restY1`, F-216). At 0.3 degree a particle is enlarged K = 6.8 mm / (20.5 nm x 3,000) = about 110
+(NOTE.note.5, computed by the sim). No red-cell anchor (F-217 (7)). Time: the one age clock (bio (g)); `setAge` is
+uniforms only; `setParams({ gather })` lets the sim tie the droplets to its own gathered particles.
+
+#### V.13.3 Light and placement
+
+The section's declared light: the room daylight (ROOM_SHARED) with wrap, the look pass's warm studio key and scatter, the
+slate stage's lift (`uShow.y` 0.4). Placement is xr's; the dev view (`?dev=u02-art art=wall`, keys `age`, `ctilt`,
+`ldl=0`, `look=close cx=`) stands it at the D-049 place, yaw 0, pivot at `WALL_CENTRE_Y`. RECOMMENDATION to xr: tilt
+the close-up about 30 degrees towards the student (not 15): at 15 the lining from above is a 1-2 degree sliver (the
+cells do not read as a layer of separate cells, `wcu-15-tilt15-*`); at 30 the cobblestone fills about 5 degrees
+(`wcu-15-tilt30-desk.jpg`) and the cut face stays square enough.
+
+#### V.13.4 Wrong if
+
+The lining shows a gap, hole, notch or a darker line wider than a furrow between cells; a particle is drawn wider than
+0.6 of the drawn sheet where it crosses, or travels along a junction; the inner layer reads as an empty space or a fluid
+pocket; the middle layer shows long spindles along the cut; any blood cell in view; fat below the elastic sheet; the
+held droplets as gold as the particles (they are paler, Lipid Yellow into Foam Butter); the sheet's line as a zig-zag.
+
+#### V.13.5 Cost
+
+0 new programs (mode 2 of `Bio_TreatmentModel`: same source, uniform `uMode` 2; one new uniform `uWall`), 1 draw,
+1,506 triangles at seed 52 (104 cell fans, the 466-column cut edge, the face, two end faces, the strip; re-counted
+2026-12-11), 0 textures, 0 per-frame
+work (age = 4 uniform floats), build about 20 ms at load. Fragment: no loops, no per-pixel noise beyond two 4-hash
+value noises on the inner layer and one hash grid per layer (codes 40-43 branch per primitive). Bytes (production, HEAD
+5b6e9db + these files; gzip -9): boot-shared +4,841 B (gzip +1,407) for the GLSL; `wall-closeup.js` is dev-only until
+route V imports it: about 6.2 kB minified, 2.9 kB gzip standalone (less inside a chunk). In all about 4.3 kB gzip when
+wired: over the 3 kB ask by about 1.3 kB (render / main session to rule).
+
+#### V.13.5a Fixes after the sim's wiring (2026-12-11, sim 7cd4994 report)
+
+- Stray droplets: three tan 6-8 um discs sat 60-100 um above the elastic sheet even at gather 0 (`wl-18-mid.jpg`,
+  `wl-15-close.jpg`). Cause: the droplet test `step(h, 0.55 * band)` is true where the cell hash is exactly 0 (float32
+  `fract(sin(..) * 43758.5)` is 0 in about 1 of 256 cells: 3-4 of the 884 nine-um cells of the face). Now a strict
+  `h < 0.55 * band`: droplets exist only inside the 40 um deep band (F-216) and only with gather > 0. Checked: age 13
+  (gather 0) shows none; age 25 shows them only above the sheet.
+- `wallCloseUpAge` no longer allocates (module scratch for the section twin); `stats().gather` reports the uniform the
+  sim drives (`uWall.y`), not the age schedule. Geometry unchanged (attribute and index hash identical to 7cd4994).
+- Bytes (production, gzip -9 per file, route V with the close-up imported): `wall-closeup.js` 2,491 -> 2,477 B in
+  boot-u02; the mode-2 GLSL in boot-shared 1,318 B, unchanged within 4 B. Not much more can go without changing the
+  look: per-line tabs in the mode-2 GLSL are 14 B, in the whole model GLSL 277 B. A route-V-only chunk for the GLSL
+  saves nothing: boot-u02 is itself on the route V gate (every boot chunk counts, each gzipped alone). The real lever is
+  a build step that strips leading tabs from shader template literals: about 1.9 kB gzip on route V (main 0.97 kB,
+  boot-shared 0.91 kB, boot-u02 0.04 kB; regex on the built chunks); render owns webpack.config.cjs.
+
+#### V.13.6 Streak dots on the section limited to the plaque side
+
+model-material.js: the cut-face fatty-streak dots (and the white-cell gathering under them) now draw only on the
+plaque side, below the channel (`vB.x < vB.w`: the section y under the lumen bottom), never in the upper healthy wall where nothing
+enters (sim request). Evidence `section-25-streak-lower-only-desk.jpg`.
+
+#### V.13.6a Inner-layer spindles as cells; droplet size text (bio close-up review C-3, C-4; 2026-12-11)
+
+- C-3: the spindle smooth-muscle cells were grey lenses with a relief step (a bright top rim and a dark under-rim) and
+  read as slits or clefts. Now each is a cell lying in the matrix: a fusiform body (parabolic taper, 4.8 um at the
+  middle), the matrix tinted a little warmer (toward Media Rose at about its brightness: x (1.04, 0.92, 0.89)) fading
+  over the outer half of the body (soft edge, no outline), a darker cigar nucleus (15 x 2.6 um, Elastic Model into
+  Media Rose); no relief at all (`bump` 0 for spindles). Same count and places (one per 80 x 30 um grid cell, hash <
+  0.45), same branch, about the same arithmetic (one divide added, the relief term removed): no cost added. Bytes: boot-shared -52 B raw, -4 B gzip (production, HEAD
+  e9575dd vs HEAD + this change, gzip -9 per chunk).
+- C-4: the droplets are not "true size x M": real extracellular lipid droplets are 30-400 nm (F-216), the drawn 3-8 um
+  are ENLARGED with the particles (NOTE.note.5, NOTE.note.14); V.13.2 and the table caption corrected; the stale
+  "1 um sheet at true height" comment in wall-closeup.js corrected (the sheet is drawn 4 um, V.note.21).
+
+#### V.13.7 References (ideas only; links, licence with each; nothing copied, traced or downloaded)
+
+| What | Link | Licence | Used for |
+|---|---|---|---|
+| Endothelial cell sizes, thickness, junctions | Krüger-Genge et al. 2019, Int J Mol Sci, https://pmc.ncbi.nlm.nih.gov/articles/PMC6769656/ | CC BY 4.0 | cell size and the thin sheet (F-212) |
+| Artery wall layers, the wavy internal elastic membrane, muscle in circular sheets (micrographs) | OpenStax A and P 2e 20.1, https://openstax.org/books/anatomy-and-physiology-2e/pages/20-1-structure-and-function-of-blood-vessels | CC BY 4.0 | the layers' order and look; media cut across in a lengthwise cut (F-214) |
+| Smooth muscle cell shape | OpenStax A and P 2e 10.8, https://openstax.org/books/anatomy-and-physiology-2e/pages/10-8-smooth-muscle | CC BY 4.0 | spindles in the inner layer (F-214) |
+| Early human coronary lesion: lipid deep in the thickened intima | Nakashima et al. 2007, ATVB, https://pubmed.ncbi.nlm.nih.gov/17303781/ (abstract) | abstract (no image used) | where the droplets gather (F-216) |
+
+Evidence `docs/research/evidence/T-009/wallcu/`: `wcu-15-tilt15-desk.jpg` and `wcu-15-tilt15-xr.jpg` (age 15, xr's
+present tilt 15, desktop from E fov 60 / emulated XR), `wcu-15-tilt30-desk.jpg` (the recommended tilt),
+`wcu-25-tilt30-desk.jpg`, `wcu-25-tilt15-xr.jpg` (age 25: the sheet lower, the droplets deep), `wcu-15-close-desk.jpg`,
+`wcu-25-close-desk.jpg` (look=close: the drawn 4 um sheet, the cut nuclei, a particle in the sheet), and the dev
+stand-in particles (6, 0.3 degree, MeshBasic, dev only) on their way, on a cell, inside the sheet, under it and deep.
+
+CURRENT frames (C-5, recaptured 2026-12-11 after the stray-droplet fix 6621921 and C-3; all earlier copies replaced):
+- With the SIM's particles (`?dev=wallcu-ldl`, sim-driven gather): `wcu-ldl-{15,18,21,25}-close.jpg` (look=close,
+  fov 30) and `wcu-ldl-{15,18,21,25}-mid.jpg` (from E, fov 24: the whole cut face). No droplet at 15 or 18; at 21 and
+  25 droplets only in the deep band just above the elastic sheet; spindles read as soft pink cells with a darker nucleus.
+- The art view (`?dev=u02-art art=wall`, dev stand-ins): the seven `wcu-15-*` / `wcu-25-*` frames above, same names
+  and parameters, recaptured at the same state.
+- Superseded (sim's folder, not art's): `docs/research/evidence/T-009/wallcu-ldl/wl-*.jpg` predate both fixes (stray
+  droplets 60-100 um up, slit-like spindles); use the `wcu-ldl-*` frames here instead.
+
+### V.14 V4 (D-053, D-054; T-010 wave 2a, 2026-12-11, cell-lookdev-artist; desktop evidence only, device checks owed)
+
+Built to the V4 teacher plan part 4 (art list), the V4 design spec parts 3-4, bio's teacher-spec review (1.2, 1.3, 2.1,
+part 3) and bio's binding V4 script ruling relayed 2026-12-11 (`docs/reviews/bio-2026-12-11-v4-script.md`, F-035 note).
+Evidence `docs/research/evidence/T-010/art/`.
+
+#### V.14.1 The close-up lining: the branch site's patch is the base look; step 1 adds only a model mark
+
+| What | Look and rule | Source |
+|---|---|---|
+| Lining outside the patch | Long cells lined up with the flow, tapered ends interlocking along it: seeds on staggered columns 42 um apart along the flow, 16 um across, Voronoi with x counted 1/3 (`WALL_CLOSEUP.lined`): cells about 42-55 um tip to tip, 16 um wide, one oval nucleus each, longer along the cell (14 x 6.4 um) | F-035 (30-50 x 10-30 um, aligned in steady flow) |
+| The patch (`WALL_CLOSEUP.patch`, a rounded box centred 50 um back from the cut, 270 x 116 um) | Rounder polygonal cobblestone cells, not aligned: the SAME seeds pushed apart to an even spacing (about 28 um, the cell number kept), metric 1; the pair metric blends at the patch's edge; the cut edge's front row never moves (the cut edge stays the lined-up row's) | F-035 (polygonal where flow is disturbed, branch points), F-212 |
+| THERE FROM THE START | The rounder patch is part of the base look when the close-up opens. **The step 1 press does NOT turn long cells into round ones** (bio ruling 2026-12-11, binding) | bio v4-script ruling; F-035 note |
+| Step 1's change (`setLining(s)`, s 0..1) | Only small surface marks on the patch's cells: raised dots about 2.6 um across (Media Rose, 60 %), about one per 110 um^2, rising from the patch's middle outward over the run; a MODEL of the "sticky" lining (F-073: the lining displays sticky molecules), real molecules are nanometres: the strip carries «Загвар». The sim's held share at the patch follows its own `setLiningState` | F-073, F-218; bio teacher-spec 1.2 step 1 |
+| Hint (`setLining(0, hint)`) | Before the press, the patch's cells lift a step brighter (W4-01.h1.1 «Тодруулсан эсүүд»); a steady lift, never pulsing | UI hint, not tissue |
+| Whole lining | One tiling; where three cells of different metrics meet, a sliver may stay unclaimed: a plain lining underlay 0.4 um under the cells fills it; no gap, hole or notch | F-070, F-071, F-212 |
+| `zones.patch` | x0..x1 along the front edge (+-101 um) and the box (cx, cz, rx, rz) for xr's `Closeup_Lining_Site` and the sim; `zones.seams`: the front edge's junctions inside the patch (8 um clear of the next) | - |
+
+Wrong if: the press reshapes any cell; the marks pulse, glow or read as holes; a mark outside the patch; any cell gap.
+
+#### V.14.2 The white cell at M 3,000 (step 3, `createCloseupWhiteCell(cu)`)
+
+| What | Look and rule | Source |
+|---|---|---|
+| Size | 8 um across (a monocyte in flowing blood, S1 D.6 model value; F-020 6-8 um): 24 mm drawn, about 1.1 degree at 1.30 m, one fifth of a lining cell's length. NOT the "12-17 um" of the V4 plan's art list: that is F-144's 12-17 CENTIMETRES at 20,000x (= 6-8.5 um), or the smear size of F-022. A press target that needs to be larger is xr's proxy, never a larger cell | F-020, F-144, F-022 |
+| Above the lining (rolling, stopped) | Whole: a rough sphere slightly flattened on the lining (it flattens more when it stops, D.8), Leuko Pearl, a soft folded surface that turns with the roll; no nucleus seen (D.3) | F-020, F-023, D.3, D.8 |
+| Squeeze (t 0..1) | Its volume passes in two lobes through a waist 4 um across BETWEEN two lining cells at a seam of the cut edge (`zones.seams`); the seam is the lining's own junction, nothing is torn and nothing stays open | F-158, D.8 |
+| Below the lining | CUT by the face like the tissue round it (a section drawn on the face: pale cytoplasm, the indented / kidney nucleus once it is mostly through, a soft darker edge, no outline) | F-022 (nucleus shape), F-073 |
+| Engulf (0..1) | Two droplets lie in the inner layer beside the place it settles; a broad arm of the cell reaches round each and draws it in (0-0.5 the first, 0.5-1 the second); inside, they show in the cell's section; the cell grows about 4 % per droplet. Droplets drawn 3.4 um (ENLARGED with the particles, NOTE.note.5 / 14), Lipid Yellow into Foam Butter, as pale as the held droplets | F-073, F-216, V.13.2 |
+| Where it rolls | Only along the lining at the patch (bio ruling 2026-12-11); the sim picks a seam inside `zones.patch` | F-062 (over the plaque only), D.8 |
+
+Cost: ONE mesh `Cell_White_Closeup` on the close-up's own `Bio_TreatmentModel` material (0 programs; +1 draw only while
+shown), 1,604 triangles (lathe 32 x 24, section strip, two droplet fans), posed on the CPU in about 0.2 ms (desktop
+node; no allocation), about 30 kB of vertex data per changed pose. Wrong if: the cell is wider than about 1/4 of a lining
+cell; a nucleus shows on the whole cell above the lining; the cell goes through a cell's middle, a hole, or the seam
+stays open; the droplets glow or look golden.
+
+#### V.14.3 The panorama pod (`createPodHull({ podForm })`, D-054 (3))
+
+| Form | What is drawn | Draws |
+|---|---|---|
+| `panorama` (default) | No side membrane. The SILL RING: the membrane below -27.8 all round, a flat top 0.11 m deep (RBC Thick at the membrane, Thin at the rolled inner lip, radius 16 mm); the BROW: the dimple above +38 with a Capsule Pearl lip; five struts (4 cm, Capsule Pearl #E6DED6, matte) at yaw +-55, +-125, 180, inset 2 cm inside the membrane line; no glass surface; no rim line | 2 (`Pod_Membrane`, `Pod_Lip`) |
+| `window` (fallback A) | Membrane with the window yaw +-62, -27.8..+36, corners 8, lip 14 mm | 3 |
+| `classic` | Today's pod (+-44, -27.8..+25, corners 12, lip 22 mm) | 3 |
+
+Capsule Pearl comes from rows 0-1 of the existing 128 x 256 map (the skirt's foot, never seen): no new texture.
+The graphite console hump is xr's (src/core/cockpit.js): the panorama's level sill replaces it (spec 3.2) when xr
+switches it off. Not decided here: the gate (DC-UI-55, adults first) and every angle (xr).
+
+#### V.14.4 V4 pictures (`src/bio/v4-pictures.js`)
+
+- `embolusPicture()` (W6-02, 5c): the coronary artery ON the heart's surface (wall, channel), the plaque under the
+  lining with its crack and the clot on it (dark tail, pale head), a small piece on its way (dotted path along the flow)
+  and the same piece stuck in a tiny vessel INSIDE the muscle, with a small paler patch beyond it; the flow arrow in ink;
+  muted tissue colours, no spray, no drip; `labelSlot(rect)` top left for the «Загвар» plate (the words are SCRIPT's).
+  The embolus is second to the clot at the crack (bio 2.1): the picture is a still, never an animation.
+  Line widths (UI-80, `audit:line-width`, fix 2026-12-11): every stroke in the drawing is at least 0.15 degree on the
+  panel (`panel.degPx`), including the muscle fibres (were 0.09 degree: now at 0.15, so fewer, 15 instead of 22, and
+  fainter, alpha 0.09 instead of 0.12, to keep the page as light as before); the piece's path is a dashed line with butt
+  ends, dash 0.5 and gap 0.6 degree (was 0.075 / 0.33: a dotted line that fine shimmers). The «Загвар» slot is unchanged.
+  Pictograms (stroke 6 % of the drawn square) and step chips ('todo' ring 5 %, tick 9 %, 'now' ring 12 % of the chip)
+  pass when the square is at least 2.5 degrees (pictogram) or 3.0 degrees (chip) on the panel; the risk / habit card
+  pictures are drawn larger than that. A smaller placement must raise the factors, never draw thinner.
+- Pictograms (path strings, 100 x 100, ink + Accent Deep; Mint only on habits): risk cards smoke (cigarette and smoke:
+  smoking and others' smoke), alcohol, pressure (gauge high), cholesterol (particles in a vessel, arrow up), diabetes (a
+  drop and a meter: the "treated and kept under control" card; no sweets), inactive (a sofa and a screen), diet (a salt
+  shaker: much salt), weight (a scale: the risk, never a body), age (hourglass), family (two linked, one below:
+  heredity); habits move (running), noSmoke (cigarette in a crossed ring, Mint Deep), fruit (apple, Mint leaf), share (a
+  home with a Mint heart: talk at home, check-ups for adults). No red, yellow or plum in any pictogram; no food named,
+  no family member shown smoking.
+- Step chips 1-5: 'todo' thin Accent Deep ring + ink number, 'now' thick ring, 'done' Accent Deep disc with a drawn white
+  tick (never Mint, no glow: a neutral progress mark, bio 1.3 item 4; never colour alone).
+- `createV4IconAtlas(96)`: one 768 x 384 canvas (1.1 MiB RGBA, under the 2 MiB upload rule), drawn once; `cellOf(name)`
+  gives the pixel box and uv.
+
+#### V.14.5 Route V's room mood and the tissue colours under it (spec 4.4: dE2000 <= 3)
+
+`src/bio/lighting.js` `ROOM_MOODS` / `setRoomMood('v4')` (route V only: called once at boot by route V's body,
+`createBody`; every other route keeps 'day'): key "Warm Day" #FFEEDB at +10 %, hemisphere sky #DCE6F0 (cool fill from
+above), ground #8F8273 (warm floor bounce); written to the room programs (`ROOM_SHARED`: section, close-up, heart
+model), the bio cell rig's room values and the two stock lights. The palette's lit values stay defined against the
+daylight (model-material `litReference`), so this IS a light change on the tissue, measured here. Not built: the
+end-of-lesson key lift (+8 % over 2 s, spec 4.4) - render / xr own the ramp; Dusk Blue backdrop: render.
+
+Measured on desktop captures, same views, `?dev=u02-art roomrig=day|v4` (the section and close-up views build no body,
+so they start in 'day'), `docs/research/evidence/T-010/art/de2000.py` (CIELAB D65, CIEDE2000, region means in linear
+light); rows in `de2000-final.txt`:
+
+| View | Regions | Worst dE2000 | Verdict |
+|---|---|---|---|
+| Section, st=narrowed (65) | adventitia 0.85, media 0.72, lining 1.37, fat 0.55, plaque core 0.42, cap 1.08, lumen haze 2.31 / 1.57, muscle 0.31 | 2.31 (lumen haze; tissue <= 1.37) | PASS |
+| Section, st=blocked | as above; clot tail 0.43, clot head 0.83 | 1.36 | PASS |
+| Close-up, age 25, tilt 30 | lining from above 1.28, lining's cut 0.63, inner layer 0.78, droplet band 0.76, media 0.53 | 1.28 | PASS |
+
+The shift is mostly b* (yellow) down 1-3 on the pale rows (the cooler sky fill); no row changes hue class; the look
+pass's own studio key is in the shader and unchanged. Bio confirms that no tissue looks "healthier" or "sicker" by it.
+Red cells in the section (BIO_SHARED room values) were not measured separately (too small in these frames).
+
+### V.15 The hands kit: gloves, wire handle, inflator, tokens, the heart in the hand (D-056, D-057, D-058; T-011, 2026-12-12, cell-lookdev-artist; desktop evidence only, device checks owed)
+
+`src/bio/hands-kit.js`, loaded ONLY with `hands=1` (the lazy chunk `hands` that `src/scenes/u02-world.js` imports with
+the hands layer). What the drawn hands are and what they hold. Everything is procedural; evidence
+`docs/research/evidence/T-011/art/` (dev view `?dev=u02-art&art=handskit`, `look=seat | g0..g3[s|o|f|t|b] | wire | vise
+| tools | gauge | tokens | chips | risk | heart | mark0..2 | link`; `kit=heart` the hand hearts alone, `link=1` the palm
+copy linked, `dial=demo` the dial parameter demo, `wslide=0..1` the third vise's own place on its rail: all dev only).
+
+Revision 2 (2026-12-12, after `docs/reviews/bio-2026-12-12-hands-slices-build.md`, defects 4, 10, 13, 16, 18): the wire
+handle's torquer is a PIN VISE (V.15.3); only ONE dial ships (V.15.4); the copy of the heart is UNLINKED by default and
+its own length is recorded (V.15.6); frames 14-25 (V.15.8).
+
+#### V.15.1 Look, palette and light
+
+The kit is INSTRUMENT, not tissue: warm white, the interface cyan and its deep tone, slate and steel. No red, yellow /
+orange or plum anywhere in it (V4-DESIGN-SPEC 4.1: those carry meaning in the tissue). Stylised and friendly (round,
+chunky, no outline, no plastic shine: roughness 0.82 for the gloves, 0.58 for tools and chips), never a cartoon hand
+with a face and never a skin tone.
+
+| Swatch | Hex | Used for |
+|---|---|---|
+| Glove | #ECE7DE | glove, the inflator's handle |
+| Lagoon Cyan | #5FCFE0 | what the hand acts WITH or ON: the index fingertip, the cuff band, the pin vise's middle band (where the fingers hold), the squeeze lever |
+| Accent Deep | #0E6E7A | rims and trims: chip rim, the cuff's line, the pin vise's two ridged grip sleeves, valve ring, plunger knob, barrel marks, needle hub |
+| Ink | #1B2530 | gauge ticks, digits and needle |
+| Card | #E4E0D8 | chip faces (behind the pictograms), gauge face, pump barrel |
+| Raised | #EFECE5 | sheath hub |
+| Slate #6E8796, Steel #9AA1A8, Alloy #C6C9CB, Film #C4D0D6 | - | rail, saddle, bezel, hose; stops, pad, the pin vise's nuts and jaws, nozzle; the wire; the sheath |
+| Mint #57C79B (Mint Deep #1F7A5C kept in the set) | - | ONLY the gauge's green zone (the rescue: V4-DESIGN-SPEC 4.5 (2)) and the Mint the habit pictograms already carry |
+
+One texture: the V4 icon atlas (`createV4IconAtlas(96)`, 768 x 384, V.14.4) with the Card colour laid behind the
+pictograms and the twelve swatches painted into its three free cells; a part's colour is one swatch (all its vertices
+share one uv, so the base level is read and nothing bleeds). Two stock materials on it (`handsKitMaterials()`):
+`Kit_HandsRest` (`fog: false`: the gloves are rest-frame, never mixed away by the world fade or the calm glass, like the
+controller models they replace) and `Kit_HandsWorld` (`fog: true`: tools and chips are covered like the world).
+The stock lights light them (the room's key from the student's left, K.1.3, V.14.5): a face turned to the student is on the
+shade side, so the gauge's dial (face, zone, ticks, digits, needle) is shaded with a normal turned 35 degrees towards
+the upper left (`DIAL_N`): the dial a student reads is lit like the card it is. Nothing else is faked.
+
+Wrong if: any kit part is red, yellow, orange or plum; the glove reads as bare skin; a word or a unit is drawn on a
+tool; Mint appears outside the green zone and the habit pictograms; anything of the kit pulses, glows or blinks.
+
+#### V.15.2 The glove (`createGlove('left' | 'right')`)
+
+| What | Value |
+|---|---|
+| Size | wrist to middle fingertip 0.170 m, palm 0.081 m wide, with the cuff 0.205 m; fingers 17-20 mm thick (chunky on purpose) |
+| Parts | palm slab, ball of the thumb, cuff (sleeve, Lagoon band 14 mm, Accent Deep line, closed round end: no hollow), five digits of 8-sided rings; the index's last bone is Lagoon (the finger that pokes) |
+| `setGrip(0..1)` | the middle, ring and little finger curl (74-78 / 96-98 / 54-56 degrees at 1); the index stays straight: grip 1 alone is the POINTING hand; the thumb lies forward as on a controller's top |
+| `setPinch(0..1)` | the index bends as on a trigger (35 / 55 / 30), the thumb's pad comes down 3 mm over its first bone (a key pinch; the thumb's pose is solved, `DIGITS`); grip 1 + pinch 1 is the closed fist |
+| How it bends | a smooth arc at each joint (the angle, not the position, is blended: no collapse), computed on the CPU: 493 of 799 vertices, 11.8 kB of buffer (positions + normals, a sub-range) per CHANGED pose; setters are quantised to 48 steps, an unchanged step costs nothing; no allocation |
+| Left hand | mirrored GEOMETRY (never a negative scale): anchors are proper frames and nothing parented to them is mirrored |
+| Pose in the grip space | `group` goes on the controller's grip space at identity. Inside, `pose` holds the hand frame = the target ray's axes (Touch Plus: the grip's turned by Rx(-45) Ry(+-7), `GLOVE_POSE`): -Z along the ray to the fingertips, +Y to the thumb side, +X the back of the right hand / the palm of the left. The pointing index lies ON the ray; its tip is 45 mm in front of the ray origin: grip-space (-+0.0154, -0.0549, -0.0773), where the hands layer's stand-in had it |
+
+Anchors (Object3D, by these names): `palm` (the cupped palm's centre, grip-space (-+0.027, -0.0164, +0.0126); +Z out of
+the palm, +Y to the fingertips), `tip` (the END of the index finger, follows the pose; -Z along the finger, +Y to the
+thumb side; `userData.radius` 8.6 mm), `hold` (the middle of the closed fist, hand-frame axes: a tool's handle stands
+along its Y), `pinch` (under the thumb's pad at pinch 1; +Z up, +Y forward and 35 degrees to the palm side, raised 20
+degrees: a chip held there lies face up, its top away from the student). `seatIn(item, anchor)` puts an item's `grip`
+on one of them: the heart on `palm`, a tool in `hold`, a chip in `pinch`.
+
+Wrong if: the fingers bend backwards or collapse at a joint; the left hand is the right one with a negative scale; the
+index is not the most forward thing of the pointing hand; the hand shows a hollow, a stump or an arm.
+
+#### V.15.3 The guide-wire handle (`createWireHandle({ travel })`)
+
+A model of the torque device a cardiologist pinches on the guide wire, on a short rail (frame: the rail along -Z, +Y
+up, origin on the table under the rail's near end). Rail 0.305 m (slate), two stops (steel), the SHEATH HUB with its
+valve ring 6 mm short of the torquer's nose at full advance, the sheath curving down into a low entry pad; overall
+0.348 m at the default travel 0.10 m. TORQUER = a PIN VISE (revision 2; bio build review 10: the first form, a
+light barrel with a tapered nose and the wire out of its tip, read as a syringe with a needle): 0.111 m long, 25 mm
+across, OPAQUE, the SAME at both ends: a short flat-faced steel jaw (9.6 mm across, 8 mm long: blunt), a six-sided
+steel nut (14 mm), a ridged Accent Deep grip sleeve (19 mm), and between the two sleeves the ridged Lagoon band (29 mm)
+where the fingers hold. Eight lengthwise ridges with flat tops, 1.4 mm deep, run over sleeves and band (so a twist
+shows; four vertices to a ridge, or the smooth normals shade it as a plain barrel). The wire enters one jaw and leaves
+the other: at every advance a length of bare wire shows on BOTH sides. No plunger, no flange, no taper, nothing
+see-through. It sits on a saddle that rides the rail. Sizes, anchors, travel and the `grip` place are those of the
+first form (`WIRE_HANDLE`: back 0.053, front 0.058, radius 0.0122). WIRE: Alloy, 1.8 mm
+drawn = 5 x a real 0.36 mm (0.014 inch) coronary guide wire (`userData.exaggeration` `enlarged`, `userData.enlarged.
+wire` 5; a true wire would be 0.05 degree at 0.4 m, under the 0.15 degree line floor); it runs from a tail end 125 mm
+behind the rail's near end (at advance 0, default travel; the first form's was 45 mm) through the torquer into the
+hub. The tail is that long so that the wire never ENDS in the vise: riding with the wire the vise has 131 mm of wire
+behind its back jaw, and slid fully back over a fully advanced wire (the slice's repeated strokes) still 31 mm
+(`stats().wireBehindViseM`). The mesh's origin (`wire.position.z`, 0.045 - advance x travel) is where it was; the
+wire's front ring (6 vertices) is rewritten when the advance changes, nothing is scaled.
+
+`setAdvance(0..1)`: the wire slides in by 0..travel (its tail end moves; the part between torquer and hub is featureless
+by nature) and the torquer rides with it. `setSlide(0..1 | null)`: the torquer's own place for short repeated strokes
+(the wire keeps its advance). `setTwist(rad)`: the torquer turns inside its carriage. `grip`: in the torquer's middle
+on the wire's axis, sliding with it, not turning. Wrong if: the wire is thicker than the sheath; the torquer leaves the
+rail; anything suggests a needle or a blade; the torquer has a plunger, a clear barrel or a tapering tip, or its two
+ends differ; the wire seems to end inside it.
+
+#### V.15.4 The inflator (`createInflator({ max, major, minor, zone })`)
+
+A pump in the hand, not a syringe with a needle: handle (Glove white, Accent Deep pommel) along +Y, a barrel along -Z
+with three marks, a plunger knob at the back, a blunt nozzle and a hose stub at the front, a SQUEEZE LEVER (Lagoon) in
+front of the handle (`setSqueeze(0..1)`: 18 to 3 degrees), and the round GAUGE above the barrel's back end, turned to the
+student (its face 20 degrees up from straight back). About 0.21 m tall, 0.20 m long; the dial 68 mm, the bezel 77 mm.
+
+The gauge follows PERF_BUDGET E.5 rule 3: every mark is geometry, nothing is a canvas, nothing is uploaded when it
+moves. Scale 240 degrees (120 either side of straight up, as `src/core/gauge.js`); a tick every `minor`, a longer one
+and a DIGIT LABEL every `major` (digits are pen strokes on a 4 x 6 grid, 6.2 mm tall, 1.04 mm wide: 0.9 and 0.15 degree
+at 0.4 m); no word, no unit. Default 0-20 in fives with the green zone 0.5-0.8 = 10-16 (bio, D-058 (2); PROV like its
+SCRIPT rows). ONLY THIS DIAL SHIPS (bio build review 13): `max`, `major`, `minor`, `zone` and `setZone` are parameters
+of the factory for a future ruled dial, and `group.userData.dial.ruled` is true only while scale and band are the
+default; a lesson step never passes another scale or band (a first-balloon step, if one is ever built, needs a band
+without numerals: bio). The sheet shows the default dial on every inflator; the 0-16 dial with another band appears
+only with `dial=demo`, as a PARAMETER DEMONSTRATION with a card that says so in the frame (frame 18).
+`setZone(lo, hi)` rewrites 50 vertices of the Mint band under the ticks;
+`setPressure(0..1)` turns the needle (Ink, Accent Deep hub). The zone is a darker band in greyscale too (UI-33) and is
+the only Mint on the tool. No red or hatched "danger" zone is drawn: over-pressure is bio's to word (open point).
+
+Wrong if: a number appears that bio has not given; a dial with `userData.dial.ruled` false reaches a lesson step; the
+needle or the zone is a texture; a needle tip, a blade or a drop is suggested anywhere on the tool.
+
+#### V.15.5 Tokens (`createHabitToken(name)`, `TOKEN_ICONS`)
+
+A rounded-square chip 68 x 68 x 9 mm (corner 13 mm) with a raised Accent Deep rim and Card faces; ONE pictogram of
+V.14.4 on the front and the same, unmirrored, on the back (the 10 risk and 4 habit pictograms; `userData.token` =
+`{ icon, kind: 'risk' | 'habit' }`). The pictogram's square is 48 mm (6.9 degrees at 0.4 m, 4.6 at 0.6: above V.14.4's
+2.5 degree floor and the bench's 40 mm). Every chip looks the same but for its pictogram: rim, face and shape never
+tell a "good" chip from a "bad" one (the student is to reason, not to read a colour code); Mint is only what the habit
+pictograms carry themselves. `grip` on the lower edge. Wrong if: a chip is tinted by kind; a word is on it; a
+pictogram is redrawn here instead of taken from the atlas.
+
+#### V.15.6 The heart in the hand (`createHandHeart(body.heart)`)
+
+D-040 stands: the heart never leaves the body. The hand holds a LIFE-SIZE COPY (the E-003 heart at the body heart's own
+scale, 1/3 of the 3 x model; hooks `model`, `model-animation`, `copy`).
+
+SIZE, measured (bio build review 16; `stats().heartM`, `numbers.txt`): the heart's own BASE-TO-APEX LENGTH is 0.121 m
+(top of the atria to the apex along its long axis: muscle, atria, fat and coronary arteries, no great-vessel stubs),
+its width 0.100 m, its depth 0.072 m: inside 0.12 m within a tenth (F-177: 12 x 8 x 6 cm; item (6): the E-003 box 9.9
+x 12.1 x 7.2 cm). With the vessel stubs the box is 0.141 x 0.157 x 0.097 m (`sizeM`). An audit row for it is
+qa-verifier's.
+
+UNLINKED by default (revision 2; bio build review 4, D-058 (1)): one more mesh on the body heart's geometry with its OWN
+material instance of the same program, so the pinch shows on the copy ONLY; the body's own heart shows nothing of it
+and beats whole. Both read the one beat clock (`HEART_PHASE`): they beat together. Measured (`kit=0` against
+`kit=heart`): 18 programs without the kit and 18 with four unlinked copies in four states, `Bio_HeartModel` once, 5
+textures both times, +1 draw a copy; the body heart's `uHand` stays (0, 0, 0, 0). `linked: true` puts the copy on the
+body heart's own material (the first form: the body mirrors the pinch, which bio vetoed): sheets and tests only, never
+a lesson step. The one thing the two may share is the coronary highlight: `setCoronaryGlow(k, true)` lifts it on the
+body's heart too (it shows where these arteries are in the body) and the same copy puts it back.
+
+Bio's ruling binds the look (F-224, F-225, F-241; D-058 (1)): NO tissue colour changes. What the copy can show, all
+through ONE added uniform of `Bio_HeartModel`, `uHand` (x, y, z, w), which only ADDS to what the lesson's LAD story
+draws (the larger shows; with 0, 0, 0, 0 the picture is bit-identical to before: measured, 0 of 1,024,000 pixels differ
+in two views of the in-body heart):
+
+| Setter | Shows | Rule |
+|---|---|---|
+| `setMarked(on)` | the dashed cyan ring of K.3.2 round the LAD's narrowest point (the place the fingers pinch; anchor `mark`) | a UI mark, never round the tube |
+| `setNarrowing(0..1)` | the LAD's blood column narrows at the mark over the plaque's length; at 1 it is drawn at one tenth of its width (never inside out); from 0.75 on the flow flecks and the pulse light beyond the mark fade out | F-186: beyond a complete block nothing moves on |
+| `setSupply(on or 0..1)` | the supply overlay of the area the LAD feeds beyond the mark: Muscle Dusk under a single hatch with the dashed outline (X-30 `diagram`, today's blocked look) | at once when the artery is shut (F-224); a diagram of supply, never "the muscle's colour" |
+| `setMotion(1..0.3)` | that area's share of its normal squeeze, while the rest of the heart beats on; never negative (no bulge) | bio: falls over 10-30 s, returns from 17 s; the sim's numbers |
+| `setCoronaryGlow(0..1, body = false)` | the coronary arteries lifted to Coronary Paint (x 1.25) with a steady self-lit share of 0.3: they read on the muscle and in shade; hook `clarity-tint` while above 0 (X-28: a label while it shows) | steady, never pulsing; never cyan or blue on a vessel (the vein misreading) |
+
+The overlay in the hand needs its legend in view from the shut until it has cleared (K.3.6, bio build review 5:
+"never the base alone"; the plate is xr's). The first form's limit (a LINKED overlay on the body's own heart at L0:
+hatch lines of 0.09 degree, a dusky smudge, V.9.7 "Wrong if") no longer arises: the body's heart gets no overlay from
+the hand. Wrong if: the body's own heart shows the narrowing, the overlay, the ring or the fallen motion of the copy.
+
+#### V.15.7 Cost (desktop counts; `numbers.txt` in the evidence folder)
+
+| Item | Triangles | Draws | Notes |
+|---|---|---|---|
+| Glove | 1,392 | 1 | 799 vertices; 11.8 kB per changed pose |
+| Wire handle | 1,436 | 4 | base, wire, torquer (pin vise, 32-sided ridged grip: was 956), saddle |
+| Inflator | 1,138 | 3 | body (with face, ticks, digits, zone), needle, lever |
+| Token | 236 | 1 | own small buffers (6.5 kB each) |
+| Hand heart (unlinked, as shipped) | 11,986 | 1 | the body heart's geometry; its own material instance of `Bio_HeartModel` (one more uniform set): no new buffer, texture or program (measured, V.15.6) |
+
+Programs: `Kit_HandsRest` has the pod lip's key (measured: the pod adds no program beside it); `Kit_HandsWorld`
+(MeshStandard + map + fog) is ONE new program; the heart's `uHand` adds none. Texture: one 768 x 384 RGBA, 1.13 MiB
+(1.5 with mips), uploaded at the boot warm-up. Bytes: hands-kit.js 22,077 B minified, 9,017 B gzip on its own (terser,
+gzip -9; first form, NOT re-measured after revision 2: no perf run on battery), in the lazy `hands` chunk (not in the start set, not fetched without `hands=1`); heart-model.js +121 B gzip in
+the route's own bundle. Typical frame with hands on: 2 gloves + the copy + one tool or six chips = 6-9 draws and about
+16,000 triangles more, against the 12 draws and 8,900 triangles of the two controller models the gloves replace.
+
+#### V.15.8 Evidence, reviews and device checks owed
+
+Looked at (2026-12-12): `01-sheet-overview` (everything, the body behind), `02-glove-point-side`,
+`03-glove-pinch-token-student-view`, `04-glove-pinch-side`, `05-glove-open-palm-linked-heart`,
+`06-glove-fist-inflator-front-student-side`, `07-wire-handle-advance-0-05-1`, `08-inflators-rest-and-over`,
+`09-gauge-close`, `10-tokens-all-14`, `11-hand-hearts-glow-half-shut`, `12-pinch-place-glow-half-shut`,
+`13-body-heart-linked` (the body's own heart showing the linked copy's overlay and ring).
+Revision 2, looked at (2026-12-12; frames 01-13 are kept as the record the bio review cites; where they differ, these
+replace them): `14-sheet-overview-r2` (replaces 01: pin vises, the default dial on all three inflators, the palm copy
+unlinked), `15-wire-handle-pin-vise-advance-0-05-1` (replaces 07), `16-pin-vise-close` (ridges, nuts, flat jaws, the
+wire out of both ends), `24-pin-vise-slid-back-wire-still-through` (`wslide=0`: the far vise slid fully back over a
+fully advanced wire, 31 mm of wire still behind its back jaw), `25-pin-vise-in-the-fist-slice-b` (a mid-run frame of
+`?dev=hands-rescue only=selftest,a`, 39 of 39 checks passed with the new handle, among them the wire's tail place: the
+fist on the Lagoon band, a steel nut and the wire on either side of it), `17-inflators-rest-and-over-shipping-dial` (replaces 08: both 0-20 with the band 10-16),
+`18-inflator-dial-parameter-demo` (`dial=demo`: the 0-16 dial with its "PARAMETER DEMO" card), `19-chips-twin-lab-five`
+(age, heredity, moves, away from smoke, fruit: the twin lab's five, no hand in front), `20-tokens-all-14-unhidden`
+(replaces 10), `21-risk-chips-near-row` (smoke, alcohol, pressure, cholesterol, diabetes, little movement = a bed with
+a pillow, diet: bio build review 18), `22-glove-open-palm-heart-unlinked` (replaces 05), `23-body-heart-untouched`
+(replaces 13: four unlinked copies in four states on the sheet, the body's own heart whole, no overlay, no ring).
+Owed: bio (the copy's five setters against F-224 / F-225; the gauge's digits; the tools' simplifications); render (the
+one new program, the pose uploads while a trigger moves, the copy's 12 k triangles near the eye); xr (the glove's
+attitude and offset on a real Touch Plus controller: the drawn hand against the felt hand, with the smallest student's
+hand; the chip's and the tools' seats). Reference images for the two tools are not on a board yet (a torque device and
+an inflation device from a manufacturer's catalogue page): until then they are labelled `model`.
+
+### V.16 The hands kit, part 2: wall block, hand white cell, droplets, measure marks, time dial, platelet chip (D-060; T-012, 2026-12-12, cell-lookdev-artist; desktop evidence only, device checks owed)
+
+`src/bio/hands-kit2.js`, loaded ONLY with `hands=1` (the lazy `hands` chunk, like `hands-kit.js`). What the hands work ON
+in beats H5, H6 and H7. Built to bio's phase-2 rulings (`docs/reviews/bio-2026-12-12-hands-phase2.md` 1.2, 1.4, 2.2,
+2.3, 3.2) and to the sim's frame (`src/sim/white-game.js`). Evidence `docs/research/evidence/T-012/art/` (dev view
+`?dev=u02-art&art=handskit2`, `look=seat | block<i> | cell<i> | top<i> | wheels | wheel<i> | chips | pinch | marks`,
+`wc=<x>,<y>,<squeeze>,<fill>[,<call>]`, `active=`, `age=`, `kit2test=1`: all dev only).
+
+#### V.16.1 Two looks, no new program, no texture
+
+| Look | Pieces | Drawn by |
+|---|---|---|
+| TISSUE | the wall block, the hand white cell, the droplets | `Bio_TreatmentModel` mode 2 (V.13, V.14.2: codes 40-46) on ONE material instance, the block's own, with its own `uWall`: the tray block is the far close-up's tissue. No stage lift (`uShow.y` 0; the close-up's 0.4 burnt the matrix out at 0.4 m) |
+| INSTRUMENT | measure marks, time dial, the call ring, the platelet chip | `Kit_HandsWorld` on the kit atlas (V.15.1); digits are the inflator's pen strokes written into preallocated quads (no canvas, no upload of a texture, no allocation) |
+
+The kit atlas's swatch block is now 24 px swatches (12 x 4, room for 48; before: 48 px, 12 swatches): thirteen used. The
+new one is **Platelet Grey `#BDB9B0`** (palette.js `plateletGrey`), used ONLY by the platelet chip: a model of a cell
+fragment drawn with the kit's material so that it costs no program; it is not an instrument colour and no tool may
+carry it. V.15.1's rule stands (no red, yellow / orange or plum in the kit). Frame 17: the first kit is unchanged.
+
+#### V.16.2 The wall block (`createWallBlock()`, H5)
+
+One mesh `Hand_WallBlock_Slab` in the group `Hand_WallBlock`: a block of artery wall in section, 0.30 m wide, 0.18 m
+tall, 0.04 m deep, standing on the tray (xr leans it back to the eye; the sheet uses 25 degrees). Frame: origin on the
+tray under the middle of the cut face's lower edge; x along the flow, y up, z to the student; the cut face is z = 0.
+
+Scale: **M 3,000**, the far close-up's own (`WALL_MAGNIFICATION`; the sim's block scale 0.003): 1 um = 3 mm, so the white
+cell is at its TRUE size on it (bio 1.2: "drawn = um x the block's M").
+
+| Part (top to bottom) | Look | Drawn size |
+|---|---|---|
+| Channel strip | plain plasma tone, no blood cells (F-217 (7)), fading at its two ends | 33 mm (11 um) |
+| Lining: ONE row of four cobblestone cells of the branch site's patch | 24-26 um long (F-035); each thickest over its nucleus and thinning to its edges: the sheet's surface dips 1.5 um over 9 um to every junction (a soft furrow, `dipUm` / `dipWidthUm`), the junction itself the close-up's fine line; the nucleus a real low dome (2.5 um, art estimate X-12) that the cut crosses, so every cell shows its cut nucleus on the face; three junctions at -72, 0, +72 mm | sheet 12 mm (DRAWN 4 um = 4 x its true 1 um, V.note.21) |
+| Inner layer | the close-up's solid matrix, a spindle cell where the pattern has one; no shader droplets (`uWall.y` 0: the droplets are the sim's) | 120 mm from the lining's surface to the elastic sheet (40 um; the real layer here is 100-138 um, V.13.1: shown at under half its depth); 108 mm under the lining |
+| Inner elastic sheet | bright, wavy, a few windows (V.13.2) | 7.5 mm |
+| Top of the muscle layer | cells cut across (V.13.2) | 19.5 mm |
+
+Why no long lined-up cells: the block is 100 um cut OUT OF the patch (270 um long in the close-up); the white cell
+rolls only along the patch (F-062, bio 1.2), and at 3,000 a long cell (42-55 um) would be half the block. The far
+close-up shows the patch among the long cells.
+
+API: `frame` = `{ x0, x1, liningY, restY0, deepY, sheetY }` plus `{ liningBottomY, channelTopY, z, cellRadius, scale }`
+(metres: -0.15, 0.15, 0.147, 0.1305, 0.0795, 0.0315; 0.135, 0.18, 0, 0.012, 0.003); `seams` (-0.072, 0, 0.072);
+`cells` / `anchors.cells` (Object3D `cells`, the block's own frame); `game` = `{ scale, block }` as `createWhiteGame`
+takes it (depths in um UNDER the lining's surface: floor 38.5 = the elastic sheet's highest crest, droplet band 10-36.5,
+seams -24 / 0 / 24); `surfaceY(x)` the lining's real surface at x. A depth d of the sim is y = `frame.liningY` - d.
+
+Wrong if: a gap, hole or notch between two lining cells (the furrow is a dip of the surface: the cells meet edge to
+edge at 2.5 um of the drawn 4); a nucleus that reads as a pit; any blood cell in the channel strip; fat under the
+elastic sheet; long lined-up cells claimed for this block.
+
+#### V.16.3 The hand white cell (`createHandWhiteCell(block)`, H5)
+
+The far close-up's white cell (V.14.2) at the same magnification, driven by the hand. One mesh `Cell_White_Hand` in the
+group `Hand_WhiteCell` (added to `block.cells`).
+
+| What | Look and rule | Source |
+|---|---|---|
+| Size | TRUE at M 3,000: 8 um = 24 mm fresh; by load L = 0..5: 8 / 11 / 14 / 17 / 20 / 23.4 um = 24 / 33 / 42 / 51 / 60 / 70 mm (`HAND_CELL.diameterUm`, `handCellRadius(fill)`, straight lines between the rows; `setFill(fill, radius)` takes the sim's own radius when given) | bio 1.2; F-020, F-084, F-075 |
+| In the channel | whole: Leuko Pearl, folded surface, no nucleus seen (D.3); it RIDES on the lining's real surface (over a nucleus dome, down into a junction's furrow) by itself; rolling turns it as an object (no upload) | F-020, F-023 |
+| Through the lining | ONLY at a junction: two lobes joined by a waist (2 um radius, 1.3 um at squeeze 1) between two lining cells; the waist is drawn at the NEAREST junction whatever x is, so the art cannot show a cell passing through a lining cell; nothing stays open or marked behind it. Pressed on a junction (`squeeze` > 0) it flattens and pushes a small foot through | bio 1.2; F-158, F-070, F-238 (1) |
+| In the wall | cut by the face like the tissue: pale cytoplasm, a slightly ruffled outline, the kidney nucleus (2.2 um radius: it does not grow) | F-022, bio 1.2 "outline stays ruffled" |
+| Fill 0..1 | it grows (above) and its section fills with pale yellow droplets, up to 12, the nucleus pushed to one side (35 degrees up, to the edge): size AND content, never a colour alone; never brown, never burst | bio 1.2 "Look by L"; F-075, F-094 |
+| The call (`setCalling(v)`) | ONE soft outline ring spreading from the cell: instrument Slate, 2.2 mm line thinning to nothing as it spreads from 1.08 to 1.83 radii (v 0..1; the caller runs it once in about 1.5 s; `true` = still at 0.4). No arcs, no speech mark, no glow, no flash (the first form, three "signal" arcs, was dropped for bio 1.4) | bio 1.4 |
+| Called cells | more of the same factory on the same block (bio: three, drawn to L = 2), each from the blood through a junction | bio 1.4; F-073 M-1 |
+
+`setPose({ x, y, squeeze, roll, flat })` (block metres): x, y the cell's CENTRE; the shape follows from y: free in the
+channel from `passY().above` (one radius over the lining) up, free in the wall from `.below` down, and between the two
+the share that is through = (above - y) / (above - below), which is the sim's `through`; `squeeze` = the sim's
+`seamOpen`; `flat` the sim's 1 .. 0.8. Wiring: `cell.setFill(o.fill, o.radius); cell.setPose({ x: o.x, y: liningY -
+o.y, squeeze: o.seamOpen, roll: o.roll, flat: o.flat })`.
+
+Wrong if: the cell is larger than a lining cell when fresh; a nucleus shows on the whole cell in the channel; the waist
+lies anywhere but on a junction; the junction stays open; the droplets inside glow or look golden; the call is anything
+but one plain ring.
+
+#### V.16.4 The droplets (`createDroplets(n, block)`, H5)
+
+Up to 24 clumps of changed cholesterol in the inner layer: 3.75 um = 11.25 mm (bio 1.2, as S2-04), the look of the
+droplets the far close-up's white cell takes up (code 46: Lipid Yellow into Foam Butter, a low dome, cut by the face;
+V.14.2: never golden). ONE mesh `Cell_Droplets_Hand` on the block's material. It is a batch, not an InstancedMesh: the
+block's program has no instancing path and an instanced copy would be one more program; the cost is the same one draw.
+`setDroplet(i, x, y, state, level)`: state `DROPLET.hidden | .free | .swallowed` (or the words); `level` 0..1 its size
+(the sim's `level`; about 0.5 for the small pale dot the cell hands on, bio 1.2; at most 0.6 for a droplet shown ON its
+way through a lining cell, F-217 (3)); `swallowed` is drawn in front of the cell's section while the sim moves it in
+(hide it when it has arrived: the cell's fill then shows it). Unchanged calls write nothing.
+
+#### V.16.5 The measure marks (`createMeasureMarks({ size, digit, glyphs })`, H6)
+
+Two bracket END MARKS (`markA`, `markB`), the thin link between them and a digits plate (`plate`), all flat in the
+group's XY plane, facing +Z; group `Tool_MeasureMarks`, to be put on the far section's face. No caliper is held: the
+student points at the two edges (bio 2.3: "touches, never dents, presses or marks the wall").
+
+| Part | Look | Size (default `size` 0.05 m) |
+|---|---|---|
+| Bracket | a bar OUTSIDE the span, its inner side ON the measured edge, two serifs into the span; Lagoon | 50 mm wide, 5 mm line (0.22 degree at 1.3 m), serifs 15 mm |
+| Link | a thin Lagoon line between the two marks | 3.5 mm (0.154 degree at 1.3 m: at the 0.15 floor; scale up for a farther section) |
+| Plate | Card face, Accent Deep edge, Ink digits; digits, '.', ',' and '-' only: no word, no unit | digits 30 mm (1.3 degree at 1.3 m), plate 116 x 51 mm for four characters |
+
+`setSpan(ax, ay, bx, by)` places and turns both marks, stretches the link and stands the plate beside the middle;
+`setValue(text)` writes the digits (the value is COMPUTED by the scene: bio 2.3, one decimal, decimal comma: «3,0»,
+«1,8», «0,8»; the words «Дотор өргөн: {W} мм» are the lesson's, on its own panel). A mark is turned by rewriting its
+twelve vertices, never as an object, so the dial's shading normal stays and both marks have the same tone (a turned
+object went dark: first try). Wrong if: a word or a unit on the plate; a typed value; a per cent; a mark that dents the wall.
+
+#### V.16.6 The time dial (`createTimeWheel()`, H6)
+
+Bio 2.2 names it «тохируулга» (a dial; never «дугуй»): a dial on the table with a crank knob, not a wheel of a
+vehicle: a solid disc, no rim, no spokes, no column. Group `Tool_TimeWheel`, origin on the tray under the axis (+Y);
+0.14 m across, 0.061 m tall, 0.19 m deep with the age plate on the student's side (+Z).
+
+| Part | Look | Size |
+|---|---|---|
+| Base | Slate plinth, a Card ring with TEN Ink ticks (one a year; the one at 12 o'clock longer and thicker) | radius 70 mm; ticks 1.6 mm wide (0.2 degree at 0.45 m) |
+| Disc | Accent Deep fluted edge (24 flutes: the turn shows), Raised top, a hub cap, ONE Ink pointer opposite the knob (the hand on the knob never covers it) | radius 48.5 mm, 14 mm thick |
+| Knob | steel stem, Lagoon round head (what the hand holds); anchor `grip` in its middle, turning WITH the disc | head 26 mm, 30 mm from the axis, top 61 mm over the tray |
+| Age plate | Card face on a Slate easel, tilted 52 degrees, Ink digits (up to three) | 50 x 27 mm, digits 15 mm (1.9 degree at 0.45 m) |
+
+`setAngle(rad)`: positive = clockwise seen from above = forward in time; 2 pi = ten years (bio 2.2: one turn = 10
+years, four turns 25 -> 65). At 0 the knob is on the student's side and the pointer on the long tick. `setAge(n)`: the
+read-out. `anchors` `{ grip, hub }` (`hub` on the axis at the disc's top). Forward only, the top rate and the stops at
+45 and 65 are the scene's (bio 2.2). Wrong if: it reads as a steering wheel; a word on it; the ticks carry numbers (a
+turn is a different decade each time).
+
+#### V.16.7 The platelet chip (`createPlateletChip()`, H7)
+
+A platelet at hand scale; group `Cell_PlateletChip` (the disc's face along +Z, like a token), anchor `grip` on the
+lower edge (`seatIn(chip, glove.anchors.pinch)`). Platelet Grey, the colour NEVER changes.
+
+| State | Shape | Size |
+|---|---|---|
+| Resting (`setActive(0)`) | a smooth lens-shaped disc, no pits, no bumps (D.2) | 30 x 8.4 mm = the lesson's 3.6 x 1.0 um (F-017) about 8,300 times |
+| Active (`setActive(1)`) | a rounded, slightly lumpy body of the lens' own volume (radius 9.8 mm, as S3-03's in clot.js) with EIGHT short arms, finger-like with round ends, 11-17 mm long (1.1-1.7 body radii; S3-03's spikes are about as long as the ball is wide), 4.8 mm thick at the root and 2.5 mm along their length; five round the rim, three out of the plane, none at the grip | art estimate X-12 |
+| Between | the body rounds up over 0..0.7, the arms grow from 0.3 on; 40 steps | - |
+
+It is not called a cell (Ruling P; bio 3.2). On the tray: five resting (bio 3.2); a placed one is active within 0.5 s
+(the scene). The far section draws its own plug: no instanced variant here. Wrong if: activation shows by colour; a
+resting platelet with bumps; arms as sharp thorns or blades.
+
+#### V.16.8 What is exaggerated and how it must be labelled
+
+| Piece | `userData.exaggeration` | What is not true to size | Label it needs (the lesson's, bio's wording) |
+|---|---|---|---|
+| Wall block | `model`, `enlarged`; `userData.enlarged` `{ lining: 4, droplets, innerLayerShown: 0.4 }`; `userData.magnification` 3000 | the lining sheet 4 x its thickness; the inner layer at 40 of its 100-138 um; the channel strip a token height; droplets enlarged | «Загвар» while it is in view; V.note.21 in the strip's turns; NOTE.note.5 / NOTE.note.14 for the droplets; «{M}×» = 3000 if a scale is shown (no scale value, F-217 (1)) |
+| Hand white cell | `model`, `enlarged-droplets`; ring `model-marks` | the cell is TRUE at the block's M; the droplets inside are enlarged like those outside; the ring is a mark, not tissue | V.note.4 / WCEL.note.1 as bio 1.4; the ring needs no label of its own |
+| Droplets | `enlarged-droplets` | 3.75 um clumps for particles of 30-400 nm (F-216) | NOTE.note.5 / NOTE.note.14 |
+| Platelet chip | `model`, `enlarged`; `userData.enlarged.platelet` 8333 | about 8,300 times, far larger than the far model's cells | NOTE.note.30 in the strip's turns (bio 3.2) |
+| Measure marks, time dial | `model` | instruments | none (no word, no unit on them) |
+
+#### V.16.9 Cost (desktop counts; `numbers.txt` in the evidence folder)
+
+| Item | Triangles | Draws | Uploads |
+|---|---|---|---|
+| Wall block | 632 | 1 | none after the build |
+| Hand white cell | 1,300 | 1 (+1, 80 triangles, while the ring shows) | 33.3 kB when the SHAPE changes (passing, filling, pressing); 0 for a free cell that moves or rolls (measured: 0 writes in 100 moves in the channel with a changing roll, 0 in the wall) |
+| Droplets (24) | 384 | 1 | 204 B a changed droplet, one upload a frame |
+| Measure marks | 170 | 4 | 12 vertices a mark on `setSpan`; the digit quads on `setValue` |
+| Time dial | 1,593 | 3 | the digit quads on `setAge`; a turn is a rotation |
+| Platelet chip | 992 | 1 | 13.3 kB a changed step of 40 |
+
+Programs: 0 added on route V with `hands=1` (`Bio_TreatmentModel` is the section's and the close-up's, `Kit_HandsWorld`
+the first kit's); textures: 0 added. A beat in the frame: H5 at most 7 draws and 6.3 k triangles (block, cell, droplets,
+ring, three called cells); H6 11 draws and 1.9 k (dial, two mark sets); H7 5 draws and 5.0 k (five chips). Bytes (terser,
+gzip -9, each file alone): `hands-kit2.js` 24,263 B minified, 10,046 B gzip; `hands-kit.js` +171 B / +106 B gzip. Only
+the dev view imports `hands-kit2.js` today: no route bundle changes until the `hands` chunk imports it. No perf run and
+no route audit were made (battery discipline); `tools/check.sh` green.
+
+#### V.16.10 Evidence, reviews and device checks owed
+
+Looked at (2026-12-12): `01-sheet-overview`, `02` / `03` / `04` the block as the student has it on the tray (0.36 m in
+front, 0.34 m below the eye) with the cell on the lining, passing, and full with its ring and a called cell on its way
+in, `05-cell-rides-on-nucleus-dome`, `06-cell-pressed-on-junction-foot`, `07-cell-passing-between-two-lining-cells`,
+`08-cell-in-wall-load-2`, `09-cell-load-3-ring-spread-07`, `10-cell-full-load-5-ring`,
+`11-lining-from-above-furrows-domes`, `12-time-wheels-25-38-52`, `13-time-wheel-close`, `14-platelet-chips-0-05-1`,
+`15-platelet-chip-in-pinch`, `16-measure-marks-bio-table` (spans 43.5 / 26.3 / 10.9 cm with «3,0» / «1,8» / «0,8»: bio's
+table 2.3 as a stand-in on a dev board), `17-first-kit-sheet-after-swatch-grid`. Self-test (`kit2test=1`): 3,606 poses
+through the lining, no NaN, largest silhouette change in one step 1 %.
+
+Known limits: seen from under about 10 degrees over the lining the top surface shows faint bands (the haze gradient at a
+grazing angle; not seen from the tray's view); a fresh cell on the tray is 24 mm (3.4 degrees at 0.4 m), not the 3-4 cm
+the brief asked for, because bio fixed its size to the block's M; the block is 0.18 m tall, not 0.16 (the full cell is
+70 mm and needs the depth).
+Owed: bio (the block's proportions and the furrow against F-035 / F-212; the foot at a pressed junction; the ring;
+the chip's arms against S3-03); render (33 kB a frame while the cell passes or fills, the block at 0.4 m: the
+close-up's fragment near the eye); xr (the block's lean and place on the tray, the chip's seat in the pinch, the dial's
+knob against the glove); device: bio's Part 6 rows b, d, e, g. Not built here: the wipe test (nothing to draw: bio 2.4),
+the caliper as a held tool (replaced by the marks), H7's plug (the far section's).
+

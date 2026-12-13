@@ -45,6 +45,7 @@ import {
 	LUMEN_D,
 	LUMEN_R,
 	MAGNIFICATION,
+	MODEL_END_FADE_FLOOR,
 	NEAR_FADE_END,
 	NEAR_FADE_START,
 	PLATELET_SIZE_SPREAD,
@@ -52,6 +53,7 @@ import {
 	SEED_MASK,
 	SHEAR_DIASTOLE,
 	SHEAR_SYSTOLE,
+	SWEEP_RADIUS,
 	SYSTOLE_FRACTION,
 	WHITE_TYPES,
 } from './params.js';
@@ -251,7 +253,44 @@ export const flowUniforms = {
 	},
 	/** Margin wave amplitude and plateau rounding of the shared relief. */
 	flowDep2: { value: new THREE.Vector2(RELIEF.marginWave, RELIEF.crestRound) },
+	/** Update 01 (render review C3): the mode of the shared chunk. x = 0
+	 *  the artery of Scenes 1-3 (every value below unused), 1 the cutaway
+	 *  model, 2 the magnifier lens; the rest per mode (cutaway.js, lens.js).
+	 *  A uniform-gated branch, never a define: no new program. */
+	flowModel: { value: new THREE.Vector4(0, 0, 0, 0) },
+	flowModel2: { value: new THREE.Vector4(0, 0, 0, 0) },
+	flowModel3: { value: new THREE.Vector4(0, 0, 0, 0) },
+	flowModel4: { value: new THREE.Vector4(0, 0, 0, 0) },
+	/** Cutaway geometry tables, 64 floats each as vec4[16] (PERF_BUDGET
+	 *  condition (1)): volume coordinate of the anchor geometry, of the
+	 *  current geometry, lumen radius / R0 of the current geometry. */
+	flowTabA: { value: new Float32Array(64) },
+	flowTabB: { value: new Float32Array(64) },
+	flowTabR: { value: new Float32Array(64) },
 };
+
+/**
+ * A separate uniform set with the same keys as `flowUniforms` (fresh
+ * values, Scene 1 defaults), for materials that must not share the
+ * artery's travel, hull or keep-out (the cutaway, the lens; render review
+ * C3). Pass it as `applyFlowMotion(material, { uniforms })`: the program
+ * key is unchanged, so no program is added.
+ */
+export function createFlowUniformSet() {
+	const out = {};
+	for (const key of Object.keys(flowUniforms)) {
+		const v = flowUniforms[key].value;
+		out[key] = {
+			value:
+				v && typeof v.clone === 'function'
+					? v.clone()
+					: v instanceof Float32Array
+						? new Float32Array(v)
+						: v,
+		};
+	}
+	return out;
+}
 /** CPU copies of the two UI keep-out uniforms (cellAt, audits). */
 const uiA = [0, 0, 0, 0];
 const uiB = [0, 0, 0, 0];
@@ -350,6 +389,39 @@ float flowDeposit( float s, float a ) {
 	float h = max( k - abs( lin - T ), 0.0 ) / k;
 	return min( lin, T ) - h * h * k * 0.25;
 }
+uniform vec4 flowModel;
+uniform vec4 flowModel2;
+uniform vec4 flowModel3;
+uniform vec4 flowModel4;
+uniform vec4 flowTabA[ 16 ];
+uniform vec4 flowTabB[ 16 ];
+uniform vec4 flowTabR[ 16 ];
+// Entry i (0..63) of table w (0 anchor volume, 1 current volume, 2 radius).
+float flowTabGet( int w, int i ) {
+	vec4 v = w == 0 ? flowTabA[ i >> 2 ] : ( w == 1 ? flowTabB[ i >> 2 ] : flowTabR[ i >> 2 ] );
+	int c = i & 3;
+	return c == 0 ? v.x : ( c == 1 ? v.y : ( c == 2 ? v.z : v.w ) );
+}
+// Linear read of table w at the continuous index u.
+float flowTabAt( int w, float u ) {
+	u = clamp( u, 0.0, 63.0 );
+	int i = int( floor( u ) );
+	int j = min( i + 1, 63 );
+	return mix( flowTabGet( w, i ), flowTabGet( w, j ), u - float( i ) );
+}
+// Continuous index where the volume table w (increasing) reaches ph.
+float flowTabInv( int w, float ph ) {
+	int lo = 0;
+	int hi = 63;
+	for ( int k = 0; k < 6; k++ ) {
+		int mid = ( lo + hi ) >> 1;
+		if ( flowTabGet( w, mid ) <= ph ) lo = mid; else hi = mid;
+	}
+	float a = flowTabGet( w, lo );
+	float b = flowTabGet( w, hi );
+	float f = b - a > 1e-7 ? clamp( ( ph - a ) / ( b - a ), 0.0, 1.0 ) : 0.5;
+	return float( lo ) + f;
+}
 float flowCreaseShare( float g ) {
 	return 0.5 * clamp( ( g - ${CREASE_SHEAR_START.toFixed(1)} ) / ${(CREASE_SHEAR_HALF - CREASE_SHEAR_START).toFixed(1)}, 0.0, 1.0 );
 }
@@ -367,32 +439,164 @@ export const FLOW_VERTEX_MAIN = /* glsl */ `
 		float R = flowLumen.x;
 		float D = flowLumen.y;
 		float y0 = flowLane.x;
-		float th = flowLane.y / R;
-		float L = flowSlot.y;
-		float e = flowSlot.z;
-		// Slot of this instance (S1 G.2): x0 in [e, e + L), running index j.
-		float ph = flowLane.z;
-		#ifdef FLOW_KIND_WHITE
-		// The search assist moves ONE white cell along its own lane (D.5).
-		if ( abs( flowLane.w - flowAssist.x ) < 0.5 ) ph += flowAssist.y;
+		// Set by every mode: the cell's basis (vorticity axis w, normal n,
+		// flow f), its spin about w, the wall distance compared with the
+		// lie-flat limit (Scene 1 metres), the normalised shear for the
+		// red-cell shape, and a shrink (model ends, lens rim, no room).
+		vec3 bw;
+		vec3 bn;
+		vec3 bf;
+		float phi;
+		float flatTest;
+		float gw;
+		float flowShrink = 1.0;
+		uint id;
+		#if defined( FLOW_KIND_RED )
+		float flowSweep = ${SWEEP_RADIUS.red.toFixed(4)};
+		#elif defined( FLOW_KIND_PLATELET )
+		float flowSweep = ${SWEEP_RADIUS.platelet.toFixed(4)};
+		#else
+		float flowSweep = ${SWEEP_RADIUS.white.toFixed(4)};
 		#endif
-		float t = ph + y0 * ( 1.0 - y0 / D ) * flowG - e;
-		float m = floor( t / L );
-		float xs = t - m * L + e + flowSlot.x * L;
-		int j = int( flowSlot.x - m );
-		uint id = flowCellIdentity( uint( int( flowLane.w ) ), uint( j ), uint( flowLumen.w ) );
+		if ( flowModel.x < 0.5 ) {
+			// The artery of Scenes 1-3 (S1 G.3).
+			float th = flowLane.y / R;
+			float L = flowSlot.y;
+			float e = flowSlot.z;
+			// Slot of this instance (S1 G.2): x0 in [e, e + L), running index j.
+			float ph = flowLane.z;
+			#ifdef FLOW_KIND_WHITE
+			// The search assist moves ONE white cell along its own lane (D.5).
+			if ( abs( flowLane.w - flowAssist.x ) < 0.5 ) ph += flowAssist.y;
+			#endif
+			float t = ph + y0 * ( 1.0 - y0 / D ) * flowG - e;
+			float m = floor( t / L );
+			float xs = t - m * L + e + flowSlot.x * L;
+			int j = int( flowSlot.x - m );
+			id = flowCellIdentity( uint( int( flowLane.w ) ), uint( j ), uint( flowLumen.w ) );
+			float s = xs + ( 2.0 * flowUnit( id, 0u ) - 1.0 ) * flowSlot.w;
+			// Lift over the hull ridge (S1 E.7); speed and rotation follow y0.
+			float yl = y0 + flowRidge( s, flowLane.y ) + flowDeposit( s, flowLane.y );
+			float r = R - yl;
+			float ct = cos( th );
+			float st = sin( th );
+			flowPos = vec3( flowLumen.z * s, R - r * ct, -r * st );
+			bw = flowLumen.z * vec3( 0.0, st, -ct );
+			bn = vec3( 0.0, ct, st );
+			bf = vec3( flowLumen.z, 0.0, 0.0 );
+			phi = 0.5 * ( 1.0 - 2.0 * y0 / D ) * flowG;
+			flatTest = y0;
+			gw = 1.0 - 2.0 * y0 / D;
+		} else if ( flowModel.x < 1.5 ) {
+			// The cutaway model (T-007; S1 C.7 continuity): lane (rho, psi)
+			// in the open half, volume coordinate chi advancing at the
+			// healthy lane speed; anchor geometry A at travel Gref, current
+			// geometry B (cutaway.js keeps the cells in place when the
+			// lumen changes while the flow stands).
+			float R0 = flowModel2.x;
+			float rc = flowSweep * flowSizeFactor;
+			float rho = y0;
+			float psi = flowLane.y;
+			float Ra0 = max( R0 - rc, rc );
+			float rh = sqrt( rc * rc + rho * rho * max( Ra0 * Ra0 - rc * rc, 0.0 ) );
+			float rt = rh / R0;
+			float v = 1.0 - rt * rt;
+			// Lane period = the volume of the geometry (no hidden return
+			// path: every instance in the count is drawn) times the lane's
+			// multiplier (1; the one white lane longer, F-015 average).
+			float PA = flowModel2.y * flowSlot.y;
+			float PB = flowModel2.z * flowSlot.y;
+			float tA = flowLane.z * PA + v * flowModel.y;
+			float m = floor( tA / PA );
+			float chiA = tA - m * PA;
+			id = flowCellIdentity( uint( int( flowLane.w ) ), uint( int( -m ) ), uint( flowLumen.w ) );
+			float chiB;
+			float uA = chiA < flowModel2.y ? flowTabInv( 0, chiA ) : -1.0;
+			if ( uA >= 0.0 ) chiB = flowTabAt( 1, uA );
+			else chiB = flowModel2.z + ( chiA - flowModel2.y ) * flowModel2.z / max( flowModel2.y, 1e-6 );
+			float chi = chiB + v * ( flowG - flowModel.y );
+			chi -= floor( chi / PB ) * PB;
+			// While the flow has not moved since the anchor, every cell keeps
+			// its x exactly, also where a live change left no room (those are
+			// counted out by cutaway.js: no zero-scale instance in count).
+			bool keep = uA >= 0.0 && flowG == flowModel.y;
+			float s;
+			float RL;
+			if ( keep || chi < flowModel2.z ) {
+				float u = keep ? uA : flowTabInv( 1, chi );
+				s = flowModel.z + u * flowModel.w;
+				RL = R0 * flowTabAt( 2, u );
+			} else {
+				s = flowModel4.y + ( chi - flowModel2.z );
+				RL = R0;
+				flowShrink = 0.0;
+			}
+			float Ra = max( RL - rc, rc );
+			float r = sqrt( rc * rc + rho * rho * max( Ra * Ra - rc * rc, 0.0 ) );
+			// Tools (Scene 4 on the model): the wire on the axis pushes the
+			// cells back from the cut plane near and behind its tip; the
+			// balloon keeps them outside its radius; no room = squeezed out.
+			float wire = flowModel3.y > 0.0 ? 1.0 - flowSmooth( ( s - flowModel3.x ) / ( 2.0 * rc ) + 0.5 ) : 0.0;
+			float depthMin = rc + flowModel3.y * wire;
+			float inBalloon = flowModel4.x > 0.0 ? step( flowModel3.z, s ) * step( s, flowModel3.w ) : 0.0;
+			r = max( r, max( depthMin, inBalloon * ( flowModel4.x + rc ) ) );
+			flowShrink *= clamp( ( RL - r ) / rc, 0.0, 1.0 );
+			float ang = asin( clamp( depthMin / max( r, 1e-6 ), 0.0, 1.0 ) );
+			float fi = ang + psi * ( 3.14159265 - 2.0 * ang );
+			float cf = cos( fi );
+			float sf = sin( fi );
+			flowPos = vec3( s, R0 - RL + r * cf, -r * sf );
+			bn = vec3( 0.0, cf, -sf );
+			bf = vec3( 1.0, 0.0, 0.0 );
+			bw = vec3( 0.0, -sf, -cf );
+			phi = rh / ( R0 * R0 ) * flowG;
+			flatTest = 1e3;
+			gw = rt;
+			// End fade, never to zero (QA m-2: no zero-scale instance in count).
+			flowShrink *= max( ${MODEL_END_FADE_FLOOR.toFixed(3)}, flowSmooth( ( s - flowModel.z ) / flowModel2.w ) * flowSmooth( ( flowModel4.y - s ) / flowModel2.w ) );
+		} else {
+			// The magnifier lens (T-007; ART_BIBLE K.4): near-wall blood in
+			// a barrel, the wall (back patch) at z = -depth, flow along +x;
+			// a few lanes turn back on slow ellipses just after the throat.
+			float rc = flowSweep * flowSizeFactor;
+			float d = y0;
+			float yl = flowLane.y;
+			float x;
+			if ( flowSlot.w < 0.0 && flowModel2.x > 0.5 ) {
+				float th = flowLane.z - flowModel2.y;
+				x = flowSlot.z + flowModel2.z * cos( th );
+				d += flowModel2.w * sin( th );
+				id = flowCellIdentity( uint( int( flowLane.w ) ), 0u, uint( flowLumen.w ) );
+			} else {
+				float L = flowSlot.y;
+				float t = flowLane.z + ( d - flowModel3.x ) * flowG;
+				float m = floor( t / L );
+				x = t - m * L - 0.5 * L;
+				id = flowCellIdentity( uint( int( flowLane.w ) ), uint( int( -m ) ), uint( flowLumen.w ) );
+			}
+			if ( flowModel3.y > 0.5 ) {
+				// Section view (the cap station; bio B3, F-185 (i)): the cap's
+				// lumen surface is a floor at y = flowModel3.z, d = height
+				// above it, the lane's y = depth z (behind the section plane).
+				float ys = flowModel3.z + d;
+				flowShrink = clamp( ( flowModel.y - length( vec2( x, ys ) ) ) / rc, 0.0, 1.0 );
+				flowPos = vec3( x, ys, yl );
+				bw = vec3( 0.0, 0.0, -1.0 );
+				bn = vec3( 0.0, 1.0, 0.0 );
+			} else {
+				// Inside the barrel: centre distance from its axis + drawn
+				// radius at most the opening radius.
+				flowShrink = clamp( ( flowModel.y - length( vec2( x, yl ) ) ) / rc, 0.0, 1.0 );
+				flowPos = vec3( x, yl, d - flowModel.z );
+				bw = vec3( 0.0, 1.0, 0.0 );
+				bn = vec3( 0.0, 0.0, 1.0 );
+			}
+			bf = vec3( 1.0, 0.0, 0.0 );
+			phi = 0.5 * flowG;
+			flatTest = d * flowModel.w;
+			gw = 1.0;
+		}
 		flowId = id;
-		float s = xs + ( 2.0 * flowUnit( id, 0u ) - 1.0 ) * flowSlot.w;
-		// Lift over the hull ridge (S1 E.7); speed and rotation follow y0.
-		float yl = y0 + flowRidge( s, flowLane.y ) + flowDeposit( s, flowLane.y );
-		float r = R - yl;
-		float ct = cos( th );
-		float st = sin( th );
-		flowPos = vec3( flowLumen.z * s, R - r * ct, -r * st );
-		// Basis: vorticity axis w, wall normal n, flow direction f (w x n = f).
-		vec3 bw = flowLumen.z * vec3( 0.0, st, -ct );
-		vec3 bn = vec3( 0.0, ct, st );
-		vec3 bf = vec3( flowLumen.z, 0.0, 0.0 );
 		mat3 basis = mat3( bw, bn, bf );
 		mat3 body;
 		#if defined( FLOW_KIND_RED )
@@ -402,7 +606,7 @@ export const FLOW_VERTEX_MAIN = /* glsl */ `
 		#else
 		float flatY = ${FLAT_LANE_Y.white.toFixed(4)};
 		#endif
-		if ( y0 < flatY ) {
+		if ( flatTest < flatY ) {
 			// Lies flat on the wall and slides (S1 E.2): axis on the normal.
 			float psi = 6.2831853 * flowUnit( id, 1u );
 			float cp = cos( psi );
@@ -424,7 +628,6 @@ export const FLOW_VERTEX_MAIN = /* glsl */ `
 				1.0 - 2.0 * ( yy + zz ), 2.0 * ( xy + wz ), 2.0 * ( xz - wy ),
 				2.0 * ( xy - wz ), 1.0 - 2.0 * ( xx + zz ), 2.0 * ( yz + wx ),
 				2.0 * ( xz + wy ), 2.0 * ( yz - wx ), 1.0 - 2.0 * ( xx + yy ) );
-			float phi = 0.5 * ( 1.0 - 2.0 * y0 / D ) * flowG;
 			float cf = cos( phi );
 			float sf = sin( phi );
 			mat3 spin = mat3( 1.0, 0.0, 0.0, 0.0, cf, sf, 0.0, -sf, cf );
@@ -442,7 +645,6 @@ export const FLOW_VERTEX_MAIN = /* glsl */ `
 			: dmax - sqrt( ( 1.0 - u4 ) * ( dmax - dmin ) * ( dmax - dmode ) );
 		flowScale = dia / dmode;
 		// Bend and crease (S1 E.2): shape is a property of REAL time.
-		float gw = 1.0 - 2.0 * y0 / D;
 		float c = flowHull2.w;
 		float gDia = ${SHEAR_DIASTOLE.toFixed(1)} * gw * c;
 		float gSys = ${SHEAR_SYSTOLE.toFixed(1)} * gw * c;
@@ -465,7 +667,7 @@ export const FLOW_VERTEX_MAIN = /* glsl */ `
 		#endif
 		// No cell in front of or through the UI plates (J.10 ruling 7).
 		flowUiFade = flowUiScale( flowPos, flowUi2.w );
-		flowScale *= flowUiFade * flowShow;
+		flowScale *= flowUiFade * flowShow * flowShrink;
 	}
 `;
 
@@ -512,12 +714,16 @@ const BIO_MAIN_INCLUDE = '#include <bio_motion_vertex>';
  * Options: kind 'red' | 'platelet' | 'white'; size = extra size factor
  * (e.g. a lymphocyte drawn with a neutrophil geometry); deform = apply the
  * placeholder bend and crease (src/bio may instead read flowBend and
- * flowCreased, both set before its hook returns).
+ * flowCreased, both set before its hook returns); uniforms = a set from
+ * createFlowUniformSet() (Update 01: the cutaway and the lens have their
+ * own travel and mode; same program key, render review C3). Default: the
+ * shared `flowUniforms` of the artery scenes.
  */
 export function applyFlowMotion(
 	material,
-	{ kind = 'red', size = 1, deform = false } = {},
+	{ kind = 'red', size = 1, deform = false, uniforms = null } = {},
 ) {
+	const set = uniforms || flowUniforms;
 	const code = KIND[kind];
 	if (code === undefined)
 		throw new Error(`applyFlowMotion: unknown kind "${kind}"`);
@@ -532,7 +738,7 @@ export function applyFlowMotion(
 	material.onBeforeCompile = function onBeforeCompile(shader, renderer) {
 		if (previous) previous.call(this, shader, renderer);
 		for (const key of Object.keys(flowUniforms))
-			shader.uniforms[key] = flowUniforms[key];
+			shader.uniforms[key] = set[key] || flowUniforms[key];
 		shader.uniforms.flowSizeFactor = sizeUniform;
 		let vs = shader.vertexShader;
 		if (vs.includes(BIO_MAIN_INCLUDE) && vs.includes(BIO_PARS_INCLUDE)) {
@@ -564,7 +770,7 @@ export function applyFlowMotion(
 	material.customProgramCacheKey = function customProgramCacheKey() {
 		return `${previousKey ? previousKey.call(this) : ''}|flow-${kind}-${deform ? 1 : 0}`;
 	};
-	material.userData.flow = { kind, size, deform };
+	material.userData.flow = { kind, size, deform, uniforms: set, sizeUniform };
 	material.needsUpdate = true;
 	return material;
 }

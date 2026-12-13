@@ -165,6 +165,46 @@ export function getFogAmount(material) {
 	return u && typeof u.value === 'number' ? u.value : 1;
 }
 
+/**
+ * Fog for a HAND-WRITTEN ShaderMaterial (T-007 C4 / C1, the Update 01
+ * exhibits: the generalised `Bio_TreatmentModel`, the tools, the angio
+ * picture, `Bio_HeartModel`). Adds the fog uniforms (cloned from
+ * `UniformsLib.fog`: own `fogColor` / near / far / `uFogAmount` = 1, the
+ * two mix arrays shared by reference) to an EXISTING uniforms object, so
+ * uniforms the caller shares between materials stay shared (a
+ * `UniformsUtils.merge` would copy them). Build the material with
+ * `fog: true` and these four lines in its shaders:
+ *   vertex   pars:      #include <fog_pars_vertex>
+ *   vertex   end:       FOG_VERTEX_FROM_WORLD (when the shader has a world
+ *                       position `vec4 w`) or `#include <fog_vertex>`
+ *                       (when it has `vec4 mvPosition`)
+ *   fragment pars:      #include <fog_pars_fragment>
+ *   fragment after <colorspace_fragment>:   #include <fog_fragment>
+ * Must be done when the material is built, before the warm-up: `fog` and
+ * USE_FOG are in the program key (never toggled later).
+ * @param {Object<string, {value: *}>} uniforms the material's uniforms
+ * @returns {Object<string, {value: *}>} the same object
+ */
+export function addFogUniforms(uniforms) {
+	if (!installed)
+		console.error(
+			'[render] addFogUniforms before installFogChunks: the world-fade mix uniforms are missing (build materials after createRenderer)',
+		);
+	return Object.assign(
+		uniforms,
+		THREE.UniformsUtils.clone(THREE.UniformsLib.fog),
+	);
+}
+
+/** Vertex-shader line for shaders that compute a world position `w`
+ *  (`vec4 w = modelMatrix * vec4( p, 1.0 )`): the fog distance is the
+ *  view-space length, as `fog_vertex` gives from `mvPosition`. */
+export const FOG_VERTEX_FROM_WORLD = /* glsl */ `
+#ifdef USE_FOG
+	vFogPosition = ( viewMatrix * w ).xyz;
+#endif
+`;
+
 let installed = false;
 
 /** @returns {boolean} whether this module's patch is in place */

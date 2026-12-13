@@ -1,0 +1,41 @@
+T-012 art, hands kit part 2 (src/bio/hands-kit2.js; dev view ?dev=u02-art&art=handskit2; desktop headless Chrome 1280 x 800,
+2026-12-12 19:18 +0800, working tree on 9d845ef). Read from the page's own report() ([SHOT_READY] JSON) and from terser / gzip.
+
+PER PIECE (stats() of each factory)
+  createWallBlock          632 triangles, 1 draw   (M 3,000; 4 lining cells, 3 junctions; 0.30 x 0.18 x 0.04 m)
+  createHandWhiteCell     1300 triangles, 1 draw   (833 vertices; 33,320 B a CHANGED shape; +1 draw, 80 triangles while the call ring shows)
+  createDroplets(24)       384 triangles, 1 draw   (24 x 16; 204 B of positions a changed droplet, one upload a frame)
+  createMeasureMarks       170 triangles, 4 draws  (2 brackets, link, plate; size 0.05 m, digits 0.03 m, plate 0.116 x 0.051 m)
+  createTimeWheel         1593 triangles, 3 draws  (base with ticks and easel, disc with knob and pointer, age plate; 0.14 m across)
+  createPlateletChip       992 triangles, 1 draw   (556 vertices; 13,344 B a changed step of 40; 0.03 m across)
+
+A BEAT IN THE FRAME (arithmetic on the rows above)
+  H5: block + hand cell + droplets + call ring + 3 called cells = 7 draws, 6,296 triangles at the most
+  H6: time wheel + two mark sets                               = 11 draws, 1,933 triangles
+  H7: five chips on the tray                                   = 5 draws, 4,960 triangles
+
+PROGRAMS (report().programs of the sheet, 17 in all with the boot scene's cockpit and UI)
+  Bio_TreatmentModel x 1  (block, cell, droplets: one material instance of the block's; the program of route V's section and wall close-up)
+  Kit_HandsWorld x 1      (marks, wheel, chip, call ring: the first kit's world material)
+  Kit_HandsRest x 1       (the dev glove only)
+  => 0 programs added to a route V frame with hands=1; 0 textures added (memory.textures 4 on the sheet: the kit atlas and the boot scene's).
+
+THE SHEET (look=seat): kit draws 37, triangles 18,897; frame calls 40, triangles 18,975; buildMs 159 with kit2test=1 (the self-test's 3,606 poses included).
+
+BLOCK FRAME (metres; report().handsKit2.frame, .seams, .pass)
+  x0 -0.15, x1 0.15, liningY 0.147, liningBottomY 0.135, restY0 0.1305, deepY 0.0795, sheetY 0.0315, channelTopY 0.18, z 0, cellRadius 0.012, scale 0.003
+  seams -0.072, 0, 0.072
+  passY at fill 0: above 0.159, below 0.123; at fill 1 (radius 0.0351): above 0.1821, below 0.0999
+
+SELF-TEST (kit2test=1: the cell swept through the lining on a scratch block, 6 runs of 601 steps: fill 0 / 0.4 / 1 x squeeze 0 / 1)
+  NaN 0 of 3,606 steps; largest change of the body's silhouette area in one step 39.11 mm2 (fill 1, squeeze 1; the silhouette there is about 3,800 mm2: 1 %)
+  silhouette area mm2, least .. most on the way through: fill 0: 446 .. 656; fill 0.4: 1,359 .. 1,795; fill 1: 3,756 .. 4,849 (squeeze 0)
+  vertex writes: 0 for 100 moves of a free cell in the channel WITH a changing roll (it is turned as an object and lifted on the lining's surface by its position);
+                 0 for 100 moves of a free cell in the wall; 2,733 in the 3,606 passing steps (a write only when the quantised shape changed)
+
+BYTES (node_modules/.bin/terser --module -c -m, then gzip -9, each file on its own)
+  src/bio/hands-kit2.js             24,263 B minified, 10,046 B gzip
+  src/bio/hands-kit.js              23,398 B minified,  9,561 B gzip  (HEAD 9d845ef: 23,227 / 9,455: +171 / +106 for the `kitParts` export, the 24 px swatch grid and one swatch)
+  Only src/dev/scene-u02-art.js imports hands-kit2.js today: no route bundle changes until the hands chunk imports it. No perf run (battery discipline).
+
+FIRST KIT AFTER THE SWATCH GRID CHANGE (48 -> 24 px swatches, 13 of 48 used): frame 17, ?dev=u02-art&art=handskit look=seat: every part in its colour.

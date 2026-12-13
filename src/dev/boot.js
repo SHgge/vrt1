@@ -39,6 +39,8 @@ const XRINFO_TIMEOUT_MS = 30000;
 const SWEEP_MARGIN_MS = 20000;
 /** The `hello` report is one small POST to the server the page came from. */
 const HELLO_TIMEOUT_MS = 3000;
+/** A dev scene's own scripted run (`done`, src/dev/scene-blank.js) may take this long. */
+const DEV_SCENE_DONE_TIMEOUT_MS = 120000;
 
 /** Reference-space types the session granted, in order (measured by
  *  wrapping `XRSession.requestReferenceSpace`, not assumed). */
@@ -355,12 +357,20 @@ export async function bootDev({ globals, params, frameHooks, launch }) {
 		let sceneHooks = frameHooks;
 		// `dev=play&audit=1`: the audits that watch every frame of the run
 		// (src/dev/audit-run.js) start before the driver acts.
-		if (params.dev === 'play' && params.audit && globals.lesson) auditRun = startAuditRun(globals, frameHooks);
+		if (params.dev === 'play' && params.audit && globals.lesson)
+			auditRun = startAuditRun(globals, frameHooks);
 		// `qa=restart` / `qa=restart0` use the same hold of the driver for the
 		// menu-restart checks, without the captures.
 		const pq = params.query || {};
-		if (params.dev === 'play' && (pq.pages === '1' || pq.qa) && globals.lesson) {
-			pageCapture = startPageCapture(globals, frameHooks, { params, capture: pq.pages === '1' });
+		if (
+			params.dev === 'play' &&
+			(pq.pages === '1' || pq.qa) &&
+			globals.lesson
+		) {
+			pageCapture = startPageCapture(globals, frameHooks, {
+				params,
+				capture: pq.pages === '1',
+			});
 			sceneHooks = pageCapture.sceneHooks;
 		}
 		// Any other dev mode is a dev scene in its own file,
@@ -453,18 +463,30 @@ export async function bootDev({ globals, params, frameHooks, launch }) {
 		}
 	}
 
+	// A dev scene with a scripted run of its own is reported and captured
+	// after it (`done`: a promise; src/dev/scene-hands.js).
+	if (devScene && devScene.done)
+		await Promise.race([
+			devScene.done,
+			new Promise((resolve) => setTimeout(resolve, DEV_SCENE_DONE_TIMEOUT_MS)),
+		]);
+
 	const frames = Number.isFinite(params.frames)
 		? params.frames
 		: DEFAULT_READY_FRAMES;
 	await waitFrames(scene, frames);
 
 	// The playthrough enters the session itself (without xr=1).
-	if (params.xr || (params.dev === 'play' && renderer.xr.isPresenting)) report.xr = describeXR(globals);
+	if (params.xr || (params.dev === 'play' && renderer.xr.isPresenting))
+		report.xr = describeXR(globals);
 	if (fpsHud) {
 		// The read-out redraws twice per second: give it one more turn so
 		// the session lines are the ones reported and captured.
 		await new Promise((resolve) => setTimeout(resolve, 700));
 		report.fps = { lines: fpsHud.lines, fits: fpsHud.fits };
+		// Motion windows with their V-R6 / AP-3 verdicts (emulator: INFO).
+		const windows = fpsHud.windowsNow();
+		if (windows.length) report.fps.windows = windows;
 		// Present only after a report to the Mac was attempted (10 s into
 		// the session): a normal capture is over before that.
 		if (fpsHud.reports) report.fps.reports = fpsHud.reports;
@@ -532,7 +554,12 @@ export async function bootDev({ globals, params, frameHooks, launch }) {
 		const audit = runAudit(globals, {
 			view: report.view ? report.view.name : null,
 			xr: report.xr || null,
-			run: auditRun ? auditRun.finish() : null,
+			// A dev scene may bring rows of its own (`auditRows`).
+			run: auditRun
+				? auditRun.finish()
+				: devScene && typeof devScene.auditRows === 'function'
+					? devScene.auditRows()
+					: null,
 		});
 		console.log(`[AUDIT] ${JSON.stringify(audit)}`);
 	}

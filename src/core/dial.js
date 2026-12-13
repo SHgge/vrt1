@@ -84,6 +84,21 @@ const CANVAS = 256;
 const POINTER_TRAVEL_S = 0.15;
 const LOCK_AFTER_FADE_S = 1.2;
 const MARK_ARC_DEG = 100;
+/** Line width of the next-mark ring (0.18 degree at 1.25 m). */
+const RING_LINE_M = 0.0039;
+
+/**
+ * Face geometry for face drawers that must lay out their own marks (the
+ * age dial's label spacing, src/core/time-dials.js): canvas size, the mark
+ * radius in canvas px, metres per canvas px, and the ring's line width in
+ * metres (the ring of radius r reaches r + RING_LINE_M).
+ */
+export const DIAL_FACE = Object.freeze({
+	canvasPx: CANVAS,
+	markRadiusPx: CANVAS * 0.42 * 0.78,
+	metresPerPx: spanMetres(FACE_DEG, SHELL_RADIUS) / CANVAS,
+	ringLineM: RING_LINE_M,
+});
 
 function defaultFace(ctx, layout) {
 	const { centre, radius, marks } = layout;
@@ -108,6 +123,8 @@ export const SKIP_SOURCE = Object.freeze({ kind: 'skip', hand: null, controller:
  *   interactions: import('./interactions.js').InteractionSystem,
  *   side?: 1 | -1,              // +1 right (default; writing hand right), -1 left
  *   marks?: number,             // 3 to 5 (UI-68); 5 for the magnification dial
+ *                               // (the U01 age dial has 6: its own label
+ *                               // spacing in src/core/time-dials.js)
  *   markAngles?: number[],      // mark angles in degrees, clockwise from up
  *                               // (default: spread over +-100 degrees)
  *   id?: string,                // target id (default 'dial')
@@ -151,7 +168,7 @@ export function createMagDial({
 	canvas.width = canvas.height = CANVAS;
 	const centre = CANVAS / 2;
 	const radius = CANVAS * 0.42;
-	const markRadius = radius * 0.78;
+	const markRadius = DIAL_FACE.markRadiusPx;
 	const layout = {
 		size: CANVAS,
 		centre,
@@ -197,7 +214,7 @@ export function createMagDial({
 	group.add(pointer);
 	// Next-mark ring (line 0.18 degree = 3.9 mm).
 	const ringR = ringRadius;
-	const ring = new THREE.Mesh(new THREE.RingGeometry(ringR, ringR + 0.0039, 28), cyan);
+	const ring = new THREE.Mesh(new THREE.RingGeometry(ringR, ringR + RING_LINE_M, 28), cyan);
 	ring.name = `${name}_NextMark`;
 	group.add(ring);
 

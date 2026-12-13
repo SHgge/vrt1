@@ -143,16 +143,28 @@ const PREVIEW_NAMES = [
 	'Device_AngioScreen',
 ];
 
+/**
+ * Route V (`preview=1&u02=1`, T-008): the preview chunk of Scenes 2-5 is not
+ * loaded; the names the route V audits and lookups use instead (UI-168
+ * `UI_Far`, the body room, the side layout, the badge, the cutaway world).
+ */
+const U02_NAMES = ['UI_Far', 'U02_World', 'Room_U02', 'Room_Logo', 'Body_Root', 'Body_Model', 'Body_Skin', 'Body_Heart', 'U02_CutawayWorld', 'UI_SideCard', 'UI_LabelStrip_Side', 'Cockpit_Badge', 'Cockpit_Monitor'];
+
+function isU02Location() {
+	return typeof location !== 'undefined' && /[?&]preview=1(&|$)/.test(location.search) && /[?&]u02=1(&|$)/.test(location.search);
+}
+
 function assertNamedObjects(scene) {
-	const preview = !!scene.getObjectByName('Artery_Root2') || /[?&]preview=1/.test(typeof location !== 'undefined' ? location.search : '');
-	const names = preview ? [...REQUIRED_NAMES, ...PREVIEW_NAMES] : REQUIRED_NAMES;
+	const u02 = isU02Location();
+	const preview = !u02 && (!!scene.getObjectByName('Artery_Root2') || /[?&]preview=1/.test(typeof location !== 'undefined' ? location.search : ''));
+	const names = u02 ? [...REQUIRED_NAMES, ...U02_NAMES] : preview ? [...REQUIRED_NAMES, ...PREVIEW_NAMES] : REQUIRED_NAMES;
 	const missing = names.filter((name) => !scene.getObjectByName(name));
 	return {
 		id: 'named-objects',
 		pass: missing.length === 0,
 		detail: missing.length
 			? `missing: ${missing.join(', ')}`
-			: `${names.length} names found${preview ? ' (with the preview names of Scenes 2-5)' : ''}`,
+			: `${names.length} names found${preview ? ' (with the preview names of Scenes 2-5)' : u02 ? ' (with the route V names)' : ''}`,
 	};
 }
 
@@ -264,7 +276,12 @@ function assertUiWithinView(scene) {
 		seen.push(
 			`${panel.name} ${distance.toFixed(2)} m, ${angle.toFixed(1)} deg`,
 		);
-		if (angle > MAX_VIEW_ANGLE_DEG)
+		// Route V (UI-161): the teacher mark stands beside the split bar at
+		// yaw -32, elevation -21.5 (37.9 degrees off-axis) by decision; it is
+		// the teacher's mark, never read or pressed by the student.
+		const teacherMarkV = panel.name === 'UI_TeacherMark' && isU02Location();
+		if (angle > MAX_VIEW_ANGLE_DEG && teacherMarkV) seen[seen.length - 1] += ' (route V teacher mark, UI-161: allowed)';
+		else if (angle > MAX_VIEW_ANGLE_DEG)
 			problems.push(
 				`${panel.name} is ${angle.toFixed(1)} deg off the forward axis`,
 			);

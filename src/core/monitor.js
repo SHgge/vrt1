@@ -51,12 +51,27 @@
  *   on (S3-05: "the flow bar falls to zero while the needle goes on
  *   beating").
  *
+ * Route V (Update 02, UI-157, J.17 ruling 5): `readout: 'ecg'` builds the
+ * ECG-like trace of src/core/ecg-trace.js (`Cockpit_Ecg`) in the upper part
+ * of the face INSTEAD of the needle (no `Cockpit_HeartGauge`, no needle
+ * ticks); the flow bar stays below it. The trace takes the same reading
+ * material, so the LIVE / PAUSED drawing, the 0.25 s colour ramp and the
+ * pause mark apply to it unchanged: PAUSED = frozen and dimmed, never
+ * cleared. It is shown only where the lesson says (`setEcgVisible`: body
+ * and heart views L0-L2; absent in rides, at the wall, on the cutaway, in
+ * the clot replay, in the reopened and scar views) and `setEcgState`
+ * ('normal' | 'raisedST', the latter in the blocked state only).
+ *
  * API:
- *   createMonitor({ side }) -> { group, update(delta), setFlowNoReading(on),
+ *   createMonitor({ side, readout, ecgSource, createEcg }) -> { group, update(delta), setFlowNoReading(on),
  *     setFlowStoryZero(on), setFlowStory(value, seconds, { from }) ->
  *     Promise<boolean>, flowStory (getter), status() }
  *   side: -1 left (default: the read-out side when the writing hand is
- *   right), +1 right.
+ *   right), +1 right. readout: 'needle' (default, Update 01) | 'ecg'
+ *   (route V). ecgSource: optional () => { live, beatIndex, sinceBeat,
+ *   period } (default: the audio engine's reading, as the needle).
+ *   With 'ecg' the handle also has setEcgVisible(on), setEcgState(state,
+ *   { immediate }) and `ecg` (the trace handle).
  */
 import * as THREE from 'three';
 
@@ -120,7 +135,8 @@ function dashedOutline(w, h, x, y, z) {
 	return parts;
 }
 
-export function createMonitor({ side = -1 } = {}) {
+export function createMonitor({ side = -1, readout = 'needle', ecgSource = null, createEcg = null } = {}) {
+	const useEcg = readout === 'ecg';
 	const w = spanMetres(8, SHELL_RADIUS);
 	const h = spanMetres(8.5, SHELL_RADIUS);
 	const group = new THREE.Group();
@@ -164,7 +180,7 @@ export function createMonitor({ side = -1 } = {}) {
 	const fw = w * 0.7;
 	const fh = h * 0.13;
 	const fy = -h * 0.3;
-	const staticParts = [...ticks, ...outline(fw, fh, 0, fy, 0.002)];
+	const staticParts = [...(useEcg ? [] : ticks), ...outline(fw, fh, 0, fy, 0.002)];
 	for (const g of staticParts) {
 		for (const n of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(n)) g.deleteAttribute(n);
 	}
@@ -179,7 +195,14 @@ export function createMonitor({ side = -1 } = {}) {
 	needle.position.copy(pivot);
 	needle.position.z = 0.004;
 	heart.add(needle);
-	group.add(heart);
+	if (!useEcg) group.add(heart);
+	// Route V: the ECG trace in the upper part of the face (UI-157).
+	// T-009 (render, PERF_BUDGET D.8): the trace module (and the sim's ECG
+	// template it pulls) comes from the u02 chunk as `createEcg`
+	// (src/core/ecg-trace.js `createMonitorEcg`), never from the main chunk.
+	if (useEcg && !createEcg) console.warn('[core] monitor: readout "ecg" without createEcg: no trace drawn');
+	const ecg = useEcg && createEcg ? createEcg({ material: readingMat, source: ecgSource || ((out) => getMonitorReading(out)) }) : null;
+	if (ecg) group.add(ecg.group);
 
 	const innerW = fw - 4 * LINE;
 	const fillGeo = new THREE.PlaneGeometry(innerW, fh - 4 * LINE);
@@ -262,7 +285,7 @@ export function createMonitor({ side = -1 } = {}) {
 	setNeedle(0);
 	setFlow(DEFAULT_FLOW);
 
-	return {
+	const handle = {
 		group,
 		/** Once per frame (after the audio engine's update). */
 		update(delta) {
@@ -277,6 +300,7 @@ export function createMonitor({ side = -1 } = {}) {
 			drawing = live ? 'LIVE' : 'PAUSED';
 			if (!live) return; // PAUSED: readings frozen where they were
 			stepStory(delta);
+			if (ecg) ecg.update(delta);
 			const r = getMonitorReading(scratch);
 			if (r.live) {
 				engineDriven = true;
@@ -344,7 +368,16 @@ export function createMonitor({ side = -1 } = {}) {
 				needleAngleDeg: Math.round((lastNeedleAngle / DEG) * 10) / 10,
 				flow: Math.round(flowValue * 1000) / 1000,
 				pauseMark: pause.visible,
+				readout,
+				ecg: ecg ? ecg.status() : null,
 			};
 		},
 	};
+	if (ecg) {
+		handle.ecg = ecg;
+		handle.setEcgVisible = (on) => ecg.setVisible(on);
+		handle.setEcgState = (state, opts) => ecg.setState(state, opts);
+		handle.setEcgStLevel = (level) => ecg.setStLevel(level);
+	}
+	return handle;
 }

@@ -26,11 +26,13 @@
  */
 import {
 	BED,
+	DRIFT,
 	FAR,
 	LIMITER,
 	MASTER_HP,
 	PAD,
 	PANNER,
+	POD_STAGE,
 	POOLS,
 	ROOM_LP,
 	VOICE_QUEUE,
@@ -123,7 +125,8 @@ export function buildGraph(ctx, options = {}) {
 
 	// ── Buses (5) and the scene stage (2) ──────────────────────────
 	const stageGain = gain(1);
-	const stageLp = biquad('lowpass', 18000);
+	// T-009: the stage's low-pass closes to POD_STAGE.hz in the pod (L4).
+	const stageLp = biquad('lowpass', POD_STAGE.open, POD_STAGE.q);
 	stageGain.connect(stageLp);
 	stageLp.connect(appVolume);
 	const buses = {
@@ -147,8 +150,9 @@ export function buildGraph(ctx, options = {}) {
 		const p = count(ctx.createBufferSource());
 		p.buffer = buffer;
 		p.loop = true;
-		// Different speeds and offsets give two decorrelated channels.
-		p.playbackRate.value = i === 0 ? 1 : 0.917;
+		// Different speeds and offsets give two decorrelated channels; the
+		// core lets both drift slowly around them (T-009, DRIFT).
+		p.playbackRate.value = DRIFT.rates[i];
 		p.connect(merger, 0, i);
 		players.push(p);
 	}
@@ -350,6 +354,7 @@ export function buildGraph(ctx, options = {}) {
 		stage: { gain: stageGain, lp: stageLp },
 		buses,
 		noise,
+		players,
 		room: { lp: roomLp, gain: roomGain },
 		bed: { lp: bedLp, hp: bedHp, gain: bedGain, mods: bedMods },
 		far,

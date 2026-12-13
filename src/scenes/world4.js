@@ -36,22 +36,30 @@
  * `branch-lad` / `branch-lcx`). With an older picture without the right
  * coronary artery only the LAD / circumflex fork is offered.
  *
- * Glass: src/bio's Scene 4 materials are not fogged, so neither the world
- * fade nor the calm glass (both mixes inside the fog code) would reach
- * them. `Device_Scene4Glass`, an inside-out sphere at 1.5 m round E
- * (between the UI shell and the picture), applies the same mix over them
- * from the shared WORLD_MIX_UNIFORMS. Visible only while a mix is above 0.
+ * Fog (render B1 condition C4): the model, the tools and the picture are
+ * fogged by src/bio, so the world fade and the calm glass reach them; the
+ * picture's overlay (unfogged UI) hides in the first frame of any world
+ * fade, like a callout.
+ *
+ * Update 01 (`u01` parts given; D-024 item 3, SCENES U.4): Scene 4 stands
+ * in the model room on the cutaway at 40x. The 100x model is not shown;
+ * `setModel` sets the cutaway's state (wire, balloon, stent; restored
+ * after the contrast run); "one exhibit at a time" shows the picture or
+ * the cutaway. The 40x tool meshes (wire, balloon) are art work still
+ * owed (src/bio); the cutaway already draws the opened lumen, the pressed
+ * plaque and the struts.
  */
 import * as THREE from 'three';
-
 import { BALLOON, createCatheterControls, createScreenTargets } from '../core/catheter.js';
 import { EYE_Y, SHELL_RADIUS_FAR, placeOnShell } from '../core/layout.js';
 import { WEIGHT_TEXT, fontCss, fontReady } from '../ui/font.js';
+import { WORLD_MIX_UNIFORMS, isWorldFadeRunning } from '../core/fade.js';
 import { enterAudioScene, playCue, setBedAnchor, setToolAnchor, setToolGauge, startTool, stopTool } from '../audio/engine.js';
 import { fill, groupDigits, lines } from '../lesson/strings.js';
 import { COLORS } from '../ui/text.js';
-import { WORLD_MIX_UNIFORMS } from '../core/fade.js';
+import { ROOM_FOG } from '../render/environment.js';
 import { createCallout } from '../ui/callout.js';
+import { createCutawayTools } from '../bio/cutaway-tools.js';
 import { createTreatmentWorld } from '../bio/treatment.js';
 import { fadeSwap } from './world2.js';
 import { twoFigures } from './strip-values.js';
@@ -78,7 +86,6 @@ const STRIP_DEG = 1.4;
 const BODY_DEG = 1.6;
 /** Room of the treatment (ART F Scene 4: dim, neutral; scene0 ROOM_FOG). */
 const ROOM_BACKGROUND = 0x1e2226;
-const ROOM_FOG = { near: 60, far: 120 };
 /** Height of the cut model's axis at 3.1 m (see createWorld4). */
 const MODEL_Y = 1.4;
 /** The model's callout: centre 13.5 degrees above E, so its drawn plate
@@ -99,51 +106,6 @@ function angioForks(targets) {
 	if (ids.has('branch-rca') && ids.has('branch-left')) forks.push({ branches: ['branch-left', 'branch-rca'], correct: 'branch-left', wrong: { 'branch-rca': 'rca' } });
 	if (ids.has('branch-lcx')) forks.push({ branches: ['branch-lad', 'branch-lcx'], correct: 'branch-lad', wrong: { 'branch-lcx': 'lcx' } });
 	return forks;
-}
-
-/** Inside-out sphere that applies the world fade and calm glass mix over
- *  the unfogged Scene 4 exhibits (file header). */
-function createExhibitGlass() {
-	const material = new THREE.ShaderMaterial({
-		name: 'Scene4_ExhibitGlass',
-		uniforms: {
-			uWorldFade: WORLD_MIX_UNIFORMS.uWorldFade,
-			uWorldFadeColor: WORLD_MIX_UNIFORMS.uWorldFadeColor,
-			uCalmGlass: WORLD_MIX_UNIFORMS.uCalmGlass,
-			uCalmGlassColor: WORLD_MIX_UNIFORMS.uCalmGlassColor,
-		},
-		vertexShader: /* glsl */ `
-			void main() {
-				gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
-			}
-		`,
-		fragmentShader: /* glsl */ `
-			uniform float uWorldFade;
-			uniform vec3 uWorldFadeColor;
-			uniform float uCalmGlass;
-			uniform vec3 uCalmGlassColor;
-			void main() {
-				float f = clamp( uWorldFade, 0.0, 1.0 );
-				float g = clamp( uCalmGlass, 0.0, 1.0 );
-				float a = 1.0 - ( 1.0 - f ) * ( 1.0 - g );
-				vec3 c = ( uWorldFadeColor * f * ( 1.0 - g ) + uCalmGlassColor * g ) / max( a, 1e-4 );
-				gl_FragColor = vec4( c, a );
-				#include <colorspace_fragment>
-			}
-		`,
-		side: THREE.BackSide,
-		transparent: true,
-		depthWrite: false,
-		toneMapped: false,
-		fog: false,
-	});
-	const mesh = new THREE.Mesh(new THREE.SphereGeometry(1.5, 32, 16), material);
-	mesh.name = 'Device_Scene4Glass';
-	mesh.position.set(0, EYE_Y, 0);
-	mesh.renderOrder = 80;
-	mesh.frustumCulled = false;
-	mesh.visible = false;
-	return mesh;
 }
 
 /**
@@ -258,13 +220,24 @@ function createAngioOverlay({ widthM, pmag, fieldM }) {
 /**
  * @param {{ stage: object, interactions: object, world1: object }} o
  */
-export function createWorld4({ stage, interactions, world1 }) {
+export function createWorld4({ stage, interactions, world1, u01 = null }) {
 	const scene = stage.scene;
 	const root = new THREE.Group();
 	root.name = 'Device_Root4';
 	root.visible = false;
 
 	const tw = createTreatmentWorld({ angio: { widthM: ANGIO_WIDTH_M, fieldM: ANGIO_FIELD_M } });
+	// U01 (api-bio 8.3): the wire and the balloon at the cutaway's 40x, in
+	// its Model_Root (they hide with it); the lesson's setState owns the
+	// model's opening (driveModel false), the tools follow it.
+	const tools40 = u01 && u01.cutaway.model ? createCutawayTools({ cutaway: u01.cutaway.model, toolMaterial: tw.wire.material }) : null;
+	/** The 40x tools' stage; they follow the catheter only while in use
+	 *  (after 'restored' the wire is out and stays out, Scene 5 too). */
+	let toolStage = 'blocked';
+	const setToolStage = (st) => {
+		toolStage = st;
+		if (tools40) tools40.setStage(st);
+	};
 	const pose = tw.group.userData.suggestedPose.position;
 	tw.group.position.fromArray(pose);
 	// Raised from bio's suggested 1.15 m so that the whole cut (about 3.7
@@ -283,8 +256,6 @@ export function createWorld4({ stage, interactions, world1 }) {
 	tw.angio.mesh.add(overlay.mesh);
 	root.add(angioFrame);
 
-	const glass = createExhibitGlass();
-	root.add(glass);
 
 	// ── Catheter controls and the screen targets ─────────────────────────
 	const forks = angioForks(tw.angio.targets);
@@ -395,15 +366,33 @@ export function createWorld4({ stage, interactions, world1 }) {
 
 	// ── Exhibit in front (file header) ───────────────────────────────────
 	let exhibit = 'screen';
-	/** 'screen' | 'model' | 'none' (Scene 5: the room still and empty). */
+	/** 'screen' | 'model' | 'none' (Scene 5: the room still and empty) |
+	 *  'hearts' (U01, S4-06 / S4-10 at the hearts: neither the picture nor
+	 *  the cutaway in front of them; QA m-7). */
+	/** U01 cutaway states for the treatment stages (`setModel`). */
+	const CUT_OF = { blocked: 'blocked', wire: 'wire', balloon: 'balloon', stent: 'stent' };
 	function applyExhibit(which) {
 		exhibit = which;
-		tw.group.visible = which === 'model';
 		angioFrame.visible = which === 'screen';
+		if (u01) {
+			// The cutaway is the model (D-024 item 3); 'none' (Scene 5)
+			// leaves the cutaway in the room.
+			tw.group.visible = false;
+			u01.cutaway.show(which !== 'screen' && which !== 'hearts');
+			modelCallout.show(false);
+			return;
+		}
+		tw.group.visible = which === 'model';
 		modelCallout.show(which === 'model' && !calm);
 	}
 	let calm = false;
-	applyExhibit('screen');
+	// At build time only the T-006 exhibits: the U01 cutaway belongs to the
+	// room until Scene 4 shows (it must stay in view in Scenes 0-3).
+	if (u01) {
+		exhibit = 'screen';
+		tw.group.visible = false;
+		modelCallout.show(false);
+	} else applyExhibit('screen');
 
 	let showOn = false;
 	let stageName = 'blocked';
@@ -424,6 +413,25 @@ export function createWorld4({ stage, interactions, world1 }) {
 			if (!on) {
 				root.visible = false;
 				return Promise.resolve();
+			}
+			if (u01) {
+				// In the model room: C2-01 swaps behind its OPAQUE glass (no
+				// fade of its own, UI-13); routes without C2-01 come back to
+				// the room with one world fade.
+				const setUp = () => {
+					tw.showBlocked();
+					u01.cutaway.setState('blocked');
+					applyExhibit('screen');
+					root.visible = true;
+				};
+				const covered = WORLD_MIX_UNIFORMS.uCalmGlass.value >= 1;
+				return (covered ? u01.room.swapBehindGlass({ model: 'blocked', patient: 'c', step: 'S4-01', onSwap: setUp }) : u01.room.backToModel('S4-01', { model: 'blocked', patient: 'c', onSwap: setUp }))
+					.then(() => {
+						tw.showBlocked();
+						u01.cutaway.setState('blocked');
+						applyExhibit('screen');
+						root.visible = true;
+					});
 			}
 			enterAudioScene(4);
 			setBedAnchor(tw.group);
@@ -470,8 +478,20 @@ export function createWorld4({ stage, interactions, world1 }) {
 		setModel(st) {
 			stageName = st;
 			tw.setModel(st);
+			if (u01) u01.cutaway.setState(CUT_OF[st] || 'blocked');
+			setToolStage(CUT_OF[st] || 'blocked');
 		},
-		fillContrast: () => tw.fillContrast(1.5),
+		fillContrast: () => {
+			if (u01) {
+				// Flow back with the deposit still in the wall (U.4 states).
+				u01.cutaway.setState('restored');
+				u01.cutaway.flowReturn();
+				setToolStage('restored');
+			}
+			return tw.fillContrast(1.5);
+		},
+		/** U01: the room's parts (S4-06 at the hearts). */
+		u01,
 		get state() {
 			return {
 				exhibit,
@@ -497,6 +517,7 @@ export function createWorld4({ stage, interactions, world1 }) {
 			catheter.button.tick(t);
 			screen.tick(t);
 			tw.update(calm ? 0 : delta, stageName === 'blocked' ? null : catheter);
+			if (tools40 && (toolStage === 'wire' || toolStage === 'balloon' || toolStage === 'stent')) tools40.update(catheter);
 			// The tool loops follow the gauge (pitch, the fifth in the band).
 			const m = catheter.mode;
 			if (m === 'inflate' || m === 'stent') {
@@ -506,8 +527,9 @@ export function createWorld4({ stage, interactions, world1 }) {
 					setToolGauge(p, p >= BALLOON.band[0] && p <= BALLOON.band[1]);
 				}
 			}
-			const u = WORLD_MIX_UNIFORMS;
-			glass.visible = u.uWorldFade.value > 0.001 || u.uCalmGlass.value > 0.001;
+			// The overlay is unfogged UI: hidden in the first frame of any
+			// world fade (render 4.2 item 2).
+			overlay.mesh.visible = !isWorldFadeRunning();
 		},
 	};
 

@@ -8,9 +8,14 @@
  *   - rendered levels of the main states against SOUND_LIST C.2
  *     (the kernel of QA-SND-1; a scripted full playthrough comes later).
  */
-import { REF_DBFS, gainToDb } from './mix.js';
+import { BODY_FLOW, REF_DBFS, RIDE_PLAN, gainToDb } from './mix.js';
+import { buildAudioStats } from './stats.js';
 import { buildGraph } from './graph.js';
 import { createAudioCore } from './core.js';
+import { setAudioStatsBuilder } from './engine.js';
+
+// T-009: the engine's dev read-out lives in stats.js (dev chunks only).
+setAudioStatsBuilder(buildAudioStats);
 
 const RATE = 48000;
 
@@ -29,27 +34,64 @@ export function countNodesPerCut() {
  * A scenario: a list of [clockTime, (core) => void] steps, rendered for
  * `seconds`; measured from `from` to the end.
  */
-async function render(cut, seconds, steps, from, windows) {
+async function render(cut, seconds, steps, from, windows, perPump) {
+	const { buf, maxEvents } = await renderRaw(cut, seconds, steps, perPump);
+	if (!windows) return measure(buf, from, seconds);
+	const out = { maxEventsPerPump: maxEvents };
+	for (const [name, a, b] of windows) out[name] = measure(buf, a, b);
+	return out;
+}
+
+/**
+ * The rendered buffer of a scenario and the most events of one pump.
+ * T-009: the core is driven INSIDE the render, every 10 ms on a 128-frame
+ * quantum (OfflineAudioContext.suspend / resume), as the realtime engine
+ * drives it: a node property set mid-run (a filter's TYPE: the tool chain's
+ * band-pass for a tool or the wash, its low-pass for the cutaway's flow; the
+ * far chain's low-pass for the body's flow) takes effect at its own time.
+ * Scheduled all before startRendering() (until 2026-12-10), the LAST type set
+ * held for the whole render, and the writes never met the render's "now".
+ */
+async function renderRaw(cut, seconds, steps, perPump) {
 	const ctx = new OfflineAudioContext(2, Math.ceil(seconds * RATE), RATE);
 	const g = buildGraph(ctx, { cut, keepNoise: true });
 	const core = createAudioCore(g);
+	const Q = 128 / RATE;
 	let k = 0;
 	let maxEvents = 0;
-	for (let c = 0; c <= seconds; c += 0.01) {
+	let failed = null;
+	const tick = (c) => {
 		core.setClock(c, 0, true);
-		while (k < steps.length && steps[k][0] <= c) {
+		while (k < steps.length && steps[k][0] <= c + 1e-6) {
 			steps[k][1](core);
 			k++;
 		}
 		// The real frame budget (64), so deferral is exercised too.
 		const n = core.pump(c, 0, true, 64);
 		if (n > maxEvents) maxEvents = n;
+		// Update 01: the heartbeat's place (the engine calls this per frame).
+		core.updatePlace();
+		if (perPump) perPump(core);
+	};
+	tick(0);
+	let last = 0;
+	for (let c = 0.01; c < seconds - 0.005; c += 0.01) {
+		const q = Math.round(c / Q) * Q;
+		if (q <= last || q >= seconds) continue;
+		last = q;
+		ctx.suspend(q).then(() => {
+			try {
+				if (!failed) tick(q);
+			} catch (err) {
+				failed = err;
+			} finally {
+				ctx.resume();
+			}
+		});
 	}
 	const buf = await ctx.startRendering();
-	if (!windows) return measure(buf, from, seconds);
-	const out = { maxEventsPerPump: maxEvents };
-	for (const [name, a, b] of windows) out[name] = measure(buf, a, b);
-	return out;
+	if (failed) throw failed;
+	return { buf, maxEvents };
 }
 
 function measure(buf, from, to) {
@@ -313,4 +355,357 @@ export async function measurePhase3(cut = 0) {
 		],
 	);
 	return out;
+}
+
+/**
+ * Update 01 (SOUND_LIST part I, QA-SND-7): every new one-shot alone, with
+ * SND-UI-RETRY as the yardstick of the same measure (its design level is
+ * -5); the stand heartbeat against the cockpit's ROOM state (both -8); the
+ * window air alone (-22); the cutaway's flow at `speed` 1 and 2 through the
+ * lens (2 must not be louder than 1 + 0.5 dB); the block, the return with
+ * its pad, a second return (no pad: once per lesson); a stairs run (beat
+ * indices, periods and the events per pump).
+ */
+export async function measureU01(cut = 0) {
+	const sheet = [
+		['SND-UI-RETRY', null],
+		['SND-BUILD-NOTYET', null],
+		['SND-BUILD-PLACE', 1],
+		['SND-BUILD-PLACE', 7],
+		['SND-LENS-OPEN', null],
+		['SND-LENS-CLOSE', null],
+		['SND-ROOM-DOCK', 'mark'],
+		['SND-ROOM-UNDOCK', 'mark'],
+	];
+	const W = 1.2;
+	// Window 0 is a warm-up (the first cue of a render read 1.5 dB low).
+	const steps = sheet.map(([id, v], i) => [(i + 1) * W + 0.05, (c) => c.trigger(id, v, 0, 1, 1)]);
+	const windows = sheet.map(([id, v], i) => [
+		v === null ? id : `${id}:${v}`,
+		(i + 1) * W,
+		(i + 2) * W,
+	]);
+	const out = { cuesU01: await render(cut, (sheet.length + 1) * W, steps, 0, windows) };
+	out.heartRoomMonitor = await render(cut, 4.2, [[0, (c) => c.setHeart('ROOM')]], 0, [['beats', 2.0, 4.2]]);
+	out.heartStand = await render(
+		cut,
+		4.2,
+		[[0, (c) => c.enterRoom({ heart: true, modelFlow: 0 })]],
+		0,
+		[['beats', 2.0, 4.2]],
+	);
+	out.roomAir = await render(
+		cut,
+		5,
+		[[0, (c) => c.enterRoom({ heart: false, modelFlow: 0 })]],
+		0,
+		[['air', 2.5, 5]],
+	);
+	out.roomTone = await render(
+		cut,
+		4,
+		[
+			[0, (c) => c.startSession()],
+			[0, (c) => c.enterRoom({ heart: false, modelFlow: 0 })],
+		],
+		0,
+		[['toneAndAir', 2.5, 4]],
+	);
+	const lens = (speed) =>
+		render(
+			cut,
+			4,
+			[
+				[0, (c) => c.enterRoom({ heart: false, modelFlow: 1 })],
+				[0.6, (c) => c.lensChange(true, 1, speed)],
+			],
+			0,
+			[['flow', 2.0, 4]],
+		);
+	out.modelFlowWhole = await render(
+		cut,
+		3,
+		[[0, (c) => c.enterRoom({ heart: false, modelFlow: 1 })]],
+		0,
+		[['flow', 1.2, 3]],
+	);
+	out.modelFlowLensSpeed1 = await lens(1);
+	out.modelFlowLensSpeed2 = await lens(2);
+	out.modelFlowLensSpeed2.speed2MinusSpeed1Db =
+		Math.round(
+			(out.modelFlowLensSpeed2.flow.rmsDbfs - out.modelFlowLensSpeed1.flow.rmsDbfs) * 10,
+		) / 10;
+	let padPlays = 0;
+	let padSkipped = 0;
+	out.modelBlockReturn = await render(
+		cut,
+		24,
+		[
+			[0, (c) => c.enterRoom({ heart: false, modelFlow: 1 })],
+			[1.5, (c) => c.modelBlock({})],
+			[6, (c) => c.modelReturn({})],
+			[19, (c) => c.modelReturn({})],
+			[
+				23.9,
+				(c) => {
+					padPlays = c.stats.padPlays;
+					padSkipped = c.stats.padSkippedOnce;
+				},
+			],
+		],
+		0,
+		[
+			['flowBefore', 0.6, 1.5],
+			['blockFirst2s', 1.5, 3.5],
+			['blocked', 4.8, 5.9],
+			['b4.0', 4.0, 4.5],
+			['b4.5', 4.5, 5.0],
+			['b5.0', 5.0, 5.5],
+			['b5.5', 5.5, 6.0],
+			['returnRise', 6, 9],
+			['returnWithPad', 9, 13],
+			['afterPad', 16, 18.9],
+			['secondReturnNoPad', 22, 24],
+		],
+	);
+	// The block alone in half-second windows (the closing's shape).
+	const probe = [];
+	for (let k = 0; k < 14; k++) probe.push([`t${(k * 0.5).toFixed(1)}`, k * 0.5, k * 0.5 + 0.5]);
+	out.modelBlockShape = await render(
+		cut,
+		7,
+		[
+			[0, (c) => c.enterRoom({ heart: false, modelFlow: 1 })],
+			[1.5, (c) => c.modelBlock({})],
+		],
+		0,
+		probe,
+	);
+	out.modelBlockReturn.padPlays = padPlays;
+	out.modelBlockReturn.padSkippedOnce = padSkipped;
+	// A stairs run on the beat clock: up 8 beats, hold 2 s, down 12.
+	const ring = new Map();
+	let core = null;
+	const r = await render(
+		cut,
+		22,
+		[
+			[
+				0,
+				(c) => {
+					core = c;
+					c.enterRoom({ heart: true, modelFlow: 1 });
+				},
+			],
+			[1, (c) => c.setStairs(true, 2)],
+		],
+		0,
+		[['whole', 0, 22]],
+		(c) => {
+			for (let k = 0; k < c.ringLen(); k++) {
+				const i = (c.ringHead() + k) % c.ringTime.length;
+				ring.set(c.ringIndex[i], [c.ringTime[i], c.ringPeriod[i], c.ringDub[i]]);
+			}
+		},
+	);
+	const idx = [...ring.keys()].sort((a, b) => a - b);
+	let consecutive = true;
+	let periodIsInterval = true;
+	for (let i = 1; i < idx.length; i++) {
+		if (idx[i] !== idx[i - 1] + 1) consecutive = false;
+		const [t0, p0] = ring.get(idx[i - 1]);
+		const [t1] = ring.get(idx[i]);
+		if (Math.abs(t1 - t0 - p0) > 1e-6) periodIsInterval = false;
+	}
+	const rates = idx.map((i) => Math.round((600 / ring.get(i)[1])) / 10);
+	const dubs = idx.map((i) => Math.round(ring.get(i)[2] * 1000));
+	out.stairs = {
+		maxEventsPerPump: r.maxEventsPerPump,
+		beats: idx.length,
+		consecutive,
+		periodIsInterval,
+		maxRate: Math.max(...rates),
+		minDubMs: Math.min(...dubs),
+		endEffort: core ? core.state.effort : null,
+		rates,
+		dubsMs: dubs,
+	};
+	return out;
+}
+
+/**
+ * Update 02 (SOUND_LIST part V, QA-SND-8): the two ride cues alone next to
+ * SND-UI-RETRY (the yardstick of I.9; design -5) and SND-MAG-STEP; the
+ * beat at the body (BODY) against the cockpit's ROOM (both -8); the body's
+ * flow alone (heartbeat bus off): its floor, its swell, where each swell
+ * peaks inside the beat and that the floor never falls to silence; the
+ * ride bed waiting, riding and after a ride of the planning profile; the
+ * bright room's tone alone, its sum with the body, and the calm view in it.
+ */
+export async function measureU02(cut = 0) {
+	const sheet = [
+		['SND-UI-RETRY', null],
+		['SND-UI-DONE', null],
+		['SND-RIDE-START', null],
+		['SND-RIDE-STOP', null],
+		['SND-MAG-STEP', 1],
+	];
+	const W = 1.2;
+	// Window 0 is a warm-up (the first cue of a render read 1.5 dB low).
+	const steps = sheet.map(([id, v], i) => [(i + 1) * W + 0.05, (c) => c.trigger(id, v, 0, 1, 1)]);
+	const windows = sheet.map(([id, v], i) => [v === null ? id : `${id}:${v}`, (i + 1) * W, (i + 2) * W]);
+	const out = { cuesU02: await render(cut, (sheet.length + 1) * W, steps, 0, windows) };
+	const bedBusOff = (c) => c.graph.buses.bed.gain.setValueAtTime(0, 0);
+	out.heartRoomMonitor = await render(cut, 4.2, [[0, (c) => c.setHeart('ROOM')]], 0, [['beats', 2.0, 4.2]]);
+	out.heartBody = await render(
+		cut,
+		4.2,
+		[
+			[0, bedBusOff],
+			[0, (c) => c.setLevel(0, { heart: true, cue: false })],
+		],
+		0,
+		[['beats', 2.0, 4.2]],
+	);
+	out.bodyFlow = await measureBodyFlow(cut);
+	// A ride of the planning profile: press at 2.5 s, motion 3.7 to 21.7 s.
+	let rideStats = null;
+	const press = 2.5;
+	const m0 = press + RIDE_PLAN.delay;
+	const m1 = m0 + RIDE_PLAN.easeIn;
+	const m2 = m1 + RIDE_PLAN.cruise;
+	const m3 = m2 + RIDE_PLAN.easeOut;
+	out.ride = await render(
+		cut,
+		m3 + 3,
+		[
+			[0, (c) => c.setLevel(4, { heart: false, cue: false })],
+			[press, (c) => (rideStats = { started: c.startRide(RIDE_PLAN) })],
+			[
+				m3 + 2.9,
+				(c) => {
+					rideStats.stops = c.stats.rideStops;
+					rideStats.eventsOfSchedule = c.stats.rideEventsMax;
+					rideStats.bedWritesInRide = c.stats.bedWritesInRide;
+				},
+			],
+		],
+		0,
+		[
+			['waiting', 1.0, press - 0.05],
+			['easeInMid', m0 + RIDE_PLAN.easeIn / 2 - 0.25, m0 + RIDE_PLAN.easeIn / 2 + 0.25],
+			['riding', m1 + 1, m2 - 1],
+			['ridingFirstHalf', m1 + 1, (m1 + m2) / 2],
+			['ridingSecondHalf', (m1 + m2) / 2, m2 - 1],
+			['after', m3 + 1, m3 + 2.9],
+		],
+	);
+	Object.assign(out.ride, rideStats || {});
+	const db = (w) => out.ride[w].rmsDbfs;
+	out.ride.ridingMinusWaitingDb = Math.round((db('riding') - db('waiting')) * 10) / 10;
+	out.ride.cruiseDriftDb = Math.round((db('ridingSecondHalf') - db('ridingFirstHalf')) * 10) / 10;
+	out.ride.afterMinusWaitingDb = Math.round((db('after') - db('waiting')) * 10) / 10;
+	out.roomToneBright = await render(
+		cut,
+		4,
+		[
+			[0, (c) => c.startSession()],
+			[0, (c) => c.setLevel(0, { heart: false, cue: false })],
+		],
+		0,
+		[['tone', 2.5, 4]],
+	);
+	out.roomWithBody = await render(
+		cut,
+		8,
+		[
+			[0, (c) => c.startSession()],
+			[0, (c) => c.setLevel(0, { heart: true, cue: false })],
+			[5, (c) => c.setSession('calm')],
+		],
+		0,
+		[
+			['body', 2.5, 5],
+			['calm', 6, 8],
+		],
+	);
+	return out;
+}
+
+/** SND-BODY-FLOW alone (heartbeat bus off): per beat, the swell's peak
+ *  (40 ms RMS) and where it falls after the first sound, the floor between
+ *  the swells, the quietest 20 ms after the fade-in (never silence). */
+async function measureBodyFlow(cut) {
+	const beats = new Map();
+	const seconds = 7;
+	const { buf, maxEvents } = await renderRaw(
+		cut,
+		seconds,
+		[
+			[0, (c) => c.setMonitorOnly(true)],
+			[0, (c) => c.setLevel(0, { heart: true, cue: false })],
+		],
+		(c) => {
+			for (let k = 0; k < c.ringLen(); k++) {
+				const i = (c.ringHead() + k) % c.ringTime.length;
+				beats.set(c.ringIndex[i], [c.ringTime[i], c.ringPeriod[i], c.ringDub[i]]);
+			}
+		},
+	);
+	const a = buf.getChannelData(0);
+	const b = buf.getChannelData(1);
+	const frame = Math.floor(0.02 * RATE);
+	const n = Math.floor(a.length / frame);
+	const env = new Float64Array(n);
+	for (let f = 0; f < n; f++) {
+		let w = 0;
+		for (let i = f * frame; i < (f + 1) * frame; i++) w += 0.5 * (a[i] * a[i] + b[i] * b[i]);
+		env[f] = w / frame;
+	}
+	const relRef = (p) => Math.round((10 * Math.log10(Math.max(p, 1e-20)) - REF_DBFS) * 10) / 10;
+	const idx = [...beats.keys()].sort((x, y) => x - y);
+	const rows = [];
+	let peakSum = 0;
+	let floorSum = 0;
+	let counted = 0;
+	let minAfterFade = Infinity;
+	for (let j = 0; j < idx.length; j++) {
+		const [tb, period, dub] = beats.get(idx[j]);
+		const f0 = Math.floor(tb / 0.02);
+		const f1 = Math.floor((tb + period) / 0.02);
+		if (f1 + 1 >= n) break;
+		let best = -1;
+		let bestP = 0;
+		for (let f = f0; f < f1; f++) {
+			const p = 0.5 * (env[f] + env[f + 1]);
+			if (p > bestP) {
+				bestP = p;
+				best = f;
+			}
+		}
+		let fl = 0;
+		let fn = 0;
+		for (let f = Math.floor((tb + 0.55) / 0.02); f < Math.floor((tb + Math.min(period, 0.85)) / 0.02); f++) {
+			fl += env[f];
+			fn++;
+		}
+		const peakMs = Math.round(((best + 1) * 0.02 - tb) * 1000);
+		rows.push({ beat: j, peakRelRefDb: relRef(bestP), peakAfterFirstSoundMs: peakMs, dubMs: Math.round(dub * 1000), floorRelRefDb: relRef(fl / Math.max(1, fn)) });
+		if (j >= BODY_FLOW.fadeBeats) {
+			peakSum += bestP;
+			floorSum += fl / Math.max(1, fn);
+			counted++;
+			for (let f = f0; f < f1; f++) if (env[f] < minAfterFade) minAfterFade = env[f];
+		}
+	}
+	const peaks = rows.slice(BODY_FLOW.fadeBeats);
+	return {
+		maxEventsPerPump: maxEvents,
+		beats: rows,
+		peakRelRefDb: relRef(peakSum / Math.max(1, counted)),
+		floorRelRefDb: relRef(floorSum / Math.max(1, counted)),
+		swellDb: Math.round((relRef(peakSum / Math.max(1, counted)) - relRef(floorSum / Math.max(1, counted))) * 10) / 10,
+		quietest20msRelRefDb: relRef(minAfterFade),
+		everyPeakBetweenTheSounds: peaks.length > 0 && peaks.every((r) => r.peakAfterFirstSoundMs > 0 && r.peakAfterFirstSoundMs < r.dubMs),
+	};
 }

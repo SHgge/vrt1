@@ -25,7 +25,13 @@
  *
  * API:
  *   WORLD_MIX_UNIFORMS, applyWorldMix(material)
- *   startWorldFade({ onSwap, holdS }) -> Promise<void>  (refused while one runs)
+ *   startWorldFade({ onSwap, holdS, color }) -> Promise<boolean>  (refused while one
+ *                                    runs, or while the guard says no; `color`
+ *                                    hex, default HAZE_COLOR)
+ *   addWorldFadeGuard(fn) -> remover  one more guard (the approach)
+ *   setWorldFadeGuard(fn)            fn() -> true when a world fade may start
+ *                                    (src/core/ride.js: no world fade while
+ *                                    `Ride_Root` moves, UI-145); null clears
  *   isWorldFadeRunning(), worldFadePhase()
  *   whenWorldFadeIdle() -> Promise<void>  resolves when no world fade runs
  *   createVeil(camera), setVeil(amount), rampVeil(target, seconds) -> Promise
@@ -102,8 +108,37 @@ const fadeLog = [];
  * fade runs.
  * @returns {Promise<boolean>} true when the fade has come back in
  */
-export function startWorldFade({ onSwap = null, holdS: hold = HOLD_MIN_S } = {}) {
+let fadeGuard = null;
+
+/** UI-145: a guard that may refuse a world fade (the ride while it moves). */
+export function setWorldFadeGuard(fn) {
+	fadeGuard = typeof fn === 'function' ? fn : null;
+}
+
+/** More guards beside the ride's slot (T-009, D-047: the approach of
+ *  src/core/approach.js: no world fade while the body world glides).
+ *  Returns the remover. */
+const extraGuards = new Set();
+export function addWorldFadeGuard(fn) {
+	extraGuards.add(fn);
+	return () => extraGuards.delete(fn);
+}
+function guardsAllow() {
+	if (fadeGuard && !fadeGuard()) return false;
+	for (const g of extraGuards) if (!g()) return false;
+	return true;
+}
+
+export function startWorldFade({ onSwap = null, holdS: hold = HOLD_MIN_S, color = null } = {}) {
 	if (phase !== 'idle') return Promise.resolve(false);
+	if (!guardsAllow()) {
+		fadeLog.push({ t: round(performance.now() / 1000), event: 'refused' });
+		return Promise.resolve(false);
+	}
+	// One colour per fade, constant while it runs (UI-08): Blood Haze by
+	// default; a room <-> inside crossing passes Glass Calm (ART K.1.3,
+	// src/render/environment.js `fadeColor`).
+	WORLD_MIX_UNIFORMS.uWorldFadeColor.value.setHex(color === null || color === undefined ? HAZE_COLOR : color);
 	phase = 'out';
 	phaseT = 0;
 	holdS = Math.min(HOLD_MAX_S, Math.max(HOLD_MIN_S, hold));

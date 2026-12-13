@@ -83,8 +83,9 @@ function plateWidth(yawSpanDeg, d) {
  * < 1 %). Height: the plate height.
  */
 export function barLabelQuad(d = SHELL_RADIUS) {
-	const yawSpan = BAR_TARGETS[BAR_TARGETS.length - 1].yaw[1] - BAR_TARGETS[0].yaw[0];
-	const calm = BAR_TARGETS[1];
+	const T = BAR_TARGETS;
+	const yawSpan = T[T.length - 1].yaw[1] - T[0].yaw[0];
+	const calm = T[1];
 	const span = calm.yaw[1] - calm.yaw[0];
 	const pxPerMetre = ((span / yawSpan) * CANVAS_W) / plateWidth(span, d);
 	return { widthM: CANVAS_W / pxPerMetre, heightM: spanMetres(BAR_HEIGHT_DEG, d), distance: d };
@@ -130,9 +131,10 @@ export function createControlBar({
 	onTeacher = () => setMode('teacher', 'teacher-mark'),
 }) {
 	const d = SHELL_RADIUS;
+	const TARGETS = BAR_TARGETS;
 	const height = spanMetres(BAR_HEIGHT_DEG, d);
-	const yawMin = BAR_TARGETS[0].yaw[0];
-	const yawSpan = BAR_TARGETS[BAR_TARGETS.length - 1].yaw[1] - yawMin;
+	const yawMin = TARGETS[0].yaw[0];
+	const yawSpan = TARGETS[TARGETS.length - 1].yaw[1] - yawMin;
 
 	const canvas = document.createElement('canvas');
 	canvas.width = CANVAS_W;
@@ -143,7 +145,7 @@ export function createControlBar({
 	const layout = {
 		width: CANVAS_W,
 		height: CANVAS_H,
-		targets: BAR_TARGETS.map((t) => ({
+		targets: TARGETS.map((t) => ({
 			id: t.id,
 			x: Math.round(((t.yaw[0] - yawMin) / yawSpan) * CANVAS_W),
 			y: 0,
@@ -167,7 +169,7 @@ export function createControlBar({
 	group.name = 'UI_ControlBar';
 	const plates = {};
 	const plateTargets = {};
-	for (const t of BAR_TARGETS) {
+	for (const t of TARGETS) {
 		const width = plateWidth(t.yaw[1] - t.yaw[0], d);
 		const rect = { id: t.id, x: 0, y: 0, w: width, h: height };
 		const p = createTargetPlate({
@@ -185,7 +187,7 @@ export function createControlBar({
 	}
 	/** Same calls as one plate, routed by target id. */
 	const plate = {
-		targets: new Map(BAR_TARGETS.map((t) => [t.id, plateTargets[t.id]])),
+		targets: new Map(TARGETS.map((t) => [t.id, plateTargets[t.id]])),
 		meshOf: (id) => plates[id].mesh,
 		setState: (id, v) => plates[id].setState(id, v),
 		getState: (id) => plates[id].getState(id),
@@ -229,7 +231,7 @@ export function createControlBar({
 
 	function refresh() {
 		const s = getSessionState();
-		for (const t of BAR_TARGETS) {
+		for (const t of TARGETS) {
 			let state = TARGET_STATE.idle;
 			if (t.id === 'calm' && (s.mode === 'calm' || s.mode === 'pause')) state = TARGET_STATE.chosen;
 			else if (t.id === 'menu' && s.mode === 'menu') state = TARGET_STATE.chosen;
@@ -366,7 +368,7 @@ export function createControlBar({
 		redrawLabels,
 		rects() {
 			const out = {};
-			for (const t of BAR_TARGETS) out[t.id] = angularRect(plates[t.id].mesh, plateTargets[t.id]);
+			for (const t of TARGETS) out[t.id] = angularRect(plates[t.id].mesh, plateTargets[t.id]);
 			out.teacher = angularRect(teacher.mesh);
 			return out;
 		},

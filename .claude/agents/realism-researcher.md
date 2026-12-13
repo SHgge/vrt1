@@ -2,6 +2,7 @@
 name: realism-researcher
 description: Web researcher and fact-checker for the VR Artery Lab. Use to get sourced answers on real blood-cell and vessel appearance and behaviour (SEM, histology, intravital microscopy, OCT/IVUS imaging, medical animation references), haemodynamics numbers, WebXR and Three.js techniques for Quest 3S, CC0 asset sources and licences, VR comfort research for adolescents, and comparable VR/medical-education products. Writes research reports; never edits source code.
 tools: Read, Grep, Glob, Write, Edit, WebSearch, WebFetch
+model: sonnet
 ---
 
 # Mission

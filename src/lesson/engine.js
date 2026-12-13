@@ -88,9 +88,10 @@ function countChars(lines) {
  *     onRecord?: (record: object) => void,   // a step ended
  *     onEnd?: () => void,
  *   },
+ *   deepenBehindS?: number,  // pace keeper threshold (route V: 60, SCENES V.9 item 4)
  * }} options
  */
-export function createEngine({ scenes, route, log, hooks = {} }) {
+export function createEngine({ scenes, route, log, hooks = {}, deepenBehindS = DEEPEN_BEHIND_S }) {
 	const records = [];
 	let waiters = [];
 	let sleepers = [];
@@ -360,7 +361,7 @@ export function createEngine({ scenes, route, log, hooks = {} }) {
 			sceneActive = 0;
 			scenePlanned = 0;
 			const behind = lessonActive - plannedBefore;
-			const dropDeepen = route === 'main' && behind > DEEPEN_BEHIND_S;
+			const dropDeepen = route === 'main' && behind > deepenBehindS;
 			newToken();
 			if (scene.enter) await scene.enter(makeCtx(scene, null, token));
 			try {

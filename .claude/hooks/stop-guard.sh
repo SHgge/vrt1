@@ -17,6 +17,12 @@ fi
 
 STATE=docs/agent/STATE.md
 [ -f "$STATE" ] || exit 0
+# Token economy (D-061): while background agents are mid-edit the main session touches
+# .claude/state/agents-running after it has listed them in STATE.md. Their uncommitted files are then
+# expected, and blocking at every stop only forces snapshot turns. The marker expires after 3 hours,
+# so a forgotten marker cannot hide work for long; the main session removes it at the last hand-back.
+MARK=.claude/state/agents-running
+if [ -f "$MARK" ] && [ -n "$(find "$MARK" -mmin -180 2>/dev/null)" ]; then exit 0; fi
 git rev-parse --is-inside-work-tree >/dev/null 2>&1 || exit 0
 
 count=0; list=""; skip=""

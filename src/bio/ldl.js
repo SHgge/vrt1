@@ -99,7 +99,7 @@ void main() {
 		if ( a < 0.004 ) discard;
 		gl_FragColor = vec4( c * a, 1.0 );
 	#else
-		// Almost unlit: a faint shading so the bead stays round, never a cell.
+		${/* Almost unlit: a faint shading so the bead stays round, never a cell. */ ''}
 		float shade = 0.82 + 0.18 * max( vN.z, 0.0 );
 		gl_FragColor = vec4( c * shade, 1.0 );
 	#endif

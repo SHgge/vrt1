@@ -44,6 +44,8 @@ import * as THREE from 'three';
 import { EYE_Y } from '../core/layout.js';
 
 const DEG = Math.PI / 180;
+/** The shell backdrop behind mark 3 (src/index.js BACKGROUND). */
+const BACKDROP = 0x0b1016;
 const EYE = new THREE.Vector3(0, EYE_Y, 0);
 
 /** The model's magnification (must equal MAG_MARKS[0] in strip-values.js). */
@@ -405,7 +407,7 @@ const CELL_PITCH = 0.011; // centres 1.1 cm apart: a thin layer
 const FIELD_PX = 1024;
 
 /** The smear, painted once into one canvas (no mipmaps). */
-function paintSmear() {
+function paintSmear(edgeColor) {
 	const canvas = document.createElement('canvas');
 	canvas.width = FIELD_PX;
 	canvas.height = FIELD_PX;
@@ -443,14 +445,16 @@ function paintSmear() {
 			ctx.drawImage(sprite, px - sz / 2, py - sz / 2);
 		}
 	}
-	// Soft edge inside the canvas: the outer 12 % fade out (alpha).
+	// Soft edge inside the canvas: the outer 12 % fade into the backdrop
+	// colour. The field is OPAQUE (render B1 condition C2: it shares the
+	// room's stock std + map program; an alpha fade would need a blended
+	// key of its own).
+	const rgb = `${(edgeColor >> 16) & 255},${(edgeColor >> 8) & 255},${edgeColor & 255}`;
 	const g = ctx.createRadialGradient(c, c, c * 0.88, c, c, c);
-	g.addColorStop(0, 'rgba(0,0,0,1)');
-	g.addColorStop(1, 'rgba(0,0,0,0)');
-	ctx.globalCompositeOperation = 'destination-in';
+	g.addColorStop(0, `rgba(${rgb},0)`);
+	g.addColorStop(1, `rgba(${rgb},1)`);
 	ctx.fillStyle = g;
 	ctx.fillRect(0, 0, FIELD_PX, FIELD_PX);
-	ctx.globalCompositeOperation = 'source-over';
 	const tex = new THREE.CanvasTexture(canvas);
 	tex.colorSpace = THREE.SRGBColorSpace;
 	tex.generateMipmaps = false;
@@ -465,13 +469,13 @@ function paintSmear() {
  * (0.8 degree radius, stroke 0.2 degree) 5 mm in front of the field round
  * the cell in `ringDir`.
  */
-function createMark3(ringDir) {
+function createMark3(ringDir, edgeColor = BACKDROP) {
 	const g = new THREE.Group();
 	g.name = 'World0_Mark3';
 	const fieldY = EYE_Y + Math.tan(5 * DEG) * FIELD_D;
 	const field = new THREE.Mesh(
 		new THREE.CircleGeometry(FIELD_R, 64),
-		std(0xffffff, { map: paintSmear(), roughness: 0.9, transparent: true, depthWrite: false }),
+		std(0xffffff, { map: paintSmear(edgeColor), roughness: 0.9 }),
 	);
 	field.position.set(0, fieldY, -FIELD_D);
 	field.name = 'World0_Mark3_Field';
@@ -522,7 +526,9 @@ function insideOut(geometry) {
 }
 
 /**
- * @param {{ ringDir?: THREE.Vector3 }} [o]
+ * @param {{ ringDir?: THREE.Vector3, edgeColor?: number }} [o]  edgeColor:
+ *   the backdrop the smear's soft edge fades into (the model room's Glass
+ *   Calm under Update 01)
  * @returns {{ root, heart, targets, marks: THREE.Group[], placement,
  *   show(mark), setHighlight(key) }}
  */
@@ -550,7 +556,7 @@ export function createWorld0(o = {}) {
 	mark0.add(room, floor, disc, heart.group);
 	for (const k of Object.keys(targets)) mark0.add(targets[k]);
 	const ringDir = o.ringDir || new THREE.Vector3(0.05, 0.2, -1).normalize();
-	const marks = [mark0, mark1, createMark2(), createMark3(ringDir)];
+	const marks = [mark0, mark1, createMark2(), createMark3(ringDir, o.edgeColor)];
 	for (const m of marks) root.add(m);
 	const highlight = std(0xe0a89a, { emissive: 0x62d6e8, emissiveIntensity: 0.45 });
 	return {

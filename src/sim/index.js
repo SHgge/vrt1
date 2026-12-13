@@ -15,6 +15,7 @@
  *   src/dev      the audits (audits.js) and cellAt for picking and checks
  */
 export * from './params.js';
+export * from './params-v31.js';
 export {
 	FLOW_DIR,
 	arteryToSeat,
@@ -94,3 +95,85 @@ export {
 	createTreatment,
 	flowGrade,
 } from './treatment.js';
+export { createFlowUniformSet } from './population.js';
+// Update 01 (T-007): the cutaway model, the lens, the hearts, the U01 age
+// schedule (docs/agent/tasks/T-007-api-sim.md).
+export {
+	MODEL_SIZE_FACTOR,
+	MODEL_STATES,
+	buildModelGeometry,
+	clotShape,
+	createCutawayFlow,
+	createModelCellRecord,
+	flowOfNarrowing,
+	modelCellAt,
+	modelCellRadius,
+	modelSpeeds,
+	xOfXi,
+	xiOfX,
+} from './cutaway.js';
+export {
+	LENS_CONTENT,
+	LENS_K,
+	LENS_MAGNIFICATION,
+	LENS_SECTION,
+	buildSectionLanes,
+	createLensFlow,
+	lensCellAt,
+} from './lens.js';
+export {
+	OVERLAY,
+	atrialSqueeze,
+	createCardiacDriver,
+	dubOf,
+	ventricularSqueeze,
+} from './cardiac.js';
+export {
+	ageLabelsU01,
+	burdenAlongU01,
+	burdenThroatU01,
+	ldlEntryAgeU01,
+	plaqueAtU01,
+	plaqueShapeU01,
+	sectionU01,
+} from './age-u01.js';
+export { selftestU01 } from './audits-u01.js';
+// Update 02 (T-008): the cell ride, the ECG, the in-body LAD and the
+// streak speeds per level (docs/agent/tasks/T-008-api-sim.md).
+export {
+	RIDE_K,
+	RIDE_MAGNIFICATION,
+	RIDE_RED_PER_M3,
+	buildRideLanes,
+	buildTrueDensityLanes,
+	createRide,
+	createRideCellRecord,
+	createRideProfile,
+	rideCellAt,
+	rideK,
+	rideProfileInputs,
+	rideSpeedFactor,
+	rideTravelFactor,
+	rideWallFlow,
+} from './ride.js';
+export {
+	ECG_TRACE_GLSL,
+	buildEcgTrace,
+	createEcg,
+	ecgAllowed,
+	ecgComplex,
+	ecgStHeight,
+} from './ecg.js';
+export {
+	STREAK_CLASS_ORDER,
+	createLadStory,
+	ladNarrowing,
+	levelLabels,
+	streakSpeed,
+	streakTable,
+	streakUniformValues,
+	streakWave,
+} from './body-u02.js';
+export { selftestU02 } from './audits-u02.js';
+export { selftestV31 } from './audits-v31.js';
+export { CLOT_HOLD, ageHoldTable, clotArtParams, createHold, createSectionStory, toolsAt } from './section-v31.js';

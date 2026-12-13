@@ -28,20 +28,21 @@
 import * as THREE from 'three';
 
 import { CALM_BUTTON, getCalmPanelSpec, getSessionState, pressCalmButton, setMode, subscribeSessionState } from '../core/session-state.js';
-import { ZONES as LAYOUT_ZONES, placeOnShell, zoneCentre } from '../core/layout.js';
+import { EYE_Y, ZONES as LAYOUT_ZONES, placeOnShell, zoneCentre } from '../core/layout.js';
 import { STRINGS, lines } from '../lesson/strings.js';
+import { applyHintTheme, updatePanelHints } from '../ui/panel.js';
 import { barLabelQuad, createControlBar } from '../core/control-bar.js';
 import { createBarLabelDrawer, createCaption, createFigurePage, createFullPanel, createLabelStrip } from '../ui/layouts.js';
 import { createCardPanel, createListPanel, createQuestionPanel, createSystemPanel } from '../ui/read-layouts.js';
 import { createTapTab, getTapMode, setTapMode } from '../core/tap-tab.js';
-import { drainDeferred, endUploadFrame, takeUpload } from './upload-gate.js';
+import { deferredPending, drainDeferred, endUploadFrame, takeUpload } from './upload-gate.js';
 import { playCue, setReadingDuck } from '../audio/engine.js';
 import { calmStrip } from './strip-values.js';
 import { createMagDial } from '../core/dial.js';
 import { createMonitor } from '../core/monitor.js';
 import { haptic } from '../core/haptics.js';
 import { holdCallouts } from '../ui/callout.js';
-import { updatePanelHints } from '../ui/panel.js';
+import { setPanelTheme } from '../ui/text.js';
 
 /** UI-61: answers are inert for 1.0 s after their panel appears; other
  *  panel buttons for 0.5 s. */
@@ -53,15 +54,64 @@ const CALM_LONG_S = 60;
 const READING = ['caption', 'full', 'figure', 'question', 'cards', 'system'];
 
 /**
- * @param {{ scene: THREE.Scene, interactions: object, cockpit: THREE.Object3D }} o
+ * Route V's V4 UI (D-054), registered by its own chunk (src/scenes/u02-world.js):
+ * { createBar, createPausePanel, createEndPanel }. With a bar spec that says
+ * `handle: true` the stage builds the pause handle (src/core/handle.js) in
+ * place of the control bar, the pause panel in place of the calm panel (the
+ * menu merges into it), and the END panel as reading kind 'end'.
  */
-export function createStage({ scene, interactions, cockpit }) {
+export const routeUi = {};
+/** Route V body layout (D-043, UI_RULES V.3a): these page kinds go to the
+ *  side reading card while the body is in view (L0-L2). */
+const SIDE_KINDS = new Set(['caption', 'full', 'question', 'cards']);
+
+/**
+ * @param {{ scene: THREE.Scene, interactions: object, cockpit: THREE.Object3D,
+ *   monitor?: { readout?: 'needle'|'ecg', ecgSource?: Function },
+ * }} o
+ *   `monitor`: route V (u02) builds the ECG-like trace instead of the
+ *   needle (src/core/monitor.js `readout: 'ecg'`). V4 (D-054): the menu
+ *   switch «Капсулаар аялах» lives on the pause panel's Settings page
+ *   (src/core/handle.js); `menuRows` / `onMenuRow` are no longer read.
+ *   Route V (D-043, UI_RULES V.3a / V.6; all passed from the u02 chunk, so
+ *   the student chunk carries none of it): `theme: 'light'` builds every
+ *   panel of the stage in the light panel style; `bodyLayout` =
+ *   { createSideCard, createSideStrip, slot } (src/ui/side-panel.js,
+ *   BODY_UI.slot) builds the side reading card and side strip
+ *   (`setBodyLayout(on)` switches to them while the body is in view,
+ *   under a covered frame); `bar` = BODY_UI.bar (`handle: true`: the V4
+ *   pause handle, pause panel and END panel from `routeUi`); `farScale` = the UI_Far layer (D-045, FAR_UI).
+ */
+export function createStage({ scene: root, interactions, cockpit: rig, monitor: monitorOpts = null, theme = null, bodyLayout = null, bar: barOpt = null, farScale = 0 }) {
+	// D-045 (route V, `farScale` from the u02 chunk): every panel, the bar,
+	// the strip, the monitor and the slot instruments are built on the 1.25 m
+	// shell INSIDE `UI_Far`, a still child of `Cockpit_Root` scaled by
+	// `farScale` about E: they stand farther at the SAME angles (UI_RULES V.3a).
+	const far = farScale ? new THREE.Group() : null;
+	if (far) {
+		far.name = 'UI_Far';
+		far.position.y = EYE_Y * (1 - farScale);
+		far.scale.setScalar(farScale);
+		rig.add(far);
+	}
+	const scene = far || root;
+	const cockpit = far || rig;
 	let emitFn = () => false;
 	const listeners = { calm: [], press: [] };
 	const now = () => performance.now() / 1000;
+	if (theme) {
+		setPanelTheme(theme);
+		applyHintTheme(theme);
+	}
+	const v4 = !!(barOpt && barOpt.handle && routeUi.createBar);
+	/** V4 step plate (`stage.ui.setStep`): { n, cur, name, icon, seen }. */
+	let step = null;
+	const reading = v4 ? [...READING, 'end'] : READING;
 
 	function onPanelPress(kind) {
 		return (id, controller) => {
+			const h = kind === 'calm' ? null : handleOf(kind);
+			if (h) h.panel.pressFlash(id);
 			if (controller) haptic('press', controller);
 			playCue('SND-UI-PRESS');
 			emit({ type: 'press', id, panel: kind, action: true });
@@ -76,26 +126,53 @@ export function createStage({ scene, interactions, cockpit }) {
 		cards: createCardPanel({ scene, onPress: onPanelPress('cards') }),
 		system: createSystemPanel({ scene, onPress: onPanelPress('system') }),
 	};
-	const calmPanel = createSystemPanel({
-		scene,
-		name: 'UI_CalmPanel',
-		onPress: (id, controller) => {
-			// A calm pause of two pages (C2-01): its first "continue" turns
-			// the page inside the calm state (src/scenes/calm-pause.js).
-			if (id === 'pause-next') {
-				if (controller) haptic('press', controller);
-				playCue('SND-UI-PRESS');
-				emit({ type: 'press', id, panel: 'calm', action: true });
-				return;
-			}
-			if (id !== CALM_BUTTON.continue && id !== CALM_BUTTON.diagram) return;
-			if (controller) haptic('calm', controller);
-			// "continue" = leaveCalm; "as a diagram" (Scene 3) = leave into the
-			// diagram version with the glass kept closed (session-state).
-			const left = pressCalmButton(id, id === CALM_BUTTON.continue ? 'continue' : 'calm-diagram');
-			emit({ type: 'press', id, panel: 'calm', action: true, left });
-		},
-	});
+	if (v4) {
+		handles.end = routeUi.createEndPanel({ scene, onPress: onPanelPress('end'), spec: barOpt.end });
+	}
+	// Route V body layout: ONE side card for the page kinds of SIDE_KINDS
+	// (its presses report the kind shown) and the side strip.
+	const side = bodyLayout ? bodyLayout.createSideCard({ scene, onPress: (id, controller) => onPanelPress(shown ? shown.kind : 'caption')(id, controller) }) : null;
+	const sideStrip = bodyLayout ? bodyLayout.createSideStrip({ scene }) : null;
+	let bodyOn = false;
+	function handleOf(kind) {
+		return bodyOn && side && SIDE_KINDS.has(kind) ? side : handles[kind];
+	}
+	/** The content a handle gets: the side card also needs the page kind
+	 *  and whether a control-slot instrument stands under it. */
+	function contentFor(kind, c) {
+		if (!c || handleOf(kind) !== side) return c;
+		return { ...c, page: kind, instrument: slotObjects.some((o) => o.role === 'control' && isShown(o.obj)) };
+	}
+	function isShown(obj) {
+		const m = obj.mesh || obj.group;
+		return !!(m && m.visible);
+	}
+	/** Every reading handle once (the side card included). */
+	const readingHandles = () => (side ? [...reading.map((k) => handles[k]), side] : reading.map((k) => handles[k]));
+	function calmPress(id, controller) {
+		// V4: the pause panel's own pages and tiles (src/core/handle.js).
+		if (v4 && bar.pausePress(id)) {
+			if (controller) haptic('press', controller);
+			playCue('SND-UI-PRESS');
+			return;
+		}
+		// A calm pause of two pages (C2-01): its first "continue" turns
+		// the page inside the calm state (src/scenes/calm-pause.js).
+		if (id === 'pause-next') {
+			if (controller) haptic('press', controller);
+			playCue('SND-UI-PRESS');
+			emit({ type: 'press', id, panel: 'calm', action: true });
+			return;
+		}
+		if (id !== CALM_BUTTON.continue && id !== CALM_BUTTON.diagram) return;
+		if (controller) haptic('calm', controller);
+		if (v4 && id === CALM_BUTTON.continue) playCue('SND-RESUME');
+		// "continue" = leaveCalm; "as a diagram" (Scene 3) = leave into the
+		// diagram version with the glass kept closed (session-state).
+		const left = pressCalmButton(id, id === CALM_BUTTON.continue ? 'continue' : 'calm-diagram');
+		emit({ type: 'press', id, panel: 'calm', action: true, left });
+	}
+	const calmPanel = v4 ? routeUi.createPausePanel({ scene, onPress: calmPress, spec: barOpt.pause }) : createSystemPanel({ scene, name: 'UI_CalmPanel', onPress: calmPress });
 	const menuPanel = createListPanel({
 		scene,
 		onPress: (id, controller) => {
@@ -112,27 +189,45 @@ export function createStage({ scene, interactions, cockpit }) {
 		},
 	});
 	for (const h of [...Object.values(handles), calmPanel, menuPanel]) interactions.registerPanel(h);
+	if (side) interactions.registerPanel(side);
 
 	const strip = createLabelStrip({ scene });
+	/** The strip in use: the side strip in the body layout. */
+	const activeStrip = () => (bodyOn && sideStrip ? sideStrip : strip);
 
-	// Control bar (src/core) with src/ui's words and icons.
-	const drawer = createBarLabelDrawer(
-		{ menu: STRINGS['BAR.btn.1'], calm: STRINGS['BAR.btn.2'], skip: STRINGS['BAR.btn.3'] },
-		barLabelQuad(),
-	);
+	// Control bar (src/core) with src/ui's words and icons; route V (V4):
+	// the pause handle (src/core/handle.js) with the same API.
 	let barFit = null;
 	let skipArmed = false;
-	const bar = createControlBar({
-		interactions,
-		drawLabels: (ctx, layout) => {
-			barFit = drawer(ctx, layout);
-		},
-		onSkip: () => emit({ type: 'skip', action: true }),
-		onSkipArmed: (armed) => {
-			skipArmed = armed;
-			refreshHintLine();
-		},
-	});
+	const onSkipArmed = (armed) => {
+		skipArmed = armed;
+		refreshHintLine();
+	};
+	const onSkip = () => emit({ type: 'skip', action: true });
+	const drawer = v4 ? null : createBarLabelDrawer({ menu: STRINGS['BAR.btn.1'], calm: STRINGS['BAR.btn.2'], skip: STRINGS['BAR.btn.3'] }, barLabelQuad());
+	const bar = v4
+		? routeUi.createBar({
+				interactions,
+				spec: barOpt,
+				onSkip,
+				onSkipArmed,
+				onRestart: () => emit({ type: 'restart-scene', action: true }),
+				onPage: () => {
+					if (!getSessionState().calm) return;
+					commit(calmPanel, calmContent());
+					calmPanel.panel.disabled = true;
+					inertUntil = now() + INERT_BUTTONS_S;
+				},
+			})
+		: createControlBar({
+				interactions,
+				drawLabels: (ctx, layout) => {
+					barFit = drawer(ctx, layout);
+				},
+				onSkip,
+				onSkipArmed,
+			});
+	if (v4) bar.attachTeacher(calmPanel.panel);
 	scene.add(bar.group);
 
 	// Magnification dial (src/core): its world swap is the scene's.
@@ -147,7 +242,7 @@ export function createStage({ scene, interactions, cockpit }) {
 	cockpit.add(magDial.group);
 
 	// Patient monitor (src/core): read-out side, hidden until S0-04.
-	const monitor = createMonitor({ side: -1 });
+	const monitor = createMonitor({ side: -1, ...(monitorOpts || {}) });
 	monitor.group.visible = false;
 	cockpit.add(monitor.group);
 
@@ -169,7 +264,9 @@ export function createStage({ scene, interactions, cockpit }) {
 	// One upload per frame (see the file header): every redraw waits for
 	// the lesson's part of a frame and its free upload (upload-gate.js).
 	const queued = new Map(); // handle -> content
-	const ORDER = [...READING.map((k) => handles[k]), calmPanel, menuPanel, strip];
+	// The strip first (D-033 (1)): its honesty notes must change in the
+	// frame the exhibit changes; a panel waiting one frame is harmless.
+	const ORDER = [strip, ...(sideStrip ? [sideStrip] : []), ...readingHandles(), calmPanel, menuPanel];
 	function commit(h, c) {
 		if (!c || !h.wouldRedraw(c)) {
 			queued.delete(h);
@@ -193,9 +290,15 @@ export function createStage({ scene, interactions, cockpit }) {
 	function applyStrip() {
 		const s = getSessionState();
 		let c = stripContentNow;
+		// V4 (UI-52 as amended, J.21): the read-out column is hidden in a calm
+		// state (the pause panel stands there); the step plate heads the side strip.
+		if (v4 && s.calm) c = null;
+		else if (c && v4 && step && bodyOn) c = { ...c, step };
 		if (c && s.calm) c = calmStrip(c);
 		else if (c && !s.monitorLive && c.note === STRINGS['NOTE.note.25']) c = { values: c.values, note: '' };
-		commit(strip, c);
+		const active = activeStrip();
+		commit(active, c);
+		if (sideStrip) commit(active === strip ? sideStrip : strip, null);
 	}
 	const slotObjects = []; // { obj, role: 'control'|'readout', place(side) }
 
@@ -205,21 +308,22 @@ export function createStage({ scene, interactions, cockpit }) {
 	}
 
 	function hideReading(except = null) {
-		for (const k of READING) if (k !== except) commit(handles[k], null);
+		const keep = except ? handleOf(except) : null;
+		for (const h of readingHandles()) if (h !== keep) commit(h, null);
 	}
 
 	function applyShown() {
 		hideReading(shown ? shown.kind : null);
 		if (!shown) return;
 		const c = hint !== null ? { ...shown.content, hint } : shown.content;
-		commit(handles[shown.kind], c);
+		commit(handleOf(shown.kind), contentFor(shown.kind, c));
 	}
 
 	function refreshHintLine() {
 		if (!shown || getSessionState().calm) return;
 		// UI-56: the armed skip says "press again" in the hint line.
 		if (skipArmed) {
-			commit(handles[shown.kind], { ...shown.content, hint: STRINGS['BAR.h1.1'] });
+			commit(handleOf(shown.kind), contentFor(shown.kind, { ...shown.content, hint: STRINGS['BAR.h1.1'] }));
 			return;
 		}
 		applyShown();
@@ -241,12 +345,13 @@ export function createStage({ scene, interactions, cockpit }) {
 			body = lines('CALM.pan.1');
 			if (calmLong) body[1] = STRINGS['CALM.pan.2'];
 		}
-		return {
+		const base = {
 			title: STRINGS['CALM.ttl.1'],
 			pause: true,
 			body,
 			buttons: spec.row.map((b) => ({ id: b.id, side: b.side, label: STRINGS[CALM_LABEL[b.id]] })),
 		};
+		return v4 ? bar.pauseContent(base, step && { n: step.cur ? step.n : 0, seen: step.seen, name: step.long }) : base;
 	}
 
 	/** QA m-1: world callouts yield while a panel taller than a caption
@@ -289,24 +394,64 @@ export function createStage({ scene, interactions, cockpit }) {
 		if (s.mode === prev.mode && s.calm && s.calmOffer !== prev.calmOffer) commit(calmPanel, calmContent());
 		if (s.mode !== prev.mode) {
 			applyMode(s);
-			const pressed = /press|bar-calm|face-button|space/.test(s.cause || '');
+			const pressed = /press|bar-calm|handle|face-button|space/.test(s.cause || '');
 			emit({ type: 'mode', mode: s.mode, prev: prev.mode, cause: s.cause, action: s.mode === 'calm' && pressed });
 			for (const fn of listeners.calm) fn(s.calm, s, prev);
 		}
 	});
 
+	/** `stage.handles[kind]`: the handle that shows that kind NOW (the side
+	 *  card in the body layout); the driver and page captures read it. */
+	const handlesView = {};
+	for (const k of reading) Object.defineProperty(handlesView, k, { enumerable: true, get: () => handleOf(k) });
+
 	const stage = {
-		handles,
+		/** True while no panel, strip or deferred redraw waits for an upload
+		 *  (render D-049 review: a glide opens its motion window only then). */
+		uploadsIdle() {
+			return queued.size === 0 && !deferredPending();
+		},
+		handles: handlesView,
 		calmPanel,
 		menuPanel,
-		strip,
+		get strip() {
+			return activeStrip();
+		},
+		sideCard: side,
+		sideStrip,
 		bar,
+		/**
+		 * Route V's V4 API for the lesson (D-054; no-ops elsewhere):
+		 *   ui.showSkip(on)     the Skip chip on a `skipOffer` page (hint 3
+		 *                       brings it out by itself through the engine)
+		 *   ui.setStep(n, state = 'current', name = '', icon = null)
+		 *                       the step plate: n 1-5 the teacher's step,
+		 *                       state 'current' | 'seen' (silent: no reward,
+		 *                       bio 1.3 item 4); n 0 = a chapter (drawn icon,
+		 *                       the rail keeps the steps seen); n null hides it
+		 */
+		ui: {
+			showSkip(on) {
+				if (bar.showSkip) bar.showSkip(on);
+			},
+			setStep(n, state = 'current', name = STRINGS[`STEPV.plate.${n}`] || '', icon = null) {
+				const seen = Math.max(step ? step.seen : 0, n && state === 'seen' ? n : n ? n - 1 : 0);
+				// The pause panel's rail names the step in full (STEPV.badge.n, <= 24).
+				step = n === null ? null : { n: n || 0, cur: state !== 'seen', name, icon, seen, long: STRINGS[`STEPV.badge.${n}`] || name };
+				applyStrip();
+			},
+			get step() {
+				return step;
+			},
+		},
 		magDial,
 		monitor,
 		tapTab,
-		scene,
+		scene: root,
 		interactions,
-		cockpit,
+		cockpit: rig,
+		/** Where route V's UI hangs (`UI_Far`; else `Cockpit_Root`). */
+		uiRoot: cockpit,
 		/** Engine hook: where events go. */
 		setEmitter(fn) {
 			emitFn = fn;
@@ -319,17 +464,24 @@ export function createStage({ scene, interactions, cockpit }) {
 		onCalm(fn) {
 			listeners.calm.push(fn);
 		},
+		/** fn(kind) after every page change (the room strip's note turns,
+		 *  UI-48: per page, never on a timer). */
+		onShow(fn) {
+			listeners.show = listeners.show || [];
+			listeners.show.push(fn);
+		},
 		/** Shows one reading panel (null hides all). */
 		show(kind, content) {
 			shown = kind ? { kind, content } : null;
+			if (kind && listeners.show) for (const fn of listeners.show) fn(kind);
 			hint = null;
 			applyCalloutHold();
-			for (const k of READING) handles[k].panel.setHinted(null);
+			for (const h of readingHandles()) h.panel.setHinted(null);
 			if (getSessionState().calm) return;
 			applyShown();
 			if (kind) {
-				const answers = kind === 'question' || kind === 'cards';
-				handles[kind].panel.disabled = true;
+				const answers = kind === 'question' || kind === 'cards' || kind === 'end';
+				handleOf(kind).panel.disabled = true;
 				inertUntil = now() + (answers ? INERT_ANSWERS_S : INERT_BUTTONS_S);
 				setReadingDuck(answers);
 			}
@@ -342,7 +494,7 @@ export function createStage({ scene, interactions, cockpit }) {
 		/** Hint 2 on a panel button (null removes it). */
 		pulse(id) {
 			if (!shown) return;
-			handles[shown.kind].panel.setHinted(id);
+			handleOf(shown.kind).panel.setHinted(id);
 			if (id) playCue('SND-UI-HINT2', { count: 1 });
 		},
 		get shown() {
@@ -373,6 +525,25 @@ export function createStage({ scene, interactions, cockpit }) {
 			return stripContentNow;
 		},
 		/**
+		 * Route V body layout on / off (D-043, UI_RULES V.3a): the reading
+		 * card, the strip and the control-slot instrument go to the side
+		 * places while the body is in view (L0-L2). Call it ONLY in a
+		 * covered frame (a world fade's swap): the page shown moves at once.
+		 */
+		setBodyLayout(on) {
+			const want = !!on && !!side;
+			if (want === bodyOn) return false;
+			if (shown && !getSessionState().calm) commit(handleOf(shown.kind), null);
+			bodyOn = want;
+			placeSlotObjects();
+			if (!getSessionState().calm) applyShown();
+			applyStrip();
+			return true;
+		},
+		get bodyLayout() {
+			return bodyOn;
+		},
+		/**
 		 * B-4 (S1-07 hold): the caption and the label strip drawn over the
 		 * true-density shell (no depth test, after the shell), so a cell at
 		 * a zone edge never covers their padding. Neither has a child mesh
@@ -390,7 +561,7 @@ export function createStage({ scene, interactions, cockpit }) {
 		/** Registers an instrument so that it follows the writing hand. */
 		addSlotObject(obj, role) {
 			slotObjects.push({ obj, role });
-			obj.place(role === 'control' ? controlSide : -controlSide);
+			placeSlot({ obj, role });
 		},
 		get controlSide() {
 			return controlSide;
@@ -402,13 +573,13 @@ export function createStage({ scene, interactions, cockpit }) {
 			placeOnShell(magDial.group, c.yaw, c.elev);
 			const m = zoneCentre(LAYOUT_ZONES.M, -controlSide);
 			placeOnShell(monitor.group, m.yaw, m.elev);
-			for (const s of slotObjects) s.obj.place(s.role === 'control' ? controlSide : -controlSide);
+			placeSlotObjects();
 		},
 		/** Once per frame (after updateCore). */
 		update(delta, t) {
 			if (inertUntil > 0 && t >= inertUntil) {
 				inertUntil = 0;
-				for (const k of READING) handles[k].panel.disabled = false;
+				for (const h of readingHandles()) h.panel.disabled = false;
 				calmPanel.panel.disabled = false;
 				menuPanel.panel.disabled = false;
 			}
@@ -432,7 +603,7 @@ export function createStage({ scene, interactions, cockpit }) {
 		},
 		/** World point of a pressable target, for the playthrough driver. */
 		targetPoint(id) {
-			for (const h of [...READING.map((k) => handles[k]), calmPanel, menuPanel]) {
+			for (const h of [...readingHandles(), calmPanel, menuPanel]) {
 				if (!h.mesh.visible) continue;
 				const b = h.panel.buttons.find((x) => x.id === id);
 				if (!b) continue;
@@ -440,7 +611,7 @@ export function createStage({ scene, interactions, cockpit }) {
 				const k = 1 / p.pxPerMetre;
 				return h.mesh.localToWorld(new THREE.Vector3((b.x + b.w / 2) * k - p.width / 2, p.height / 2 - (b.y + b.h / 2) * k, 0));
 			}
-			if (id === 'bar-calm' || id === 'bar-skip' || id === 'bar-menu') {
+			if (bar.plate && (id === 'bar-calm' || id === 'bar-skip' || id === 'bar-menu')) {
 				const t = id.slice(4);
 				const r = bar.plate.targets.get(t);
 				return bar.plate.meshOf(t).localToWorld(new THREE.Vector3(r.x, r.y, 0));
@@ -450,13 +621,57 @@ export function createStage({ scene, interactions, cockpit }) {
 		},
 		report() {
 			const out = { panels: {}, bar: { fit: barFit }, strip: strip.report() };
-			for (const k of READING) if (handles[k].mesh.visible) out.panels[k] = handles[k].report();
+			for (const k of reading) if (handles[k].mesh.visible) out.panels[k] = handles[k].report();
+			if (side && side.mesh.visible) out.panels[shown ? shown.kind : 'side'] = side.report();
+			if (side) out.bodyLayout = bodyOn;
 			if (calmPanel.mesh.visible) out.panels.calm = calmPanel.report();
 			if (menuPanel.mesh.visible) out.panels.menu = menuPanel.report();
 			return out;
 		},
 	};
+	/** Slot objects: zone S / M by their role, or (body layout) the control
+	 *  instrument and the tap tab side by side under the side card
+	 *  (BODY_UI.slot). */
+	function placeSlot(s) {
+		const sd = s.role === 'control' ? controlSide : -controlSide;
+		s.obj.place(sd);
+		if (bodyOn && s.role === 'control') {
+			const m = s.obj.mesh || s.obj.group;
+			const yaw = s.obj === tapTab ? bodyLayout.slot.tabYaw : bodyLayout.slot.yaw;
+			if (m) placeOnShell(m, sd * yaw, bodyLayout.slot.elev);
+		}
+	}
+	/**
+	 * QA M-4 (V4 review 2026-12-11): the figure page is no side kind, so in
+	 * the body layout it stood at the centre OVER the read-out column (the
+	 * step plate with the strip). There it stands towards the control side
+	 * instead, clear of that column: the span of the lane and the reading
+	 * card, which a figure page replaces. FIGURE_CLEAR_DEG is nominal: the
+	 * two flat quads' edges are not parallel in yaw (the column's inner edge
+	 * runs from 10.97 at its top to 10.45 at its bottom corner), so 1.4
+	 * gives at least 1.0 degree (RU-11) at every height where both stand
+	 * (measured by `?dev=v4ui&view=figure`). Without the body layout: its
+	 * own centre place. Only called where the layout or the writing hand
+	 * changes (covered frames).
+	 */
+	const FIGURE_CLEAR_DEG = 1.4;
+	const figureHome = { ...handles.figure.mesh.userData.shell };
+	const figureHalfDeg = (Math.atan(handles.figure.panel.width / 2 / figureHome.radius) * 180) / Math.PI;
+	function placeFigure() {
+		const m = handles.figure.mesh;
+		const inner = bodyOn && sideStrip && sideStrip.zone ? sideStrip.zone.yaw[0] - FIGURE_CLEAR_DEG : Infinity;
+		const yaw = figureHome.yaw + controlSide * Math.max(0, figureHalfDeg - inner);
+		placeOnShell(m, yaw, figureHome.elevation, figureHome.radius);
+		m.userData.shell = { yaw, elevation: figureHome.elevation, radius: figureHome.radius };
+	}
+	function placeSlotObjects() {
+		for (const s of slotObjects) placeSlot(s);
+		if (side) side.place(controlSide);
+		if (sideStrip) sideStrip.place(-controlSide);
+		placeFigure();
+	}
 	stage.addSlotObject(tapTab, 'control');
+	placeSlotObjects();
 	return stage;
 }
 

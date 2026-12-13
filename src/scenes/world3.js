@@ -53,7 +53,7 @@ const FALL_S = 4;
  * @param {{ stage: object, interactions: object, world1: object,
  *   tier: string, route: string }} o
  */
-export function createWorld3({ stage, interactions, world1, tier, demo }) {
+export function createWorld3({ stage, interactions, world1, tier, demo, room = null }) {
 	const root = new THREE.Group();
 	root.name = 'Artery_Root3';
 	root.visible = false;
@@ -307,8 +307,9 @@ export function createWorld3({ stage, interactions, world1, tier, demo }) {
 				return;
 			}
 			enterAudioScene(3);
-			fadeSwap(() => {
+			return fadeSwap(() => {
 				world1.show(false);
+				if (room) room.leave();
 				const r2 = stage.scene.getObjectByName('Artery_Root2');
 				if (r2) r2.visible = false;
 				root.visible = true;

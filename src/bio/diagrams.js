@@ -87,13 +87,13 @@ uniform vec3 uDead;
 uniform vec3 uScar;
 uniform vec3 uArtery;
 uniform vec3 uPlug;
-uniform vec4 uState;  // dead, atRisk, scar, blocked
+uniform vec4 uState; ${/* dead, atRisk, scar, blocked */ ''}
 uniform float uLegend;
-uniform vec4 uArc;    // centre y, inner radius, outer radius, wedge half angle (rad)
+uniform vec4 uArc; ${/* centre y, inner radius, outer radius, wedge half angle (rad) */ ''}
 varying vec2 vP;
 
-// Fill of a state: 0 rose (blood), 1 dusk + single hatch, 2 dead +
-// cross-hatch, 3 scar + stipple.
+${/* Fill of a state: 0 rose (blood), 1 dusk + single hatch, 2 dead +
+   cross-hatch, 3 scar + stipple. */ ''}
 vec3 stateFill( float s, vec2 p ) {
 	float h = 0.007;
 	float lw = 0.0022;
@@ -111,13 +111,13 @@ void main() {
 	vec2 c = vec2( 0.0, uArc.x );
 	vec2 d = vP - c;
 	float r = length( d );
-	float ang = atan( d.x, d.y ); // 0 straight up
+	float ang = atan( d.x, d.y ); ${/* 0 straight up */ ''}
 	float inner = uArc.y;
 	float outer = uArc.z;
 	float halfW = uArc.w;
-	// The band of wall across the picture (both sides run on, unhatched).
+	${/* The band of wall across the picture (both sides run on, unhatched). */ ''}
 	float inBand = aa( inner - r ) * aa( r - outer );
-	float rho = ( r - inner ) / ( outer - inner ); // 0 inner layer, 1 outer
+	float rho = ( r - inner ) / ( outer - inner ); ${/* 0 inner layer, 1 outer */ ''}
 	float inWedge = step( abs( ang ), halfW );
 	if ( inBand > 0.0 ) {
 		float s = 0.0;
@@ -126,24 +126,24 @@ void main() {
 			else if ( uState.y > 0.5 ) s = 1.0;
 		}
 		col = mix( col, stateFill( s, vP ), inBand );
-		// wedge edges: thin lines
+		${/* wedge edges: thin lines */ ''}
 		float edge = abs( abs( ang ) - halfW ) * r;
 		col = mix( col, uLine, aa( edge - 0.0015 ) * inBand );
 	}
-	// Outline of the band.
+	${/* Outline of the band. */ ''}
 	col = mix( col, uLine, aa( abs( r - inner ) - 0.0012 ) + aa( abs( r - outer ) - 0.0012 ) );
-	// Bracket below the inner layer: "this ONE PART of the wall".
+	${/* Bracket below the inner layer: "this ONE PART of the wall". */ ''}
 	float rb = inner - 0.018;
 	float onArc = aa( abs( r - rb ) - 0.0016 ) * step( abs( ang ), halfW );
 	float tick = aa( abs( abs( ang ) - halfW ) * r - 0.0016 ) * step( rb, r ) * step( r, inner - 0.006 );
 	col = mix( col, uLine, max( onArc, tick ) );
-	// Schematic artery on the outer surface, the blocked place upstream of
-	// the wedge (left), its branch into the wedge.
+	${/* Schematic artery on the outer surface, the blocked place upstream of
+	   the wedge (left), its branch into the wedge. */ ''}
 	float ra = outer + 0.03;
-	// The artery ends over the wedge's far edge: the wedge is its
-	// territory (review B-2). While blocked, the part beyond the plug is
-	// an EMPTY vessel (background inside, outline kept); reopened, the
-	// whole tube is artery colour again.
+	${/* The artery ends over the wedge's far edge: the wedge is its
+	   territory (review B-2). While blocked, the part beyond the plug is
+	   an EMPTY vessel (background inside, outline kept); reopened, the
+	   whole tube is artery colour again. */ ''}
 	float plugA = -halfW - 0.12;
 	float inRange = step( -1.3, ang ) * step( ang, halfW + 0.03 );
 	float inTube = aa( abs( r - ra ) - 0.011 ) * inRange;
@@ -154,7 +154,7 @@ void main() {
 	col = mix( col, uLine, max( wall, endCap ) );
 	float plug = aa( abs( ang - plugA ) * r - 0.012 ) * aa( abs( r - ra ) - 0.011 ) * uState.w;
 	col = mix( col, uPlug, plug );
-	// Legend swatches (words: src/ui), top right, 3 or 4.
+	${/* Legend swatches (words: src/ui), top right, 3 or 4. */ ''}
 	for ( int i = 0; i < 4; i++ ) {
 		if ( float( i ) >= uLegend ) break;
 		vec2 o = vec2( uSize.x * 0.5 - 0.05, uSize.y * 0.5 - 0.035 - float( i ) * 0.042 );
@@ -171,7 +171,7 @@ void main() {
 const MAP_FRAGMENT = /* glsl */ `
 ${COMMON}
 uniform vec2 uSize;
-uniform float uScale;  // map metres per real mm
+uniform float uScale; ${/* map metres per real mm */ ''}
 uniform vec3 uInk;
 uniform vec3 uLine;
 uniform vec3 uIvory;
@@ -182,13 +182,13 @@ uniform vec3 uChannel;
 uniform vec3 uElastic;
 uniform vec3 uCyan;
 uniform vec3 uDim;
-uniform vec4 uGeo;     // R (elastic sheet), r (lumen), lumen centre y, cap (all mm)
-uniform vec4 uCoreGeo; // core inner offset, core thickness, core half angle, unused
-uniform vec4 uRing15;  // R and r at age 15, lumen centre y at 15, show (0/1)
-uniform vec4 uFrame;   // locator x, y (mm), arrow length (mm; <= 0 = none), unused
+uniform vec4 uGeo; ${/* R (elastic sheet), r (lumen), lumen centre y, cap (all mm) */ ''}
+uniform vec4 uCoreGeo; ${/* core inner offset, core thickness, core half angle, unused */ ''}
+uniform vec4 uRing15; ${/* R and r at age 15, lumen centre y at 15, show (0/1) */ ''}
+uniform vec4 uFrame; ${/* locator x, y (mm), arrow length (mm; <= 0 = none), unused */ ''}
 varying vec2 vP;
 void main() {
-	vec2 p = vP / uScale; // millimetres
+	vec2 p = vP / uScale; ${/* millimetres */ ''}
 	float R = uGeo.x;
 	float r = uGeo.y;
 	vec2 lc = vec2( 0.0, uGeo.z );
@@ -197,39 +197,39 @@ void main() {
 	float d = length( p );
 	float th = atan( p.x, p.y );
 	vec3 col = uInk;
-	// adventitia: loose weave and small vessel dots
+	${/* adventitia: loose weave and small vessel dots */ ''}
 	if ( d < R + media + adv ) {
 		col = uLinen * ( 0.94 + 0.06 * sin( p.x * 40.0 ) * sin( p.y * 40.0 ) );
 		col = mix( col, uLine * 1.6, stipple( p, 0.32, 0.03 ) * step( R + media + 0.05, d ) );
 	}
-	// media: fine stripes running ROUND the vessel
+	${/* media: fine stripes running ROUND the vessel */ ''}
 	if ( d < R + media ) col = uRose * ( 0.9 + 0.1 * step( 0.5, fract( d * 30.0 ) ) );
-	// inside the elastic sheet: intima / plaque (ivory), core, channel
+	${/* inside the elastic sheet: intima / plaque (ivory), core, channel */ ''}
 	if ( d < R ) {
 		col = uIvory;
 		vec2 q = p - lc;
 		float dl = length( q );
-		// core: inside the plaque, under the cap, over the core's angle
-		float phi = atan( p.x, -p.y ); // 0 = straight down (plaque side)
+		${/* core: inside the plaque, under the cap, over the core's angle */ ''}
+		float phi = atan( p.x, -p.y ); ${/* 0 = straight down (plaque side) */ ''}
 		float coreIn = dl - ( r + uGeo.w );
 		float coreBand = step( 0.0, coreIn ) * step( coreIn, uCoreGeo.y ) * step( abs( phi ), uCoreGeo.z );
 		col = mix( col, uCore, coreBand * step( d, R - 0.04 ) );
 		col = mix( col, uChannel, aa( dl - r ) );
 		col = mix( col, uLine, aa( abs( dl - r ) - 0.012 ) );
 	}
-	// the elastic line, wavy (a drawing convention)
+	${/* the elastic line, wavy (a drawing convention) */ ''}
 	float wav = R + 0.018 * sin( th * 46.0 );
 	col = mix( col, uElastic, aa( abs( d - wav ) - 0.014 ) );
 	col = mix( col, uLine, aa( abs( d - ( R + media + adv ) ) - 0.01 ) );
-	// age 15 outlines for comparison (dashed)
+	${/* age 15 outlines for comparison (dashed) */ ''}
 	if ( uRing15.w > 0.5 ) {
 		float dash = step( 0.5, fract( th * 18.0 ) );
 		col = mix( col, uDim, aa( abs( d - uRing15.x ) - 0.016 ) * dash );
 		col = mix( col, uDim, aa( abs( length( p - vec2( 0.0, uRing15.z ) ) - uRing15.y ) - 0.016 ) * dash );
 	}
-	// the locator of the wall window (review m-6: a mark, not a box - the
-	// window's true extent, 0.075 x 0.125 mm, would be a speck): a dot on
-	// the lining and an arrowhead in the channel pointing at it
+	${/* the locator of the wall window (review m-6: a mark, not a box - the
+	   window's true extent, 0.075 x 0.125 mm, would be a speck): a dot on
+	   the lining and an arrowhead in the channel pointing at it */ ''}
 	if ( uFrame.z > 0.0 ) {
 		vec2 v = p - uFrame.xy;
 		float s = uFrame.z;

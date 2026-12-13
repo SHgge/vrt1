@@ -70,6 +70,18 @@
  * scene share one set of rays and listeners. `update()` runs at most once
  * per rendered frame, whoever calls it.
  *
+ * The hands layer (`hands=1`, D-056, UI_RULES J.23; src/core/hands.js) may
+ * SUPPRESS a controller's pointer while that hand is beside a grabbable,
+ * pulls or holds one: `setPointerSuppressed(controller, mode)`. A suppressed
+ * pointer (`true`) has no ray, hovers nothing and its trigger presses
+ * nothing; with mode `'trigger'` (the hand aims at something it can pull)
+ * the ray and the hover stay and only the trigger is withheld. Its
+ * face buttons still enter the calm view (UI-21) and it still counts as a
+ * tracked controller (UI-23). `getPointer(controller)` gives the pointer
+ * record (read only) and `isPointerBusy(controller)` says whether that
+ * hand owns the running press or hold. Nothing else in this file knows of
+ * hands; without the layer no pointer is ever suppressed.
+ *
  * @typedef {{
  *   id: string,
  *   mesh: THREE.Mesh,                    // flat, local XY plane, normal +Z
@@ -83,6 +95,9 @@
  *   onPress?: (source: object) => void,
  *   onHoldProgress?: (progress: number, source: object) => void,
  *   onHoldEnd?: (completed: boolean, source: object) => void,
+ *   throughPanels?: boolean,             // a world target seen above the caption:
+ *                                        // a panel hit where no button is does not
+ *                                        // stop the ray to it (as for a scan, UI-63)
  *   holdHapticLevel?: (progress: number) => number, // 0..1 for the "hold
  *                                        // running" ramp (default: the hold's
  *                                        // own progress); a hold-to-fill gives
@@ -407,8 +422,38 @@ export class InteractionSystem {
 	trackedControllerCount() {
 		if (this._forward) return this._forward.trackedControllerCount();
 		let n = 0;
-		for (const p of this.pointers) if (p.active) n++;
+		for (const p of this.pointers) if (p.tracked) n++;
 		return n;
+	}
+
+	/** The pointer record of a controller's ray space (read only), or null. */
+	getPointer(controller) {
+		if (this._forward) return this._forward.getPointer(controller);
+		for (let i = 0; i < this.pointers.length; i++) if (this.pointers[i].controller === controller) return this.pointers[i];
+		return null;
+	}
+
+	/** True while this controller owns the running press, hold or scan press. */
+	isPointerBusy(controller) {
+		if (this._forward) return this._forward.isPointerBusy(controller);
+		return !!(this.active && this.active.pointer.controller === controller);
+	}
+
+	/**
+	 * Hands layer only (UI_RULES J.23). `mode` true: this controller has no
+	 * ray and its trigger presses nothing (the hand is beside a grabbable,
+	 * pulls or holds one). `'trigger'`: the ray and the hover stay, only the
+	 * trigger is withheld (the hand aims at something it can pull). false:
+	 * as always. Refused while that pointer owns a press or hold. Returns
+	 * the state in force: 0 off, 1 suppressed, 2 trigger only.
+	 */
+	setPointerSuppressed(controller, mode) {
+		if (this._forward) return this._forward.setPointerSuppressed(controller, mode);
+		const p = this.getPointer(controller);
+		if (!p) return 0;
+		if (mode && this.active && this.active.pointer === p) return p.suppressed;
+		p.suppressed = mode === 'trigger' ? 2 : mode ? 1 : 0;
+		return p.suppressed;
 	}
 
 	getStats() {
@@ -445,6 +490,11 @@ export class InteractionSystem {
 			cursor,
 			source: { kind: 'controller', hand: `controller${i}`, controller },
 			active: false,
+			/** Usable controller in a session (also while suppressed). */
+			tracked: false,
+			/** Hands layer (setPointerSuppressed): 0 off, 1 no ray and no
+			 *  press, 2 the trigger alone is withheld. */
+			suppressed: 0,
 			hover: null,
 			hoverPanel: null,
 			hoverPanelId: null,
@@ -601,6 +651,10 @@ export class InteractionSystem {
 			if (hit && hit.distance < bestT) {
 				const btn = hit.uv ? handle.panel.hitTest(hit.uv.x, hit.uv.y) : null;
 				if (!btn && scanInForce) continue;
+				// Same reason for a WORLD target the eye sees above the
+				// caption (the model room's exhibits, UI-120): a ray from the
+				// hand in the lap to it may cross the caption's text.
+				if (!btn && best && best.throughPanels) continue;
 				bestT = hit.distance;
 				best = null;
 				bestPanel = handle;
@@ -772,7 +826,7 @@ export class InteractionSystem {
 	_onDown(pointer) {
 		if (pointer.kind === 'controller') {
 			pointer.down = true;
-			if (!this._controllerUsable(pointer)) return;
+			if (pointer.suppressed || !this._controllerUsable(pointer)) return;
 			// Fresh aim: the event can come before this frame's update.
 			this._rayFromController(pointer);
 			this._aim(pointer);
@@ -958,14 +1012,17 @@ export class InteractionSystem {
 
 		for (let i = 0; i < this.pointers.length; i++) {
 			const p = this.pointers[i];
-			p.active = presenting && this._controllerUsable(p);
+			p.tracked = presenting && this._controllerUsable(p);
+			p.active = p.tracked && p.suppressed !== 1;
 			if (!p.active) {
 				this._setHover(p, null);
 				this._setPanelHover(p, null, null);
 				if (p.scan) this._leaveScan(p);
 				p.ray.visible = false;
 				p.cursor.visible = false;
-				p.faceDown[0] = p.faceDown[1] = false;
+				// A suppressed hand still pauses with its thumb (UI-21).
+				if (p.tracked) this._pollFaceButtons(p);
+				else p.faceDown[0] = p.faceDown[1] = false;
 				continue;
 			}
 			this._rayFromController(p);

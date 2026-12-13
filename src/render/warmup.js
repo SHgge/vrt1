@@ -27,7 +27,8 @@
  *        `KHR_parallel_shader_compile` is absent: this render is what
  *        links the programs and uploads the geometry), one more per
  *        `userData.warmMaterials` entry (materials a mesh is swapped to
- *        later), flags back.
+ *        later) and per `userData.warmGeometries` entry (geometries it is
+ *        swapped to later), flags back.
  *     3. N_boot = programs / textures / geometries is recorded.
  *
  *   THE REGISTRY (`registerWarmObjects(list)`): the generic way for a
@@ -35,6 +36,10 @@
  *   warmed with its subtree by `warmUp`, by every later `warmObjects()`
  *   (objects built after the boot warm-up, e.g. a dev scene) and in every
  *   session's warm frames (below).
+ *
+ *   WAITS (`registerWarmWait(promise, label)`, T-007): asynchronous boot
+ *   work (an atlas painted after an image decode) that the next warm pass
+ *   awaits before it compiles and uploads, so one boot warm-up covers it.
  *
  *   IN EVERY SESSION (E.3 step 7; `updateSessionWarmup` each frame before
  *   renderer.render): the first WARM_FRAMES frames are drawn with
@@ -87,6 +92,9 @@ const MODEL_LOAD_MS = 10000;
  * controller about 0.1 m wide at 0.4-0.6 m covers about 10-14 degrees,
  * i.e. about 150-210 eye-buffer pixels (15.2 px per degree): 512 texels
  * across the whole UV atlas keep that sharp. 512 x 512 = 1.33 MiB each.
+ * Since T-008 (D-037 item 3) webpack.config.cjs writes the bundled maps at
+ * 512 x 512 already, so this shrink is a guard (a profile upgrade, another
+ * profile) and a no-op for the files we ship.
  */
 const CONTROLLER_TEXTURE_MAX = 512;
 
@@ -379,6 +387,11 @@ const registry = new Set();
  * materials it is SWAPPED to later (a program key differs, e.g. another
  * define, `transparent`, a map); the boot and late passes draw it once
  * with each of them.
+ * Likewise `userData.warmGeometries = [geometry, ...]`: geometries a mesh
+ * is SWAPPED to later with the same material (e.g. the ride's packed
+ * layout, src/sim/ride.js `setTrueDensity`); the boot and late passes draw
+ * it once with each, so their buffers and vertex-array objects exist
+ * before the swap (a first draw inside a motion window uploads: V-R5).
  *
  * Call before `warmUp` (src/index.js awaits the boot chunks first), or
  * after it followed by `await warmObjects()`. Registering twice is
@@ -402,6 +415,61 @@ export function unregisterWarmObjects(list) {
 /** @returns {string[]} names of the registered roots (reports) */
 export function getWarmRegistry() {
 	return Array.from(registry, (o) => o.name || o.type);
+}
+
+// ── Waits: async boot work the warm pass must not run ahead of ──────────
+
+/** Longest wait for a registered promise before a warm pass goes on. */
+const WAIT_MS = 15000;
+/** label -> promise, until the next warm pass has awaited it. */
+const waits = new Map();
+
+/**
+ * Registers asynchronous boot work that fills what the warm pass must find
+ * ready (T-007 render plan section 6, PERF_BUDGET E.1 / E.3): e.g. the room
+ * atlas painted after the school logo's JPEG is decoded (`img.decode()`),
+ * a canvas drawn after the font settles. The next `warmUp` / `warmObjects`
+ * awaits every registered promise (at most WAIT_MS in total) BEFORE it
+ * compiles and uploads, so the atlas is uploaded at boot and never by a
+ * `needsUpdate` inside the session (a 45-60 ms frame on the headset).
+ * A rejected or late promise is reported (`waits` in the pass report)
+ * and logged; the pass then goes on.
+ *
+ * @param {Promise<*>} promise resolves when the work is done
+ * @param {string} label for the report, e.g. 'Room_Atlas'
+ */
+export function registerWarmWait(promise, label = 'wait') {
+	if (promise && typeof promise.then === 'function') waits.set(String(label), promise);
+}
+
+async function awaitWarmWaits(report) {
+	report.waits = [];
+	if (!waits.size) return;
+	const entries = Array.from(waits);
+	waits.clear();
+	let timer = 0;
+	const late = new Promise((resolve) => {
+		timer = setTimeout(() => resolve('late'), WAIT_MS);
+	});
+	const t0 = performance.now();
+	await Promise.all(
+		entries.map(([label, p]) =>
+			Promise.race([
+				Promise.resolve(p).then(
+					() => 'ok',
+					(err) => `failed: ${errorText(err)}`,
+				),
+				late,
+			]).then((state) => {
+				report.waits.push({ label, state, ms: Math.round(performance.now() - t0) });
+				if (state !== 'ok') {
+					report.notes.push(`warm wait ${label}: ${state}`);
+					console.error(`[render] warm wait ${label}: ${state} - its textures may upload in the session`);
+				}
+			}),
+		),
+	);
+	clearTimeout(timer);
 }
 
 /** Topmost ancestors of registered roots that are NOT in `scene`. */
@@ -539,6 +607,7 @@ async function warmPass({ renderer, scene, camera, extraRoots = [], report }) {
 		const shown = [];
 		const culled = [];
 		const swaps = [];
+		const geoSwaps = [];
 		stage(holder, scene, tops);
 		scene.traverse((object) => {
 			if (!object.visible) {
@@ -552,10 +621,14 @@ async function warmPass({ renderer, scene, camera, extraRoots = [], report }) {
 			const alts = object.userData && object.userData.warmMaterials;
 			if (object.material && Array.isArray(alts) && alts.length)
 				swaps.push({ object, material: object.material, alts });
+			const geos = object.userData && object.userData.warmGeometries;
+			if (object.geometry && Array.isArray(geos) && geos.length)
+				geoSwaps.push({ object, geometry: object.geometry, alts: geos });
 		});
 		report.objectsShown = shown.length;
 		report.objectsUnculled = culled.length;
 		report.alternatePasses = 0;
+		report.geometryPasses = 0;
 		try {
 			for (const texture of textures) renderer.initTexture(texture);
 			if (renderer.xr.isPresenting) {
@@ -578,12 +651,30 @@ async function warmPass({ renderer, scene, camera, extraRoots = [], report }) {
 					report.alternatePasses++;
 					for (const s of swaps) s.object.material = s.material;
 				}
+				// Geometry swaps (`userData.warmGeometries`, e.g. the ride's
+				// packed «Бодит цус» layout): the same program, but the
+				// geometry's buffers and its vertex-array object are made on
+				// its first draw. One draw each here, so the swap inside a
+				// motion window uploads nothing (V-R5; ride-hitch review).
+				for (let pass = 0; ; pass++) {
+					let any = false;
+					for (const s of geoSwaps)
+						if (pass < s.alts.length && s.alts[pass]) {
+							s.object.geometry = s.alts[pass];
+							any = true;
+						}
+					if (!any) break;
+					renderer.render(scene, camera);
+					report.geometryPasses++;
+					for (const s of geoSwaps) s.object.geometry = s.geometry;
+				}
 			}
 		} catch (err) {
 			report.notes.push(`warm draw failed: ${errorText(err)}`);
 			console.error('[render] warm draw failed:', err);
 		} finally {
 			for (const s of swaps) s.object.material = s.material;
+			for (const s of geoSwaps) s.object.geometry = s.geometry;
 			for (const object of shown) object.visible = false;
 			for (const object of culled) object.frustumCulled = true;
 			// Removed, never disposed: a disposed material releases its program.
@@ -641,6 +732,7 @@ export function warmUp({
 			shrunk: controllers.shrunk,
 		};
 		for (const note of controllers.notes) report.notes.push(note);
+		await awaitWarmWaits(report);
 		await warmPass({
 			renderer,
 			scene,
@@ -692,6 +784,7 @@ export function warmObjects(list, ctx = {}) {
 			report.notes.push('no renderer / scene / camera known: call warmUp first or pass them');
 			return report;
 		}
+		await awaitWarmWaits(report);
 		await warmPass({ renderer, scene, camera, report });
 		report.after = counts(renderer);
 		report.ms = Math.round(performance.now() - t0);

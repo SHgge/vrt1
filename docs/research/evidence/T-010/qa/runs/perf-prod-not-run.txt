@@ -1,0 +1,2 @@
+building production into .claude/state/perf-prod
+perf.sh: another capture (pid 1220) has held the lock for 5 minutes

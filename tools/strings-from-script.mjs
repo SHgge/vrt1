@@ -21,9 +21,27 @@
  * line (placeholders removed); a duplicate id; an alias whose row is missing;
  * a `btn:` mark (SCRIPT section 18) naming an id that has no row.
  *
+ * ROUTE PACKS (D-037 item 4, render review V02 risk R-2; T-008): the rows
+ * are split into packs by group / step prefix, one generated file each.
+ *   main  src/lesson/strings.js - the shared groups and every T-006 /
+ *         Update 01 row; in the MAIN chunk (the student build and the u01
+ *         route read it as before). It also holds the API (lines, fill,
+ *         groupDigits) and the tables STRINGS, TEMPLATES, META.
+ *   u02   src/lesson/strings-u02.js - group `V` and the steps `V0-` to
+ *         `V7-` (SCRIPT sections 38-39). It imports the main tables and
+ *         ADDS its rows to them when the module runs; only the Update 02
+ *         boot chunk (`boot-u02`, `?preview=1&u02=1`) imports it, so the
+ *         main chunk does not grow by one row of Update 02. Code of that
+ *         route reads its rows through the same STRINGS / lines() / fill()
+ *         once the chunk is awaited (before anything is built).
+ * A row is in exactly one pack (checked); a pack's ids may not repeat an
+ * id of another pack. Button marks (SCRIPT section 18) are checked per
+ * pack. Release (L-9): when a route becomes the student build, its pack
+ * list here decides what the main chunk carries.
+ *
  * Usage:
- *   node tools/strings-from-script.mjs           write src/lesson/strings.js
- *   node tools/strings-from-script.mjs --check   exit 1 if the file is stale
+ *   node tools/strings-from-script.mjs           write every pack's file
+ *   node tools/strings-from-script.mjs --check   exit 1 if a file is stale
  */
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
@@ -32,12 +50,12 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SCRIPT = path.join(ROOT, 'docs/content/SCRIPT.md');
-const OUT = path.join(ROOT, 'src/lesson/strings.js');
 
 /** Which rows are copied: every scene (Scenes 0-1 since T-005 step 1a;
  *  Scenes 2-5, the calm pauses, the life pages and the log pages since
- *  T-006 step 1) and the shared groups. TCH (teacher page) is not copied
- *  yet; TAG rows are retired and never copied. */
+ *  T-006 step 1; the model room and the step badges, SCRIPT sections
+ *  32-33, since T-007) and the shared groups. TCH (teacher page) is not
+ *  copied yet; TAG rows are retired and never copied. */
 const GROUPS = [
 	'SH',
 	'LA',
@@ -54,8 +72,37 @@ const GROUPS = [
 	'FOOT',
 	'LIFE',
 	'LOG',
+	'ROOM',
+	'STEP',
 ];
 const STEP_PREFIXES = ['S0-', 'S1-', 'C1-', 'S2-', 'S3-', 'C2-', 'S4-', 'S5-'];
+
+/** The packs (see the header). `main` first: it carries the API and the
+ *  aliases; every other pack registers into its tables. */
+const PACKS = [
+	{ name: 'main', out: 'src/lesson/strings.js', groups: GROUPS, prefixes: STEP_PREFIXES },
+	{
+		name: 'u02',
+		out: 'src/lesson/strings-u02.js',
+		// T-010 (SCRIPT 45, bio v4-script): the V4 groups and the W-step rows, u02 pack only (D-037).
+		// T-011 (SCRIPT 46, bio hands-on-mechanics): the hands-on prompt groups HAND / RESC / TWIN.
+		// T-012 (SCRIPT 47, bio hands-phase2): WCEL / TIME / PLAT / EFRT / RELS / RND2.
+		groups: ['V', 'STEPV', 'KEY', 'RISK', 'HAB', 'QUIZ', 'END'],
+		prefixes: ['V0-', 'V1-', 'V2-', 'V3-', 'V4-', 'V5-', 'V6-', 'V7-', 'W0-', 'W2-', 'W3-', 'W4-'],
+		chunk: 'boot-u02',
+		why: 'SCRIPT sections 38-39 and 45 (route V, `?preview=1&u02=1`)',
+	},
+	{
+		name: 'hands',
+		out: 'src/lesson/strings-hands.js',
+		// D-062 (byte gate): the hands-on prompt groups of SCRIPT 46-47 load only with `hands=1`, in the lazy chunk
+		// `hands` (src/lesson/hands-beats.js imports this pack), so the route V start bundle does not carry them.
+		groups: ['HAND', 'RESC', 'TWIN', 'WCEL', 'TIME', 'PLAT', 'EFRT', 'RELS', 'RND2'],
+		prefixes: [],
+		chunk: 'hands',
+		why: 'SCRIPT sections 46-47 (the hands-on beats, `hands=1`)',
+	},
+];
 
 /** Keys the shell already uses (src/index.js, src/ui/launch.js): alias -> row. */
 const ALIASES = {
@@ -77,10 +124,10 @@ const ALLOWED_CHAR =
 const PLACEHOLDER = /\{([A-Za-z0-9_]+)\}/g;
 const ID = /^[A-Z][A-Z0-9]*(?:-\d+)?\.[a-z0-9]+\.[A-Za-z0-9.]+$/;
 
-function wanted(id) {
+function inPack(pack, id) {
 	const group = id.split('.')[0];
-	if (GROUPS.includes(group)) return true;
-	return STEP_PREFIXES.some((p) => group.startsWith(p));
+	if (pack.groups.includes(group)) return true;
+	return pack.prefixes.some((p) => group.startsWith(p));
 }
 
 function parseRows(md) {
@@ -151,8 +198,8 @@ function q(s) {
 	return `'${s.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\u00A0/g, '\\u00A0')}'`;
 }
 
-function build() {
-	const md = fs.readFileSync(SCRIPT, 'utf8');
+function build(md, pack) {
+	const wanted = (id) => inPack(pack, id);
 	const hash = createHash('sha256').update(md).digest('hex').slice(0, 16);
 	const rows = parseRows(md).filter((r) => r.status !== 'retired' && wanted(r.id));
 	const marks = parseButtonMarks(md);
@@ -187,11 +234,55 @@ function build() {
 		if (wanted(id) && !meta[id]) errors.push(`btn mark for ${id}: no such row`);
 	}
 	const aliases = {};
-	for (const [key, id] of Object.entries(ALIASES)) {
-		if (strings[id] === undefined) errors.push(`alias ${key}: row ${id} missing or multi-line`);
-		else aliases[key] = id;
-	}
-	return { hash, strings, templates, meta, aliases, errors, count: rows.length };
+	if (pack.name === 'main')
+		for (const [key, id] of Object.entries(ALIASES)) {
+			if (strings[id] === undefined) errors.push(`alias ${key}: row ${id} missing or multi-line`);
+			else aliases[key] = id;
+		}
+	return { pack, hash, strings, templates, meta, aliases, errors, count: rows.length };
+}
+
+function metaLine(id, m) {
+	const parts = [`kind: ${q(m.kind)}`, `lines: ${m.lines}`, `status: ${q(m.status)}`];
+	if (m.placeholders) parts.push(`placeholders: [${m.placeholders.map(q).join(', ')}]`);
+	if (m.newTerm) parts.push(`newTerm: ${q(m.newTerm)}`);
+	if (m.btn) parts.push(`btn: ${q(m.btn)}`);
+	if (m.valueLine) parts.push('valueLine: true');
+	return `\t${q(id)}: { ${parts.join(', ')} },`;
+}
+
+/** A pack other than main: its rows, added to the main tables on import. */
+function renderPack({ pack, hash, strings, templates, meta }) {
+	const out = [];
+	out.push(`/**
+ * @file Student-facing strings of one route pack - GENERATED, DO NOT EDIT
+ * (owner: lesson-designer).
+ *
+ * Pack \`${pack.name}\`: ${pack.why}. Generated by
+ * tools/strings-from-script.mjs from docs/content/SCRIPT.md (sha256
+ * ${hash}...); \`--check\` fails when this file is stale.
+ *
+ * Importing this module ADDS its rows to STRINGS, TEMPLATES and META of
+ * src/lesson/strings.js; read them with lines() / fill() as any row. Only
+ * the boot chunk \`${pack.chunk}\` imports it (D-037 item 4: the main chunk
+ * does not carry these rows). Same forms as strings.js: a row of n lines
+ * is '<id>/1' .. '<id>/n'; spaces between digits are U+00A0.
+ */
+import { META, STRINGS, TEMPLATES } from './strings.js';
+`);
+	out.push('Object.assign(STRINGS, {');
+	for (const [id, s] of Object.entries(strings)) out.push(`\t${q(id)}: ${q(s)},`);
+	out.push('});\n');
+	out.push('Object.assign(TEMPLATES, {');
+	for (const [id, s] of Object.entries(templates)) out.push(`\t${q(id)}: ${q(s)},`);
+	out.push('});\n');
+	out.push('Object.assign(META, {');
+	for (const [id, m] of Object.entries(meta)) out.push(metaLine(id, m));
+	out.push('});\n');
+	out.push(`/** The pack's name and row count (the route checks it is loaded). */
+export const PACK = Object.freeze({ name: ${q(pack.name)}, rows: ${Object.keys(meta).length} });
+`);
+	return out.join('\n');
 }
 
 function render({ hash, strings, templates, meta, aliases }) {
@@ -223,14 +314,7 @@ function render({ hash, strings, templates, meta, aliases }) {
 	for (const [id, s] of Object.entries(templates)) out.push(`\t${q(id)}: ${q(s)},`);
 	out.push('};\n');
 	out.push('export const META = {');
-	for (const [id, m] of Object.entries(meta)) {
-		const parts = [`kind: ${q(m.kind)}`, `lines: ${m.lines}`, `status: ${q(m.status)}`];
-		if (m.placeholders) parts.push(`placeholders: [${m.placeholders.map(q).join(', ')}]`);
-		if (m.newTerm) parts.push(`newTerm: ${q(m.newTerm)}`);
-		if (m.btn) parts.push(`btn: ${q(m.btn)}`);
-		if (m.valueLine) parts.push('valueLine: true');
-		out.push(`\t${q(id)}: { ${parts.join(', ')} },`);
-	}
+	for (const [id, m] of Object.entries(meta)) out.push(metaLine(id, m));
 	out.push('};\n');
 	out.push(`/**
  * The lines of a row (no placeholder), in order.
@@ -289,23 +373,39 @@ export function groupDigits(n, { plain4 = false } = {}) {
 }
 
 const check = process.argv.includes('--check');
-const result = build();
-if (result.errors.length) {
-	console.error(`FAIL strings-from-script: ${result.errors.length} problem(s)`);
-	for (const e of result.errors) console.error(`  ${e}`);
+const md = fs.readFileSync(SCRIPT, 'utf8');
+const results = PACKS.map((pack) => build(md, pack));
+const errors = results.flatMap((r) => r.errors.map((e) => `[${r.pack.name}] ${e}`));
+// A row in two packs would be shipped twice and registered over itself.
+for (const r of parseRows(md)) {
+	if (r.status === 'retired') continue;
+	const packs = PACKS.filter((p) => inPack(p, r.id)).map((p) => p.name);
+	if (packs.length > 1) errors.push(`${r.id}: in more than one pack (${packs.join(', ')})`);
+}
+if (errors.length) {
+	console.error(`FAIL strings-from-script: ${errors.length} problem(s)`);
+	for (const e of errors) console.error(`  ${e}`);
 	process.exit(1);
 }
-const text = render(result);
-if (check) {
-	const current = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';
-	if (current !== text) {
-		console.error('FAIL strings-from-script --check: src/lesson/strings.js is stale; run node tools/strings-from-script.mjs');
-		process.exit(1);
+let stale = 0;
+for (const result of results) {
+	const { pack } = result;
+	const out = path.join(ROOT, pack.out);
+	const text = pack.name === 'main' ? render(result) : renderPack(result);
+	if (check) {
+		const current = fs.existsSync(out) ? fs.readFileSync(out, 'utf8') : '';
+		if (current !== text) {
+			stale++;
+			console.error(`FAIL strings-from-script --check: ${pack.out} is stale; run node tools/strings-from-script.mjs`);
+		}
+	} else {
+		fs.writeFileSync(out, text);
+		console.log(
+			`wrote ${pack.out} (pack ${pack.name}): ${result.count} rows, ${Object.keys(result.strings).length} string keys, ${Object.keys(result.templates).length} template keys`,
+		);
 	}
-	console.log(`PASS strings-from-script --check (${result.count} rows)`);
-} else {
-	fs.writeFileSync(OUT, text);
-	console.log(
-		`wrote src/lesson/strings.js: ${result.count} rows, ${Object.keys(result.strings).length} string keys, ${Object.keys(result.templates).length} template keys`,
-	);
+}
+if (check) {
+	if (stale) process.exit(1);
+	console.log(`PASS strings-from-script --check (${results.map((r) => `${r.pack.name} ${r.count}`).join(', ')} rows)`);
 }

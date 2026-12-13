@@ -19,7 +19,7 @@
  *   foot         UI-31: a picture's own magnification = drawn size on the
  *                panel / real size, two significant figures
  */
-import { STRINGS, fill, groupDigits } from '../lesson/strings.js';
+import { META, STRINGS, fill, groupDigits } from '../lesson/strings.js';
 
 /** The dial's five magnifications (S0-06; F-156, F-143, F-177) and their
  *  scale values (1 m in the view = 1/mag m in reality). Mark 0 is the heart
@@ -41,6 +41,9 @@ export function magValue(mag) {
 
 export function scaleValue(mag) {
 	const id = SCALE_BY_MAG[mag];
+	// Update 01 models (the cutaway 40x, the hearts 3x): «1 м={MM} мм»
+	// (STRIP.fld.scale.8), MM = 1000 / mag, computed, never typed.
+	if (!id && mag > 0 && mag <= 1000 && META['STRIP.fld.scale.8']) return fill('STRIP.fld.scale.8', { MM: groupDigits(1000 / mag) })[0];
 	if (!id) throw new Error(`strip: no scale value for ${mag}x`);
 	return STRINGS[id];
 }

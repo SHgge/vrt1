@@ -28,12 +28,16 @@
  */
 import {
 	BEAT_PERIOD,
+	BUILD_STEPS,
 	DUB_OFFSET,
+	EFFORT,
 	EVENT_BUDGET,
 	FAR_SWELL_ATTACK,
 	FAR_SWELL_START,
 	FAR_SWELL_TAU,
-	gainToDb,
+	PANNER,
+	RIDE_PLAN,
+	dubForRate,
 } from './mix.js';
 import {
 	createSessionStub,
@@ -48,7 +52,7 @@ import { buildGraph } from './graph.js';
 import { createAudioCore } from './core.js';
 import { prepareNoise } from './noise.js';
 
-export { BEAT_PERIOD, CUE_IDS, DUB_OFFSET };
+export { BEAT_PERIOD, CUE_IDS, DUB_OFFSET, EFFORT, RIDE_PLAN, dubForRate };
 
 // ── Configuration (a boot choice: D.6 "never at run time") ──────────
 const config = { cut: 0, hrtf: false };
@@ -186,26 +190,135 @@ export function setMonitorAnchor(object3D) {
 	monitorAnchor = object3D || null;
 }
 
+// ── Update 01: the two heart stands and the cutaway (SOUND_LIST I.2, I.3)
+let standHealthy = null;
+let standPatient = null;
+/** Fallback places of the stands (left / right of the seat, SCENES S0-07:
+ *  about 1.8 m away) and of the cutaway. */
+const STAND_FALLBACK = [null, { x: -0.8, y: 1.15, z: -1.6 }, { x: 0.8, y: 1.15, z: -1.6 }];
+let modelAnchor = null;
+const MODEL_FALLBACK = { x: 0, y: 1.0, z: -1.5 };
+/** The lens spot (written once per lens move) and the place before the
+ *  last move (used until the bottom of the flow's dip, core.lensChange). */
+const lensPos = { x: 0, y: 1.0, z: -1.5 };
+const lensPrev = { x: 0, y: 1.0, z: -1.5 };
+let lensPrevOpen = false;
+
+/** `Model_Heart_Healthy` / `Model_Heart_Patient` (or their stands): where
+ *  SND-HRT-STAND sounds for each heart. */
+export function setHeartStands(stands) {
+	const o = stands || EMPTY;
+	if (o.healthy !== undefined) standHealthy = o.healthy || null;
+	if (o.patient !== undefined) standPatient = o.patient || null;
+}
+
+/** `Model_Cutaway` (centre of the open half): where SND-MDL-FLOW sounds
+ *  while the lens is closed. */
+export function setModelAnchor(object3D) {
+	modelAnchor = object3D || null;
+}
+
+function anchorXYZ(anchor, fallback, out) {
+	if (anchor && anchor.matrixWorld) {
+		const m = anchor.matrixWorld.elements;
+		out.x = m[12];
+		out.y = m[13];
+		out.z = m[14];
+	} else if (anchor && Number.isFinite(anchor.x)) {
+		out.x = anchor.x;
+		out.y = anchor.y;
+		out.z = anchor.z;
+	} else {
+		out.x = fallback.x;
+		out.y = fallback.y;
+		out.z = fallback.z;
+	}
+	return out;
+}
+const placeTmp = { x: 0, y: 0, z: 0 };
+
+// ── Update 02: the model's heart in the body (SOUND_LIST V.2) ───────
+let bodyAnchor = null;
+/** Fallback place of the body's heart: about 2.1 m ahead, just above the
+ *  seated eye (UI-151: heart centre +3.9 degrees). */
+const BODY_FALLBACK = { x: 0, y: 1.39, z: -2.1 };
+
+/** `Body_Heart` (the E-003 heart inside the body): where SND-HRT-BODY
+ *  sounds at levels 0-2. It is a child of the body, so its world place
+ *  follows each zoom level by itself (D-040: the heart stays in the body). */
+export function setBodyAnchor(object3D) {
+	bodyAnchor = object3D || null;
+}
+
+/** The heartbeat's place now: monitor (0), a stand (1, 2), the body (3). */
+function heartPlaceXYZ(out) {
+	const pc = core.state.placeNow;
+	if (pc === 1) return anchorXYZ(standHealthy, STAND_FALLBACK[1], out);
+	if (pc === 2) return anchorXYZ(standPatient, STAND_FALLBACK[2], out);
+	if (pc === 3) return anchorXYZ(bodyAnchor, BODY_FALLBACK, out);
+	return anchorXYZ(monitorAnchor, MONITOR_FALLBACK, out);
+}
+
+/** I.2: the stand's level compensates its distance from the seat, so the
+ *  seat hears -8 at either stand (3D panners only: inverse distance). */
+function standComp() {
+	if (core.state.placeNow === 0) return 1;
+	return compAt(heartPlaceXYZ(placeTmp));
+}
+
+/** The distance compensation for a source at point p (3D panners only). */
+function compAt(p) {
+	if (!graph || graph.heart.place.kind !== '3d' || !listenerObject) return 1;
+	const e = listenerObject.matrixWorld.elements;
+	const dx = p.x - e[12];
+	const dy = p.y - e[13];
+	const dz = p.z - e[14];
+	const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+	return d > PANNER.refDistance ? Math.min(2, d / PANNER.refDistance) : 1;
+}
+
+/** Route V: the compensation of the body's heart, taken BEFORE its beat
+ *  starts, so the three-beat fade-in rises to the right level. */
+function presetBodyComp() {
+	core.presetStandComp(compAt(anchorXYZ(bodyAnchor, BODY_FALLBACK, placeTmp)));
+}
+
+/** Update 01 (I.2): the same for the selected heart's stand. A beat that
+ *  starts from OFF takes its place at once (no gap switch), so without this
+ *  the stand's compensation stayed 1 until the first heart selection. */
+function presetStandComp() {
+	const healthy = core.state.standSel === 'healthy';
+	const p = healthy ? anchorXYZ(standHealthy, STAND_FALLBACK[1], placeTmp) : anchorXYZ(standPatient, STAND_FALLBACK[2], placeTmp);
+	core.presetStandComp(compAt(p));
+}
+
 function writePlaces() {
+	// SND-HRT-SWITCH: the place changes only in a beat's silent gap (the
+	// level is written there too, also when the compensation was preset).
+	if (core.updatePlace()) core.setStandComp(standComp(), true);
+	else if (core.state.placeNow === 3 && core.state.heartEff !== 'OFF') {
+		// The body's heart moves with the zoom level (and the head moves):
+		// the distance compensation follows, written only when it changes
+		// by more than about 0.5 dB (no event per frame).
+		const c = standComp();
+		const was = core.state.standComp;
+		if (Math.abs(c - was) > 0.06 * was) core.setStandComp(c);
+	}
 	if (!graph || !listenerObject || !isRunning()) return;
 	const heartOn = core.heartEffective() !== 'OFF';
 	const tool = core.state.tool;
 	if (!heartOn && tool === 'off') return;
 	const e = listenerObject.matrixWorld.elements;
-	if (tool !== 'off') writeToolPlace(e, tool === 'bed' ? bedAnchor : toolAnchor);
+	if (tool === 'model') writeToolXYZ(e, modelPlaceXYZ(placeTmp));
+	else if (tool !== 'off') writeToolPlace(e, tool === 'bed' ? bedAnchor : toolAnchor);
 	if (!heartOn) return;
 	const hx = e[12];
 	const hy = e[13];
 	const hz = e[14];
-	let mx = MONITOR_FALLBACK.x;
-	let my = MONITOR_FALLBACK.y;
-	let mz = MONITOR_FALLBACK.z;
-	if (monitorAnchor) {
-		const m = monitorAnchor.matrixWorld.elements;
-		mx = m[12];
-		my = m[13];
-		mz = m[14];
-	}
+	heartPlaceXYZ(placeTmp);
+	const mx = placeTmp.x;
+	const my = placeTmp.y;
+	const mz = placeTmp.z;
 	// Blend towards the head for REAL (HL), 5 cm in front of the eyes.
 	const b = core.placeBlend();
 	const fx = hx - e[8] * 0.05;
@@ -252,6 +365,43 @@ export function setToolAnchor(object3D) {
 /** Where the bed sounds in Scene 4 (`Artery_Model_S4`, B.1). */
 export function setBedAnchor(object3D) {
 	bedAnchor = object3D || null;
+}
+
+/** The cutaway's flow: the model, or the lens spot while the lens is open
+ *  (the new place from the bottom of the flow's dip on). */
+function modelPlaceXYZ(out) {
+	const st = core.state;
+	const useNew = clock >= st.lensMoveAt;
+	const open = useNew ? st.lensOpen : lensPrevOpen;
+	if (open) {
+		const p = useNew ? lensPos : lensPrev;
+		out.x = p.x;
+		out.y = p.y;
+		out.z = p.z;
+		return out;
+	}
+	return anchorXYZ(modelAnchor || bedAnchor, MODEL_FALLBACK, out);
+}
+
+function writeToolXYZ(e, p) {
+	const place = graph.tool.place;
+	if (place.kind === '3d') {
+		const l = ctx.listener;
+		if (l.positionX) {
+			l.positionX.value = e[12];
+			l.positionY.value = e[13];
+			l.positionZ.value = e[14];
+			l.forwardX.value = -e[8];
+			l.forwardY.value = -e[9];
+			l.forwardZ.value = -e[10];
+			l.upX.value = e[4];
+			l.upY.value = e[5];
+			l.upZ.value = e[6];
+			place.node.positionX.value = p.x;
+			place.node.positionY.value = p.y;
+			place.node.positionZ.value = p.z;
+		}
+	} else place.node.pan.value = panTowards(e, p.x, p.y, p.z);
 }
 
 function writeToolPlace(e, anchor) {
@@ -332,7 +482,8 @@ export function subscribeMonitorLive(fn) {
 
 /**
  * fn(beatIndex, part) when a heart sound LEAVES THE SPEAKER (clock time
- * minus the output latency): part 0 = first sound, 1 = second (320 ms).
+ * minus the output latency): part 0 = first sound, 1 = second (320 ms at
+ * rest, 272 ms at the stairs' 100 per minute: each beat's own offset).
  * Called from `updateAudio`, inside the frame. Returns unsubscribe.
  */
 export function subscribeBeat(fn) {
@@ -356,7 +507,7 @@ function emitBeats() {
 			lastLubIndex = idx;
 			for (let j = 0; j < beatListeners.length; j++) beatListeners[j](idx, 0);
 		}
-		if (idx > lastDubIndex && tb + DUB_OFFSET <= draw) {
+		if (idx > lastDubIndex && tb + core.ringDub[i] <= draw) {
 			lastDubIndex = idx;
 			for (let j = 0; j < beatListeners.length; j++) beatListeners[j](idx, 1);
 		}
@@ -364,9 +515,11 @@ function emitBeats() {
 }
 
 /** One drawn needle excursion per beat, two parts at 0 and 320 ms (B.2).
- *  @param {number} t seconds since the first sound @returns {number} 0..1 */
-export function heartNeedle(t) {
-	return bump(t, 0, 0.11, 1) + bump(t, DUB_OFFSET, 0.07, 0.7);
+ *  @param {number} t seconds since the first sound
+ *  @param {number} [dub] the beat's second-sound offset (the reading's
+ *  `dub`; 320 ms at rest) @returns {number} 0..1 */
+export function heartNeedle(t, dub = DUB_OFFSET) {
+	return bump(t, 0, 0.11, 1) + bump(t, dub, 0.07, 0.7);
 }
 
 function bump(t, start, len, peak) {
@@ -389,6 +542,8 @@ const reading = {
 	sinceBeat: 0,
 	phase: 0,
 	period: BEAT_PERIOD,
+	dub: DUB_OFFSET,
+	rate: EFFORT.restRate,
 	needle: 0,
 	flow: 0,
 	swell: 0,
@@ -396,19 +551,35 @@ const reading = {
 };
 
 /**
- * What the patient monitor draws this frame (no allocation: fills `out`,
- * or one shared object). PAUSED freezes every reading where it was
- * (UI-44: never a flat line, never a bar at a zero the story did not
- * put there).
+ * What the patient monitor and the hearts' cycle driver draw this frame
+ * (no allocation: fills `out`, or one shared object). PAUSED freezes every
+ * reading where it was (UI-44: never a flat line, never a bar at a zero
+ * the story did not put there).
+ *
+ * Fields: live; beatIndex (consecutive, never skipped or repeated, also
+ * through a stairs ramp); sinceBeat (s since the CURRENT beat's first
+ * sound, as drawn: output latency taken off); phase = sinceBeat / period
+ * (0..1); period = THIS beat's period (s to the next first sound: it
+ * changes per beat on the stairs, never assume a constant); dub = THIS
+ * beat's second-sound offset (s); rate = 60 / period (per minute); needle;
+ * flow; swell; latency.
  */
 export function getMonitorReading(out = reading) {
 	out.live = monitorLive;
-	out.period = BEAT_PERIOD;
 	out.latency = latency;
-	if (!monitorLive) return out;
+	if (!monitorLive) {
+		if (!(out.period > 0)) {
+			out.period = core.state.period;
+			out.dub = dubForRate(60 / core.state.period);
+			out.rate = 60 / core.state.period;
+		}
+		return out;
+	}
 	const draw = clock - latency;
 	let best = -1;
 	let bestT = 0;
+	let bestP = core.state.period;
+	let bestD = dubForRate(60 / bestP);
 	const head = core.ringHead();
 	const len = core.ringLen();
 	for (let k = 0; k < len; k++) {
@@ -416,9 +587,14 @@ export function getMonitorReading(out = reading) {
 		if (core.ringTime[i] <= draw && core.ringIndex[i] > best) {
 			best = core.ringIndex[i];
 			bestT = core.ringTime[i];
+			bestP = core.ringPeriod[i];
+			bestD = core.ringDub[i];
 		}
 	}
 	out.flow = core.flowValue();
+	out.period = bestP;
+	out.dub = bestD;
+	out.rate = 60 / bestP;
 	if (best < 0) {
 		out.needle = 0;
 		out.swell = 0;
@@ -427,8 +603,8 @@ export function getMonitorReading(out = reading) {
 	const since = draw - bestT;
 	out.beatIndex = best;
 	out.sinceBeat = since;
-	out.phase = Math.min(1, since / BEAT_PERIOD);
-	out.needle = heartNeedle(since);
+	out.phase = Math.min(1, since / bestP);
+	out.needle = heartNeedle(since, bestD);
 	out.swell = core.pulseDepth() * flowSwell(since);
 	return out;
 }
@@ -609,6 +785,8 @@ export function startAudioSession() {
  *  'ROOM' 'BACK' 'END'; `mark` 0..3 for LIFE (S0-06). */
 export function setHeart(state, mark) {
 	touch();
+	if (state === 'BODY') presetBodyComp();
+	else if (state === 'STAND') presetStandComp();
 	core.setHeart(state, mark);
 	afterChange();
 }
@@ -693,6 +871,9 @@ const PANS = new Float32Array(8);
  */
 export function playCue(id, options) {
 	const o = options || EMPTY;
+	const k = cueLog.n++ & 63;
+	cueLog.id[k] = id;
+	cueLog.t[k] = performance.now();
 	touch();
 	let pan = o.pan || 0;
 	if (listenerObject && (o.position || o.object)) {
@@ -714,6 +895,15 @@ export function playCue(id, options) {
 	afterChange();
 	pumpIfIdle();
 	return ok;
+}
+/**
+ * T-010: the last 64 cue requests of playCue (played or not, with or without
+ * a context), for the driver's `no-disease-reward` check: entry k of n is
+ * at k & 63: id[], t[] (performance.now() ms). Fixed arrays, no allocation.
+ */
+const cueLog = { n: 0, id: new Array(64).fill(''), t: new Float64Array(64) };
+export function getCueLog() {
+	return cueLog;
 }
 const LOOP_KINDS = {
 	'SND-LAPSE': 1,
@@ -833,6 +1023,28 @@ export function stopTool() {
 	pumpIfIdle();
 }
 
+/** T-009: runs fn(core) on the live core (the route-V sounds of
+ *  src/audio/u02-sound.js, boot-u02); false before the unlock. */
+export function withAudioCore(fn) {
+	touch();
+	if (!graph) return false;
+	const r = fn(core);
+	pumpIfIdle();
+	return r;
+}
+
+/**
+ * T-011: fn(core, listener, clock) once per rendered frame, after the pump
+ * and the places (the hands layer's sounds, src/audio/hands-sound.js, in
+ * the `hands` chunk: the copy's beat on the beat ring, the squeeze and
+ * gauge layers). One hook; null removes it. Called before the unlock too
+ * (the silent core: `core.graph.ctx` is null).
+ */
+let frameHook = null;
+export function setAudioFrameHook(fn) {
+	frameHook = fn || null;
+}
+
 /** The balloon / mesh-tube gauge: needle 0..1 (pitch 220 -> 330 Hz) and
  *  whether it is inside the band (the fifth joins, -3 dB). */
 export function setToolGauge(needle, inBand) {
@@ -859,6 +1071,323 @@ export function finishAudio() {
 	pumpIfIdle();
 }
 const EMPTY = {};
+
+// ── Update 01: the model room (SOUND_LIST part I) ──────────────────
+/**
+ * The model room (I.4): leaves any inside scene's state (loops stopped,
+ * inside bed out), room tone in its room colour (low-pass 420 Hz, -10),
+ * SND-ROOM-AIR in over 1.5 s, the cutaway's flow (SND-MDL-FLOW) at the
+ * model, and the heartbeat at the selected stand (SND-HRT-STAND) if the
+ * heartbeat was on. Use it at session start in the room and to set the
+ * room up without a fade; inside a fade use undockAudio().
+ * opts: { heart: true (start the stand beat) | false (heartbeat off),
+ *         modelFlow: 0..1 (the cutaway's state; default: kept, initially 1),
+ *         fade: s (ramps, default 0.4) }
+ */
+export function enterAudioRoom(opts) {
+	touch();
+	presetStandComp();
+	const ok = core.enterRoom(opts || EMPTY);
+	afterChange();
+	pumpIfIdle();
+	return ok;
+}
+
+/**
+ * SND-ROOM-DOCK: call when the world fade from the room into the docked
+ * capsule STARTS. Over `fade` s (default 0.5, the fade-out): the window
+ * air goes, the room colour returns to the cockpit's 350 Hz, the cutaway's
+ * flow fades, the heartbeat moves from the stand to `Cockpit_Monitor` in a
+ * beat gap (state STAND -> ROOM; `heart` sets another state), a climb on
+ * the stairs comes back over 12 beats. The soft "in" mark plays when
+ * `fade` has passed (not in a calm state). Then call enterAudioScene(n).
+ * opts: { fade, heart }
+ */
+export function dockAudio(opts) {
+	touch();
+	const ok = core.dock(opts || EMPTY);
+	afterChange();
+	pumpIfIdle();
+	return ok;
+}
+
+/**
+ * SND-ROOM-UNDOCK: call when the world fade back to the room STARTS.
+ * enterAudioRoom() over `fade` s (window air back over 1.0 s), the
+ * heartbeat to the last selected stand in a beat gap, the cutaway's flow
+ * at its current state, and the "back" mark (220 then 294 Hz) when `fade`
+ * has passed. opts: as enterAudioRoom, plus fade (default 0.5).
+ */
+export function undockAudio(opts) {
+	touch();
+	presetStandComp();
+	const ok = core.undock(opts || EMPTY);
+	afterChange();
+	pumpIfIdle();
+	return ok;
+}
+
+/**
+ * SND-HRT-SWITCH: which heart's stand the beat comes from: 'healthy',
+ * 'patient', or null (no selection = the patient's heart). The beat moves
+ * in the next silent gap (at most one beat later); the lesson plays
+ * SND-UI-PRESS for the press itself (I.7).
+ */
+export function setSelectedHeart(which) {
+	touch();
+	return core.setSelectedHeart(which);
+}
+
+/**
+ * SND-HRT-EFFORT, "stairs" (FN-U-S2): on = both hearts and the monitor to
+ * 100 per minute over 8 beats on the one beat clock, held for opts.hold s
+ * (default: until setStairs(false)), back to 70 over 12 beats; a press on
+ * the way back turns round from the current rate. Model room only, and
+ * only while the monitor is LIVE: returns false otherwise. A calm state,
+ * a heartbeat rest or entering a scene ends it at once (rest rate); a dock
+ * brings it back over 12 beats. The lesson plays SND-UI-TOGGLE itself.
+ */
+export function setStairs(on, opts) {
+	touch();
+	return core.setStairs(!!on, opts && opts.hold);
+}
+
+const stairsOut = { phase: 'rest', rate: EFFORT.restRate, scheduledRate: EFFORT.restRate };
+/** { phase: 'rest'|'up'|'hold'|'down', rate (of the beat heard now, per
+ *  minute), scheduledRate (of the last beat scheduled, <= 0.25 s ahead) }.
+ *  Fills `out` (no allocation). */
+export function getStairs(out = stairsOut) {
+	out.phase = core.state.effort;
+	out.scheduledRate = core.state.rate;
+	out.rate = getMonitorReading(scratchReading).rate;
+	return out;
+}
+const scratchReading = { ...reading };
+
+/**
+ * SND-MDL-FLOW (I.3): p.flow = the whole model's flow 0..1 (healthy,
+ * fatty streak, narrowed: 1; crack and platelet clot: about 0.7 with the
+ * flow bar; blocked: 0 - use blockModelFlow for the closing). The whole
+ * model's sound never changes with the narrowing (FN-U-S1). p.speed = the
+ * lens spot's speed 1..2 (used only while the lens is open: at most half an
+ * octave brighter, never louder); p.lensFlow = the lens spot's own flow
+ * factor. ramp >= 0.4 s. In the room only (stored otherwise).
+ */
+export function setModelFlow(p, ramp = 0.4) {
+	touch();
+	return core.setModelFlow(p || EMPTY, ramp);
+}
+
+/** SND-MDL-BLOCK: the cutaway's flow to silence over 3 s (opts.seconds),
+ *  thinner and farther. The heartbeat and the room tone remain. */
+export function blockModelFlow(opts) {
+	touch();
+	const ok = core.modelBlock(opts || EMPTY);
+	pumpIfIdle();
+	return ok;
+}
+
+/** SND-MDL-RETURN: the cutaway's flow back over 3 s with the warm pad
+ *  once per lesson (not if SND-S4-RETURN's pad has played; opts.pad false
+ *  = never). Replay it after a calm state's still frame (I.8). */
+export function returnModelFlow(opts) {
+	touch();
+	const ok = core.modelReturn(opts || EMPTY);
+	pumpIfIdle();
+	return ok;
+}
+
+function setLensPoint(o) {
+	lensPrev.x = lensPos.x;
+	lensPrev.y = lensPos.y;
+	lensPrev.z = lensPos.z;
+	lensPrevOpen = core.state.lensOpen;
+	if (o.object || o.position) anchorXYZ(o.object || o.position, lensPos, lensPos);
+}
+
+/**
+ * SND-LENS-OPEN (I.6): opts { object | position (the lens spot), flow (the
+ * spot's flow factor 0..1: 0 beyond a blockage), speed (1..2, the drawn
+ * cells' speed at the spot) }. The cutaway's flow moves to the spot (a 60
+ * ms dip, no glide) and takes its values. No cue in a calm state.
+ */
+export function openLens(opts) {
+	const o = opts || EMPTY;
+	touch();
+	const wasOpen = core.state.lensOpen;
+	setLensPoint(o);
+	core.lensChange(true, o.flow, o.speed);
+	if (!wasOpen) playCue('SND-LENS-OPEN', { position: lensPos });
+	pumpIfIdle();
+	return true;
+}
+
+/** Moves an open lens to another spot (the lesson plays SND-UI-PRESS):
+ *  the flow source moves with it, without a glide. Same opts as openLens. */
+export function moveLens(opts) {
+	const o = opts || EMPTY;
+	touch();
+	setLensPoint(o);
+	core.lensChange(true, o.flow, o.speed);
+	pumpIfIdle();
+	return true;
+}
+
+/** SND-LENS-CLOSE: the flow returns to the whole model with its values. */
+export function closeLens() {
+	touch();
+	if (!core.state.lensOpen) return false;
+	setLensPoint(EMPTY);
+	core.lensChange(false);
+	playCue('SND-LENS-CLOSE', { position: lensPos });
+	pumpIfIdle();
+	return true;
+}
+
+const notYet = new Int8Array(32);
+/** SND-BUILD-PLACE: placement `step` 1..7 in story order (one step higher
+ *  each), at opts.object (the slot). The last placement: also play
+ *  SND-UI-DONE. Does not fire in a calm state. */
+export function buildPlace(step, opts) {
+	const o = opts || EMPTY;
+	const v = Math.max(1, Math.min(BUILD_STEPS.length, step | 0));
+	return playCue('SND-BUILD-PLACE', { variant: v, object: o.object, position: o.position, pan: o.pan });
+}
+
+/** SND-BUILD-NOTYET at slot `slot` (0..31): plays at most twice per slot
+ *  (then hint 2 takes over, UI-86) until resetBuild(). */
+export function buildNotYet(slot, opts) {
+	const i = (slot | 0) & 31;
+	if (notYet[i] >= 2) return false;
+	const o = opts || EMPTY;
+	const ok = playCue('SND-BUILD-NOTYET', { object: o.object, position: o.position, pan: o.pan });
+	if (ok) notYet[i]++;
+	return ok;
+}
+
+/** A new build game: the not-yet counts start again. */
+export function resetBuild() {
+	notYet.fill(0);
+}
+
+// ── Update 02: the body, the zoom levels, the ride (SOUND_LIST part V)
+/** 'L0'..'L4' or 0..4 -> 0..4 (NaN for anything else). */
+/** D-052: the sub-level step inside audio level 3 (L3 <-> L3W) and its
+ *  SND-MAG-STEP pair (SOUND_LIST V.2). */
+export const SUB_LEVEL_STEP = Object.freeze({ level: 3, pair: 4 });
+
+function levelOf(n) {
+	const v = typeof n === 'string' ? parseInt(n.replace(/^L/i, ''), 10) : n;
+	return Number.isFinite(v) && v >= 0 && v <= 4 ? Math.floor(v) : NaN;
+}
+
+/**
+ * The route-V room with the see-through body (V.2, V.4), set up without a
+ * fade cue: inside sounds and loops out, the room tone in its bright-room
+ * colour (low-pass 420 Hz, -10), NO window air (the far chain is the
+ * body's), the cutaway silent (not in view). opts: { level (0..4 or
+ * 'L0'..'L4', default 0), heart (true: the beat LIVE at the model's heart
+ * with SND-BODY-FLOW; false: heartbeat off - the fit check and the calm
+ * rehearsal before the body appears; default: kept), fade (s, default 0.5) }.
+ * Use it at session start; then setLevel() for each zoom fade.
+ */
+export function enterAudioBody(opts) {
+	const o = opts || EMPTY;
+	const lv = o.level === undefined ? 0 : levelOf(o.level);
+	if (!Number.isFinite(lv)) return false;
+	touch();
+	if (lv <= 2) presetBodyComp();
+	const ok = core.setLevel(lv, { fade: o.fade, heart: o.heart, flow: o.flow, cue: false });
+	afterChange();
+	pumpIfIdle();
+	return ok;
+}
+
+/**
+ * A zoom fade of route V (ART_BIBLE V.9.4.1): call when the world fade
+ * STARTS, with fade = its fade-out (default 0.5 s); every change of the mix
+ * happens inside it and the heartbeat moves to its new place in a beat's
+ * silent gap (SND-HRT-SWITCH). Plays the SND-MAG-STEP pair of the step
+ * (L0-L1 pair 1, L1-L2 pair 2, L2-L3 pair 3, L3-L4 pair 4; the same pair on
+ * the way back; one pair, the deeper step's, when a fade skips levels).
+ *   0 body, 1 chest, 2 the LAD on the heart: the bright room, SND-HRT-BODY
+ *     at the model's heart (setBodyAnchor; -8, 300 Hz), SND-BODY-FLOW;
+ *   3 the cutaway: the room, the beat at the pod's monitor (ROOM, -8), the
+ *     cutaway's flow (SND-MDL-FLOW, its state kept: setModelFlow);
+ *   4 inside the LAD in the pod: the beat at the pod's monitor (GAUGE, -4,
+ *     real speed), the bed through the pod's wall (SND-RIDE-BED waiting,
+ *     -2), the room tone at -20; startRide() from here.
+ * D-052: L3W, the wall close-up of the section, is a sub-level of L3 with
+ * L3's mix (the room, ROOM at the monitor, the section's flow): the world
+ * calls setLevel(3) for it too. A setLevel(3) while level 3 already holds
+ * in the route-V room is that step (L3 <-> L3W; the world fires level 3
+ * only for a real level change) and plays SND-MAG-STEP pair 4 (277/233 Hz,
+ * the deeper step's pair, as L3 <-> L4), the 6 dB dip and nothing else:
+ * the ambience stays L3's. `opts.sub` (0: none, 1..4: the pair) overrides.
+ * opts: { fade, cue (false: no pair), heart (true / false / kept), flow
+ * (level 4: the bed's flow, default 1), sub }. A running ride ends without
+ * its stop cue. Returns false for an unknown level.
+ */
+export function setLevel(level, opts) {
+	const o = opts || EMPTY;
+	const lv = levelOf(level);
+	if (!Number.isFinite(lv)) return false;
+	touch();
+	if (lv <= 2) presetBodyComp();
+	const st = core.state;
+	const sub = o.sub !== undefined ? o.sub : lv === SUB_LEVEL_STEP.level && st.level === lv && st.room && st.u2 ? SUB_LEVEL_STEP.pair : 0;
+	const ok = core.setLevel(lv, { fade: o.fade, heart: o.heart, flow: o.flow, cue: o.cue, sub });
+	afterChange();
+	pumpIfIdle();
+	return ok;
+}
+
+/**
+ * The press on the ride's start target (V.3, UI-145): plays SND-RIDE-START
+ * at once and schedules, ONCE, the bed's `ride` 0 -> 1 -> 0 along the
+ * ride's motion profile from the motion's start (press + the profile's
+ * cue / delay), and SND-RIDE-STOP at the end of its ease-out. Pass the
+ * SAME profile object that moves `Ride_Root` (xr's computeRideProfile()
+ * or the sim's createRideProfile(); omitted: RIDE_PLAN, the UI_RULES
+ * planning profile 1.2 + 3 + 12 + 3 s; fields in mix.js) and, optionally,
+ * the speed-factor function that moves it (`speedFactor(tau, profile)`,
+ * e.g. the sim's rideSpeedFactor): the bed then follows THAT curve. The
+ * lesson does not play SND-UI-PRESS for this press. Returns false (nothing
+ * plays) outside level 4, in a calm state, or while a ride runs. Every
+ * session state but running (calm view, menu, system menu, hidden)
+ * cancels the ride: no stop cue, the bed back to waiting under the glass;
+ * only a new press starts it again, from its ease-in.
+ */
+export function startRide(profile, speedFactor) {
+	touch();
+	const ok = core.startRide(profile || RIDE_PLAN, speedFactor);
+	pumpIfIdle();
+	return ok;
+}
+
+/**
+ * Ends a running ride WITHOUT SND-RIDE-STOP: "Skip step" (the world fade
+ * to the arrival) or the lesson leaving the step. The bed goes back to its
+ * waiting state over opts.fade s (default 0.5). The lesson plays
+ * SND-UI-SKIP itself. Returns false if no ride runs.
+ */
+export function stopRide(opts) {
+	const o = opts || EMPTY;
+	touch();
+	const ok = core.stopRide(o.fade);
+	pumpIfIdle();
+	return ok;
+}
+
+const rideScratch = { phase: 'idle', ride: 0, motionIn: 0, stopIn: 0, end: 'none', easeIn: 0, cruise: 0, easeOut: 0 };
+const rideOut = { ...rideScratch };
+/** { phase: 'idle' | 'waiting' | 'easeIn' | 'cruise' | 'easeOut', ride
+ *  (0..1 now: speed / cruise speed as the sound has it), motionIn, stopIn
+ *  (s), end ('none' | 'done' | 'cancelled' | 'skipped' | 'left': how the
+ *  last ride ended), easeIn, cruise, easeOut (s) }. Fills `out`. */
+export function getRideStatus(out = rideOut) {
+	return core.rideStatus(out);
+}
 
 /** Kept for src/index.js: the launch press. It is a press handler, so it
  *  may unlock (D.8); then SND-UI-DONE (the shell's confirm, softened). */
@@ -906,6 +1435,7 @@ export function updateAudio(nowMs = performance.now()) {
 	lastPumpMs = t0;
 	writePlaces();
 	emitBeats();
+	if (frameHook) frameHook(core, listenerObject, clock);
 	if (running) countVoices();
 	const span = performance.now() - t0;
 	const slot = spanTotalFrames % SPAN_WINDOW;
@@ -924,10 +1454,10 @@ function countVoices() {
 	const muted = sessionKind !== 'running';
 	if (s.sessionStarted && sessionKind !== 'hidden') n++;
 	if (!muted && s.flow > 0) n++;
-	if (!muted && s.pulse > 0 && graph.far) n++;
+	if (!muted && (s.pulse > 0 || (s.air && !core.padSounding()) || core.bodyFlowOn()) && graph.far) n++;
 	if (core.heartEffective() !== 'OFF') n++;
-	if (s.warm && graph.pad) n++;
-	if (s.tool !== 'off' && s.tool !== 'bed') n++;
+	if (graph.pad && core.padSounding()) n++;
+	if (s.tool === 'model' ? !muted && core.mdlEffFlow() > 0 : s.tool !== 'off' && s.tool !== 'bed') n++;
 	const w = graph.pools.world;
 	const u = graph.pools.ui;
 	for (let i = 0; i < w.length; i++) if (w[i].busyUntil > ct) n++;
@@ -937,94 +1467,20 @@ function countVoices() {
 }
 
 // ── Read-out (dev, device reports) ────────────────────────────────
-/** A snapshot for read-outs (allocates: do not call per frame). */
+/**
+ * The dev read-out of the engine (QA-SND-1..8). T-009 (byte budget): the
+ * read-out itself is built by src/audio/stats.js, which only the dev
+ * scenes load (through src/audio/offline.js); the student chunk carries
+ * this hook and the values it hands over. null until that module is in.
+ */
+let statsOf = null;
+export function setAudioStatsBuilder(fn) {
+	statsOf = fn;
+}
 export function getAudioStats() {
-	const st = core.stats;
-	return {
-		state: ctx ? ctx.state : unlockFailed ? 'unavailable' : 'locked',
-		sampleRate: ctx ? ctx.sampleRate : null,
-		baseLatency: ctx && Number.isFinite(ctx.baseLatency) ? ctx.baseLatency : null,
-		outputLatency:
-			ctx && Number.isFinite(ctx.outputLatency) ? ctx.outputLatency : null,
-		audioGraphMs: audioGraphMs === null ? null : round3(audioGraphMs),
-		clickToSessionStartMs:
-			unlockedAtMs !== null && sessionStartedAtMs !== null
-				? Math.round(sessionStartedAtMs - unlockedAtMs)
-				: null,
-		cut: graph ? graph.cut : config.cut,
-		hrtf: graph ? graph.hrtf : config.hrtf,
-		nodes: graph ? graph.counts : null,
-		session: sessionKind,
-		sessionSource: sessionSource && sessionSource.isStub ? 'stub' : 'bound',
-		heart: core.heartEffective(),
-		heartStep: core.state.heartStep,
-		timeMode: core.state.timeMode,
-		flow: round3(core.flowValue()),
-		monitorLive,
-		beatIndex: core.state.beatIndex,
-		beatPeriodS: round3(BEAT_PERIOD),
-		span: {
-			meanMs: spanCount ? round4(spanSum / spanCount) : null,
-			windowFrames: spanCount,
-			totalMeanMs: spanTotalFrames ? round4(spanTotal / spanTotalFrames) : null,
-			totalFrames: spanTotalFrames,
-		},
-		events: {
-			lastFrame: st.eventsLastPump,
-			maxFrame: st.eventsMaxPump,
-			perBeat: st.eventsLastBeat,
-			budget: EVENT_BUDGET,
-			deferredFrames: st.deferredPumps,
-		},
-		beatsWritten: st.beatsWritten,
-		cues: {
-			played: st.cuesPlayed,
-			dropped: st.cuesDropped,
-			unknown: st.cuesUnknown,
-			stolen: st.voicesStolen,
-		},
-		voices: { now: voicesNow, max: voicesMax },
-		// Scenes 2-5 state (SOUND_LIST B.3 - B.10).
-		scene: {
-			tool: core.state.tool,
-			replay: core.state.replay,
-			lapse: core.state.lapseEnd !== Infinity,
-			muffle: core.state.muffle,
-			lumen: core.state.lumen,
-			space: core.state.space,
-			bedPlace: core.state.bedPlace,
-			bedLevelDb: core.state.bedLevelDb,
-			flowTarget: core.state.flow,
-			finished: core.state.finished,
-			fibrin: core.tickerActive('SND-S3-FIBRIN'),
-		},
-		limiterReductionMinDb: round3(limiterMinDb),
-		masterDb: graph ? round3(gainToDb(graph.master.appVolume.gain.value)) : null,
-		// Current values of the gains the calm and session rules move
-		// (UI-20: the scene stage carries bed, heartbeat and world cues).
-		gains: graph
-			? {
-					stage: round3(graph.stage.gain.gain.value),
-					heartBus: round3(graph.buses.heart.gain.value),
-					heartLevel: round4(graph.heart.level.gain.value),
-					ui: round3(graph.buses.ui.gain.value),
-					trim: round3(graph.master.trim.gain.value),
-					appVolume: round3(graph.master.appVolume.gain.value),
-					room: round4(graph.room.gain.gain.value),
-					bed: round4(graph.bed.gain.gain.value),
-					bedLp: Math.round(graph.bed.lp.frequency.value),
-					toolNoise: round4(graph.tool.noiseGain.gain.value),
-					toolSine: round4(graph.tool.gain1.gain.value),
-				}
-			: null,
-	};
-}
-
-function round3(x) {
-	return Math.round(x * 1000) / 1000;
-}
-function round4(x) {
-	return Math.round(x * 10000) / 10000;
+	return statsOf
+		? statsOf({ ctx, unlockFailed, audioGraphMs, unlockedAtMs, sessionStartedAtMs, config, graph, core, sessionKind, sessionSource, monitorLive, spanCount, spanSum, spanTotal, spanTotalFrames, voicesNow, voicesMax, limiterMinDb, rideScratch })
+		: null;
 }
 
 /** The context, or null. Never creates one (D.8). */

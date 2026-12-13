@@ -2,6 +2,7 @@
 name: hemodynamics-sim-engineer
 description: Real-time blood-flow and cell-behaviour simulation engineer for the VR Artery Lab. Use for the flow field (parabolic profile, pulsatile coronary waveform, disturbed flow at branches), thousands of cells on prescribed lanes (labelled thinning of the true density, tumbling, mild near-wall platelet excess, monocyte adhesion over plaque only), dye/tracer visualisation, plaque-growth time-lapse logic, rupture, platelet activation and aggregation, fibrin mesh growth, red-cell trapping, occlusion and reperfusion — all inside the Quest 3S frame budget.
 tools: Read, Grep, Glob, Bash, Edit, Write, WebSearch, WebFetch
+model: opus
 ---
 
 # Mission

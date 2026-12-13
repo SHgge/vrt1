@@ -16,6 +16,10 @@
  *     session. Its labels come from the caller (src/lesson/strings.js):
  *     three.js's own VRButton has fixed English text, and every string a
  *     student reads is Mongolian.
+ *   - handsFromLocation(), setHandsLayer(), getHandsLayer(): the switch and
+ *     the one registry of the HANDS LAYER (`hands=1`, D-056, UI_RULES J.23).
+ *     The layer itself is src/core/hands.js, imported only when the switch
+ *     is on (a lazy chunk); without it nothing here changes anything.
  */
 import * as THREE from 'three';
 
@@ -25,6 +29,22 @@ import { XRControllerModelFactory } from 'three/addons/webxr/XRControllerModelFa
 /** Eye height used for the desktop camera and the emulated headset:
  *  a seated 13-year-old (AGENTS.md: seated eye height ~1.1-1.35 m). */
 export const SEATED_EYE_HEIGHT = 1.2;
+
+/** `hands=1` on the link: the hands layer is loaded and started (D-056;
+ *  default off: route V4 as it is). */
+export function handsFromLocation(search = typeof location !== 'undefined' ? location.search : '') {
+	return new URLSearchParams(search).get('hands') === '1';
+}
+
+let handsLayer = null;
+/** src/core/hands.js registers the page's one hands layer here. */
+export function setHandsLayer(layer) {
+	handsLayer = layer || null;
+}
+/** The running hands layer, or null (no `hands=1`, or not started yet). */
+export function getHandsLayer() {
+	return handsLayer;
+}
 
 /** Controller models are served from the bundle, never from a CDN. */
 const XR_PROFILES_PATH = './assets/xr-profiles';

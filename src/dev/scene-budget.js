@@ -51,6 +51,7 @@ import {
 
 import { BUDGET } from '../render/budget.js';
 import { frameRateResult } from '../render/rate.js';
+import { getFogAmount } from '../render/fog.js';
 import { getFoveation } from '../render/foveation.js';
 import { getGovernorState } from '../render/governor.js';
 import { worldFadePhase } from '../core/fade.js';
@@ -399,6 +400,100 @@ function walkScene(scene, camera) {
 	return out;
 }
 
+
+// ── Update 01 (T-007 Wave C, qa-verifier; render review U01 section 8) ──
+
+const U01_NAME = /^(Room_|Model_|Heart_|Lens_|U01_)/;
+
+function underU01(o, root) {
+	for (let x = o; x; x = x.parent) if (x === root || U01_NAME.test(x.name || '')) return true;
+	return false;
+}
+
+/** Material of every mesh of the scene (no-material-swap: compared at the
+ *  end of the window). */
+function materialSnapshot(scene) {
+	const m = new Map();
+	scene.traverse((o) => {
+		if (o.isMesh) m.set(o, o.material);
+	});
+	return m;
+}
+
+/**
+ * The checks of the render review's section 8 that a state can show:
+ * programs only the room's objects use, the two hearts sharing one
+ * program / geometry / phase, fog amounts of the room's materials,
+ * material swaps in the window, clipping and stencil. Null without the room.
+ */
+function u01Report(globals, renderer, scene, matsAtStart) {
+	const R = globals.lesson && globals.lesson.u01room;
+	if (!R) return null;
+	const props = renderer.properties;
+	const progUse = new Map(); // program -> { u01, other, materials }
+	const fogOff = [];
+	const fogNot1 = [];
+	let roomMaterials = 0;
+	const stencilWrites = [];
+	const clipMaterials = [];
+	scene.traverse((o) => {
+		if (!o.isMesh) return;
+		const u01 = underU01(o, R.root);
+		const ms = Array.isArray(o.material) ? o.material : [o.material];
+		for (const mat of ms) {
+			if (!mat) continue;
+			if (mat.stencilWrite) stencilWrites.push(o.name || o.type);
+			if (mat.clippingPlanes && mat.clippingPlanes.length) clipMaterials.push(o.name || o.type);
+			const pr = props.get(mat).currentProgram;
+			if (pr) {
+				let e = progUse.get(pr);
+				if (!e) progUse.set(pr, (e = { u01: 0, other: 0, materials: new Set() }));
+				if (u01) e.u01++;
+				else e.other++;
+				if (e.materials.size < 4) e.materials.add(`${o.name || o.type}/${mat.name || mat.type}`);
+			}
+			if (u01 && o.name !== 'Veil_FullFade') {
+				roomMaterials++;
+				const a = getFogAmount(mat);
+				if (mat.fog !== true) fogOff.push(`${o.name || o.type}/${mat.name || mat.type}`);
+				else if (a !== 1) fogNot1.push(`${o.name || o.type}/${mat.name || mat.type}=${a}`);
+			}
+		}
+	});
+	const unique = [];
+	for (const [pr, e] of progUse) if (e.u01 && !e.other) unique.push({ program: pr.name || '?', id: pr.id, materials: [...e.materials] });
+	const H = R.heartModels;
+	const ph = props.get(H.patient.material).currentProgram;
+	const hh = props.get(H.healthy.material).currentProgram;
+	const swaps = [];
+	const added = [];
+	if (matsAtStart) {
+		scene.traverse((o) => {
+			if (!o.isMesh) return;
+			if (!matsAtStart.has(o)) {
+				if (added.length < 8) added.push(o.name || o.type);
+			} else if (matsAtStart.get(o) !== o.material && swaps.length < 12) swaps.push(o.name || o.type);
+		});
+	}
+	const gl = renderer.getContext();
+	const attrs = gl.getContextAttributes ? gl.getContextAttributes() : {};
+	return {
+		roomState: R.report(),
+		uniquePrograms: unique,
+		heartShared: {
+			geometry: H.patient.mesh.geometry === H.healthy.mesh.geometry,
+			program: !!ph && ph === hh,
+			phase: H.patient.material.uniforms.uPhase === H.healthy.material.uniforms.uPhase,
+			material: H.patient.material === H.healthy.material,
+		},
+		fog: { roomMaterials, fogOff: [...new Set(fogOff)].slice(0, 40), fogNot1: [...new Set(fogNot1)].slice(0, 40) },
+		materialSwaps: swaps,
+		meshesAddedInWindow: added,
+		clipping: { localClippingEnabled: !!renderer.localClippingEnabled, rendererPlanes: (renderer.clippingPlanes || []).length, materials: clipMaterials.slice(0, 8) },
+		stencil: { contextStencil: !!attrs.stencil, materialsWriting: stencilWrites.slice(0, 8) },
+	};
+}
+
 // ── The scene ───────────────────────────────────────────────────────────
 
 /**
@@ -523,6 +618,7 @@ export async function startDevScene(globals, frameHooks, options) {
 	let heapStart = -1;
 	let windowStart = 0;
 	let measuredSessionWarm = false;
+	let matsAtStart = null;
 	// Forbidden frames for uploads (UI-39 / E.5 rule 6): a frame in which a
 	// world fade started or the governor stepped. The counts a hook reads
 	// belong to the PREVIOUS frame's render, so the flag is carried one hook.
@@ -548,6 +644,7 @@ export async function startDevScene(globals, frameHooks, options) {
 		texturesStart = info.memory.textures;
 		geometriesStart = info.memory.geometries;
 		heapStart = heapUsed();
+		matsAtStart = materialSnapshot(scene);
 		frameCount.fill(0);
 		totalCount.fill(0);
 		maxCount.fill(0);
@@ -804,6 +901,7 @@ export async function startDevScene(globals, frameHooks, options) {
 			governor: { ...getGovernorState() },
 			inputSources: getInputSourceLog(),
 			budgetModule: BUDGET,
+			u01: u01Report(globals, renderer, scene, matsAtStart),
 			notes,
 		};
 		console.log(`[PERF] ${JSON.stringify(report)}`);

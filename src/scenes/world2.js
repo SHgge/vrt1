@@ -21,7 +21,7 @@
  * the sim's monocyte state hides it (SCENES S2-04 Comfort, bio review B-3).
  */
 import * as THREE from 'three';
-
+import { AGE_MARKS, AGE_SCHEDULE_U01 } from '../sim/params.js';
 import { AGE_RUN_SECONDS, createAgeDial } from '../core/time-dials.js';
 import { SYMBOLS, createSymbolButton } from './instruments.js';
 import { WALL_WINDOW_RECT, createLiftedBlock, createWallWindow, placeLiftedBlock } from '../bio/plaque.js';
@@ -30,7 +30,6 @@ import { enterAudioScene, playCue, setInsideWall, startLapse } from '../audio/en
 import { mapPicture, mapScale } from '../ui/story-pictures.js';
 import { shareWallTextures, sharedDisorderedPaving } from './shared-textures.js';
 import { startWorldFade, whenWorldFadeIdle } from '../core/fade.js';
-import { AGE_MARKS } from '../sim/params.js';
 import { LDL } from '../bio/ldl.js';
 import { createCallout } from '../ui/callout.js';
 import { createPictureSlot } from './picture-slot.js';
@@ -77,7 +76,7 @@ export function restoreScene1Flow(world1) {
  * @param {{ scene: THREE.Scene, stage: object, interactions: object,
  *   world1: object, tier: string }} o
  */
-export function createWorld2({ stage, interactions, world1, tier }) {
+export function createWorld2({ stage, interactions, world1, tier, room = null }) {
 	const root = new THREE.Group();
 	root.name = 'Artery_Root2';
 	root.visible = false;
@@ -186,23 +185,35 @@ export function createWorld2({ stage, interactions, world1, tier }) {
 		},
 	});
 
-	// The age dial (src/core): the clock master of the time-lapse.
+	// The age dial (src/core): the clock master of the time-lapse. Update 01
+	// (T-007 B2, D-023): 15 -> 65 in five 10-year runs of 6 s
+	// (AGE_SCHEDULE_U01); the T-006 marks otherwise. The inside world's
+	// sim clock keeps its own schedule (it clamps beyond 52); the cutaway
+	// follows the dial through `ageDial.onAge` (S2-11 runs in the room).
+	const ages = room ? AGE_SCHEDULE_U01.marks : AGE_MARKS;
+	const runSeconds = room ? AGE_SCHEDULE_U01.runSeconds : AGE_RUN_SECONDS;
+	const insideMark = (i) => Math.min(i, AGE_MARKS.length - 1);
 	const dial = createAgeDial({
 		interactions,
 		side: stage.controlSide,
+		ages,
+		runSeconds,
 		onRunStart: (i) => {
 			playCue('SND-DIAL-DETENT', { variant: 'age' });
-			startLapse('decades', AGE_RUN_SECONDS[i - 1] || 6, { object: dial.group });
+			startLapse('decades', runSeconds[i - 1] || 6, { object: dial.group });
 			s2.setFlowHidden(true);
 			stage.emit({ type: 'agedial', index: i, action: true });
 		},
 		onRunFrame: (i, t, seconds) => {
 			const f = seconds > 0 ? Math.min(1, t / seconds) : 1;
-			s2.age.setAge(AGE_MARKS[i - 1] + (AGE_MARKS[i] - AGE_MARKS[i - 1]) * f);
+			const age = ages[i - 1] + (ages[i] - ages[i - 1]) * f;
+			s2.age.setAge(age);
+			if (ageDial.onAge) ageDial.onAge(age, true);
 		},
 		onRunEnd: (i, { skipped }) => {
-			s2.age.setMark(i);
-			setSection(i);
+			s2.age.setMark(insideMark(i));
+			if (ageDial.onAge) ageDial.onAge(ages[i], false);
+			setSection(insideMark(i));
 			if (!skipped) {
 				s2.setFlowHidden(blockOn);
 				stage.emit({ type: 'agerun-end', index: i });
@@ -217,9 +228,13 @@ export function createWorld2({ stage, interactions, world1, tier }) {
 			// No press beyond the mark until the script raises the limit.
 			dial.setLimit(i);
 			dial.set(i);
-			s2.age.setMark(i);
-			setSection(i);
+			s2.age.setMark(insideMark(i));
+			setSection(insideMark(i));
+			if (ageDial.onAge) ageDial.onAge(ages[i], false);
 		},
+		ages,
+		/** (age, running) on every run frame and mark (U01: the cutaway). */
+		onAge: null,
 		setLimit: (n) => dial.setLimit(n),
 		skipTo: (i) => fadeSwap(() => {}).then(() => dial.skipTo(i)),
 		show: (on) => dial.show(on),
@@ -296,8 +311,9 @@ export function createWorld2({ stage, interactions, world1, tier }) {
 				return;
 			}
 			enterAudioScene(2);
-			fadeSwap(() => {
+			return fadeSwap(() => {
 				world1.show(false);
+				if (room) room.leave();
 				root.visible = true;
 				// The flow uniforms are shared: Scene 2's relief and shoulder.
 				configureFlow({ seed: s2.population.seed, hull: s2.population.hull, shoulder: s2.plaque.stationFactor });
@@ -477,6 +493,9 @@ export function createWorld2({ stage, interactions, world1, tier }) {
 			return { mono: mono.state.state, swallowed: mono.state.swallowed, age: s2.age.state.age, mark: s2.age.state.mark, blockOn, cellBlock, scanMode, dropletsWanted };
 		},
 		update(delta, camera) {
+			// The age dial runs (and unlocks) wherever it is shown: U01's
+			// S2-11 plays it in the room with this world hidden.
+			dial.update(delta);
 			if (!root.visible) return;
 			camera.getWorldPosition(head);
 			// Calm view (RC-12): nothing moves - the sim's clocks, the
@@ -539,7 +558,6 @@ export function createWorld2({ stage, interactions, world1, tier }) {
 				}
 			}
 			scan.update(camera);
-			dial.update(delta);
 		},
 	};
 	const head = new THREE.Vector3();

@@ -2,6 +2,7 @@
 name: qa-verifier
 description: Adversarial QA and visual verifier for the VR Artery Lab. Use after any change by another agent to run lint, build, console-error checks, headless screenshots in desktop and emulated-XR frames, the scene audit (scale ratios, cell ratios, callout anchors, exit/skip visibility, step completion), the performance report and a scripted lesson playthrough; and to own the test tooling and the device-check queue.
 tools: Read, Grep, Glob, Bash, Edit, Write
+model: sonnet
 ---
 
 # Mission

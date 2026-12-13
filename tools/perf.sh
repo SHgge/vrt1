@@ -24,6 +24,9 @@
 #               (PERF_BUDGET E.1). `preview_chunk_off_student_path` names the preview chunk: async, its
 #               entry modules in no student chunk, not in the student-JS sums; every state run also
 #               checks that a page without `preview=1` never fetched it.
+#               With the ROUTE V BUNDLE (webpack.config.cjs: a production build is `full` + `route-v`, the
+#               latter under v/), the gate rows are the v/ files and the full bundle's main chunk has its own
+#               rows; `--env nolean` builds (one bundle) are measured as before.
 #   --json      print only the JSON
 #   --save      also copy the JSON there
 #   --no-fail   print and exit 0
@@ -37,6 +40,12 @@
 #         last line: PERF GREEN|RED (<n> fail) - counts only; frame time is NOT measured here
 #         JSON: .shots/perf.json; per state .shots/perf-<state>.json and .log; screenshot .shots/perf-<state>.png
 # Exit:   0 green (or --no-fail) | 1 red | 2 usage | 3 the page did not reach a state / produced no [PERF]
+#         (the driver's reason and the page's first errors are printed under that line)
+# PERF_LOAD_MS (environment, default 180000): the page's load + warm-up allowance per state on top of
+#         settle + seconds. Alone, the shell state's whole run took 71 s on 2026-12-13 (about 45 s of
+#         load and warm-up), so the old 60 s left little room: with audits or shots of other sessions
+#         running (a worktree does not share this tree's lock) the run hit the timeout: "no [PERF] line
+#         (driver exit 3)" = cdp-shot.js timeout or page error, now printed.
 
 . "$(CDPATH= cd -- "$(dirname "$0")" > /dev/null 2>&1 && pwd)/env.sh" || exit 3
 [ -f "$ROOT/package.json" ] || { echo "perf.sh: repo root not found (ROOT='$ROOT')"; exit 3; }
@@ -81,6 +90,8 @@ done
 case "$STATE" in *[!A-Za-z0-9-]*) echo "--state: letters, digits and '-' only"; exit 2 ;; esac
 
 SHOTS="$ROOT/.shots"
+LOAD_MS="${PERF_LOAD_MS:-180000}"
+case "$LOAD_MS" in '' | *[!0-9]*) echo "PERF_LOAD_MS must be a whole number of milliseconds"; exit 2 ;; esac
 LOCK="$ROOT/.claude/state/shot.lock"
 BUDGET_DOC="$ROOT/docs/agent/PERF_BUDGET.md"
 TAB="$(printf '\t')"
@@ -120,7 +131,7 @@ run_state() {
 	TMP_PROFILE="$(mktemp -d "${TMPDIR:-/tmp}/vrarterylab-perf.XXXXXX")" || return 1
 	[ $JSON_ONLY -eq 1 ] || echo "running state $id ($SECS s + settle; $DEV_URL/?$query)" >&2
 	node "$ROOT/tools/cdp-shot.js" --chrome "$CHROME" --profile "$TMP_PROFILE" --url "$DEV_URL/?$query" \
-		--png "$png" --log "$log" --wait-for '[PERF]' --timeout $(( (SECS + SETTLE) * 1000 + 60000 )) --seed 1 --offline 1
+		--png "$png" --log "$log" --wait-for '[PERF]' --timeout $(( (SECS + SETTLE) * 1000 + LOAD_MS )) --seed 1 --offline 1
 	rc=$?
 	rm -rf "$TMP_PROFILE"
 	TMP_PROFILE=""
@@ -128,7 +139,15 @@ run_state() {
 	grep -a -m 1 "^log${TAB}\[PERF\] " "$log" | sed 's/^.*\[PERF\] //' > "$json"
 	# Console errors and missing files of the run go into the JSON's side file for the evaluator.
 	grep -a -E "^(error|exception|http|failed|external)${TAB}" "$log" | cut -c1-300 > "$SHOTS/perf-$id.errors"
-	[ -s "$json" ] || { echo "perf.sh: state $id produced no [PERF] line (driver exit $rc; log ${log#$ROOT/})" >&2; rm -f "$json"; return 1; }
+	if [ ! -s "$json" ]; then
+		# The driver's own reason (tools/cdp-shot.js writes it as the log's `driver` line: a timeout, the dev
+		# boot's [PAGE_ERROR], Chrome) and the page's first errors, so a red run says why without a re-run.
+		echo "perf.sh: state $id produced no [PERF] line (driver exit $rc; log ${log#$ROOT/})" >&2
+		grep -a -E "^driver${TAB}" "$log" | tail -n 1 | cut -c1-300 | sed 's/^/  /' >&2
+		grep -a -E "^(error|exception)${TAB}" "$log" | head -n 3 | cut -c1-300 | sed 's/^/  /' >&2
+		rm -f "$json"
+		return 1
+	fi
 	return 0
 }
 
@@ -247,13 +266,16 @@ for (const s of states) {
 		continue;
 	}
 	const isShell = s === 'shell';
-	const row = isShell ? budget.state.S0 : budget.state[s];
+	// `T-*` = a transition window across world fades (render review U01 section 8 item 2): no D.5 row of
+	// its own; the R-room row is shown as INFO, the counts must stay constant and nothing may compile.
+	const isTransition = /^T-/.test(s);
+	const row = isShell ? budget.state.S0 : isTransition ? budget.state['R-room'] || budget.state.S0 : budget.state[s];
 	if (!row) {
 		line('FAIL', s, 'state-in-D.5', 'missing');
 		continue;
 	}
-	const ref = isShell ? 'S0 row, shell = INFO' : `state ${s}`;
-	const soft = isShell;
+	const ref = isShell ? 'S0 row, shell = INFO' : isTransition ? 'R-room row, transition = INFO' : `state ${s}`;
+	const soft = isShell || isTransition;
 	let errs = '';
 	try {
 		errs = fs.readFileSync(path.join(shots, `perf-${s}.errors`), 'utf8').trim();
@@ -298,10 +320,17 @@ for (const s of states) {
 	if (late && late.before && late.after)
 		line('INFO', s, 'late-warm-pass (objects built after the boot warm-up)', `programs ${late.before.programs}->${late.after.programs}, textures ${late.before.textures}->${late.after.textures}, geometries ${late.before.geometries}->${late.after.geometries}; ${late.objectsShown} shown, ${late.textures} textures, registry ${late.registry}, ${late.ms} ms`);
 	// E.1 / T-006: the PREVIEW chunk (boot-preview, `?preview=1` links only) must never be fetched on the student path.
+	// Route V (T-008, `?preview=1&u02=1`, src/scenes/lesson-app.js): it fetches `boot-u02` and NEITHER
+	// `boot-preview` nor `boot-room` (it builds only what it uses; PERF_BUDGET E.1 "Release ledger").
 	if (Array.isArray(r.chunksFetched)) {
 		const previewAsked = /[?&]preview=1(&|$)/.test(r.page || '');
+		const u02Asked = previewAsked && /[?&]u02=1(&|$)/.test(r.page || '');
 		const got = r.chunksFetched.filter((f) => /^boot-preview/.test(f));
-		if (previewAsked) line(got.length ? 'PASS' : 'FAIL', s, 'preview_chunk_fetched_with_preview=1', got.join(', ') || 'none', undefined, 'the page asked for the preview');
+		if (u02Asked) {
+			const wrong = r.chunksFetched.filter((f) => /^boot-(preview|room)/.test(f));
+			const u02Got = r.chunksFetched.some((f) => /^boot-u02/.test(f));
+			line(u02Got && !wrong.length ? 'PASS' : 'FAIL', s, 'route_v_chunks (u02=1: boot-u02 fetched, boot-preview / boot-room not)', `scripts fetched: ${r.chunksFetched.join(', ')}`);
+		} else if (previewAsked) line(got.length ? 'PASS' : 'FAIL', s, 'preview_chunk_fetched_with_preview=1', got.join(', ') || 'none', undefined, 'the page asked for the preview');
 		else line(got.length ? 'FAIL' : 'PASS', s, 'preview_chunk_off_student_path (runtime)', got.length ? got.join(', ') : 'boot-preview not fetched', undefined, `scripts fetched: ${r.chunksFetched.join(', ')}`);
 	} else line('FAIL', s, 'preview_chunk_off_student_path (runtime)', 'not measured (old probe)');
 	const boot = r.warm && r.warm.boot;
@@ -332,7 +361,7 @@ for (const s of states) {
 		const perS = r.windowS > 0 ? u.textureUploadFrames / r.windowS : 0;
 		const steadyOk = u.textureSameTextureConsecutive === 0 && perS <= need('texture_upload_events_per_s');
 		need('texture_uploads_per_frame');
-		line(steadyOk ? 'PASS' : 'FAIL', s, 'texture_uploads_per_frame (steady state)', `${u.textureSameTextureConsecutive} texture(s) re-uploaded in the next frame, ${u.textureUploadFrames} upload frame(s) in ${r.windowS} s`, undefined, `steady state ${budget.texture_uploads_per_frame} = no re-upload in the next frame and <= ${budget.texture_upload_events_per_s} upload frame per s`);
+		line(steadyOk ? 'PASS' : isTransition ? 'INFO' : 'FAIL', s, 'texture_uploads_per_frame (steady state)', `${u.textureSameTextureConsecutive} texture(s) re-uploaded in the next frame, ${u.textureUploadFrames} upload frame(s) in ${r.windowS} s`, undefined, `steady state ${budget.texture_uploads_per_frame} = no re-upload in the next frame and <= ${budget.texture_upload_events_per_s} upload frame per s`);
 		atMost(s, 'texture_uploads_per_frame (event)', u.texturePerFrameMax, need('texture_uploads_event_per_frame'), ev.length ? ev.slice(0, 4).map((e) => `${(e.ms / 1000).toFixed(1)} s ${e.bytes} B ${e.texture}`).join('; ') + (ev.length > 4 ? `; +${ev.length - 4}` : '') : '0 in the window');
 		atMost(s, 'texture_upload_bytes (largest event)', u.textureBytesLargest, need('texture_upload_bytes_max'), 'S_max of E.5 rule 7 / UI-39');
 		atMost(s, 'texture_uploads_in_forbidden_frames', u.textureInForbiddenFrames, 0, 'fade-start or governor-step frame (E.5 rule 6)');
@@ -366,6 +395,27 @@ for (const s of states) {
 		line(ok ? 'PASS' : 'FAIL', s, 'platelets_per_red', Math.round(ratio * 10000) / 10000, `${budget.platelets_per_red} +/- 5 %`);
 	} else line('SKIP', s, 'platelets_per_red', 'no flowing Cell_* red instances');
 	line('INFO', s, 'instances', `red ${fl.red}, platelets ${fl.platelets}, white ${fl.white}, cpu-driven ${r.instances.cpuDriven}, instanced meshes ${r.instances.meshes.length}`);
+	if (isTransition) {
+		const c = r.counts;
+		const same = c.textures[0] === c.textures[1] && c.geometries[0] === c.geometries[1] && !r.programs.changed;
+		line(same ? 'PASS' : 'FAIL', s, 'transition-counts-constant', `programs ${r.programs.start}->${r.programs.end}, textures ${c.textures.join('->')}, geometries ${c.geometries.join('->')}`, undefined, r.stateNote);
+	}
+	// Update 01 (render review U01 section 8; qa-verifier T-007 Wave C): only when the page built the room.
+	const u1 = r.u01;
+	if (u1) {
+		const allowed = (p) => p.program === 'Bio_HeartModel' || p.materials.some((m) => /^Room_/.test(m));
+		const bad = u1.uniquePrograms.filter((p) => !allowed(p));
+		line(bad.length ? 'FAIL' : 'PASS', s, 'update01-unique-programs', u1.uniquePrograms.length, undefined, u1.uniquePrograms.map((p) => `${p.program} [${p.materials.join(', ')}]`).join('; ') + (bad.length ? ` - NOT allowed: ${bad.map((p) => p.program).join(', ')}` : ' - subset of {Bio_HeartModel, the room atlas}'));
+		const hs = u1.heartShared;
+		line(hs.geometry && hs.program && hs.phase ? 'PASS' : 'FAIL', s, 'heart-shared', JSON.stringify(hs));
+		line(u1.fog.fogNot1.length ? 'FAIL' : 'PASS', s, 'fog-amount-room', `${u1.fog.roomMaterials} room materials; fog amount neither 0 (fog off) nor 1: ${u1.fog.fogNot1.length}`, undefined, `fog off (must be marks / UI plates only, UI-122): ${u1.fog.fogOff.join(', ') || 'none'}` + (u1.fog.fogNot1.length ? `; not 1: ${u1.fog.fogNot1.join(', ')}` : ''));
+		line(r.features.transparentFullView.length ? 'FAIL' : 'PASS', s, 'no-exhibit-glass', r.features.transparentFullView.length, 0, r.features.transparentFullView.map((t) => `${t.name || '?'} ${t.deg} deg`).join(', ') || undefined);
+		line(u1.materialSwaps.length ? 'FAIL' : 'PASS', s, 'no-material-swap', u1.materialSwaps.length, 0, (u1.materialSwaps.join(', ') || 'no mesh changed its material in the window') + (u1.meshesAddedInWindow.length ? `; meshes added in the window: ${u1.meshesAddedInWindow.join(', ')}` : ''));
+		const cl = u1.clipping;
+		line(!cl.localClippingEnabled && cl.rendererPlanes === 0 && !cl.materials.length ? 'PASS' : 'FAIL', s, 'no-clipping', JSON.stringify(cl));
+		line(u1.stencil.materialsWriting.length ? 'FAIL' : 'PASS', s, 'features.stencil', JSON.stringify(u1.stencil), undefined, 'FAIL if any material writes the stencil without decision P-2 (context attribute reported only)');
+		line('INFO', s, 'u01-room-state', `cutaway ${u1.roomState.cutaway}, heart ${u1.roomState.heart}, lens ${u1.roomState.lens}, inRoom ${u1.roomState.inRoom}, visible ${u1.roomState.visible}`);
+	}
 	const h = r.heap;
 	line('SKIP', s, 'heap_growth_kb_per_min', h.growthKbPerMin === null ? 'unavailable' : h.growthKbPerMin, budget.heap_growth_kb_per_min, 'no forced collection in this driver (needs CDP HeapProfiler.collectGarbage): a raw reading, not the E.6 test');
 	const t = r.desktopTrend;
@@ -386,8 +436,27 @@ if (prodDir) {
 	};
 	walk(prodDir);
 	const gz = (rel) => zlib.gzipSync(fs.readFileSync(path.join(prodDir, rel)), { level: 9 }).length;
-	const main = files.find((f) => f.rel === 'index.bundle.js');
-	if (!main) line('FAIL', 'prod', 'main_chunk_bytes', 'index.bundle.js not found');
+	// THE ROUTE V BUNDLE (webpack.config.cjs, PERF_BUDGET E.1.0 "LEDGER 2026-12-11 V4 SPLIT"): a production
+	// build is two compilations, `full` (every link but route V; files at the top) and `route-v` (the page
+	// loader gives it to `preview=1&u02=1` links whose `dev` is absent or `play`; files under v/). The gate
+	// rows below are the route V bundle's; the full bundle's main chunk keeps its own rows ("full bundle").
+	// A build without the route V bundle (`--env nolean`, or an older config) is measured as before.
+	let stats = null;
+	let fullStats = null;
+	try {
+		const all = JSON.parse(fs.readFileSync(path.join(shots, 'perf-prod-stats.json'), 'utf8'));
+		const kids = Array.isArray(all.children) && all.children.length ? all.children : null;
+		stats = kids ? kids.find((c) => c.name === 'route-v') || kids[0] : all;
+		fullStats = kids ? kids.find((c) => c.name === 'full') || kids[0] : all;
+	} catch (err) {
+		line('FAIL', 'prod', 'webpack-stats', 'unreadable', undefined, err.message);
+	}
+	const routeV = !!(stats && stats.name === 'route-v');
+	const mainRel = routeV ? 'v/index.bundle.js' : 'index.bundle.js';
+	prod.routeVBundle = routeV;
+	line('INFO', 'prod', 'route_v_bundle', routeV ? 'yes: the gate is v/ (route V links); the full bundle (every other link) is checked as "full bundle"' : 'no: one bundle for every link');
+	const main = files.find((f) => f.rel === mainRel);
+	if (!main) line('FAIL', 'prod', 'main_chunk_bytes', `${mainRel} not found`);
 	else {
 		const buf = fs.readFileSync(path.join(prodDir, main.rel));
 		prod.main = main.bytes;
@@ -402,33 +471,35 @@ if (prodDir) {
 	// an emulator* or dev* chunk (those load only without native WebXR or with a dev parameter).
 	// On it, every chunk but the entry must be a BOOT chunk (`boot-*`: fetched and awaited before the
 	// warm-up and the VR button; the probe's network_fetches_in_session proves none comes later).
-	let stats = null;
-	try {
-		stats = JSON.parse(fs.readFileSync(path.join(shots, 'perf-prod-stats.json'), 'utf8'));
-	} catch (err) {
-		line('FAIL', 'prod', 'webpack-stats', 'unreadable', undefined, err.message);
-	}
-	const offName = (names) => names.some((n) => /^(emulator|dev)/.test(n));
+	// D-056 (T-011): the `hands` chunk (src/core/hands*.js, src/bio/hands-kit.js, src/lesson/hands-beats.js) is fetched only by
+	// links with `hands=1`; it is OFF the default student path until the owner makes the hands form the lesson. Its size is
+	// then part of the gate and V4's page flow leaves (PERF_BUDGET ledger to be written by render).
+	const offName = (names) => names.some((n) => /^(emulator|dev|hands)/.test(n));
 	// The PREVIEW chunk (T-006: Scenes 2-3 behind `?preview=1`, src/scenes/lesson-app.js) is a boot chunk
 	// for the links that ask for it and OFF the student path: never in the student-JS sums, and checked by
 	// name below (async, its modules in no student chunk) and at run time (never fetched without the flag).
-	const PREVIEW = /^boot-preview/;
+	// Update 01 (T-007): `boot-room` is loaded only by `?preview=1&u01=1` links (src/scenes/lesson-app.js,
+	// async): off the student path like the preview until Update 01 is released.
+	const PREVIEW = /^boot-(preview|room)/;
 	const isPreview = (names) => names.some((n) => PREVIEW.test(n));
-	const reachable = new Map();
-	if (stats) {
-		const byId = new Map(stats.chunks.map((c) => [c.id, c]));
-		const queue = stats.chunks.filter((c) => c.entry || c.initial);
-		for (const c of queue) reachable.set(c.id, c);
+	const reach = (st) => {
+		const out = new Map();
+		if (!st) return out;
+		const byId = new Map(st.chunks.map((c) => [c.id, c]));
+		const queue = st.chunks.filter((c) => c.entry || c.initial);
+		for (const c of queue) out.set(c.id, c);
 		while (queue.length) {
 			const c = queue.shift();
 			for (const id of c.children || []) {
 				const child = byId.get(id);
-				if (!child || reachable.has(id) || offName(child.names || []) || isPreview(child.names || [])) continue;
-				reachable.set(id, child);
+				if (!child || out.has(id) || offName(child.names || []) || isPreview(child.names || [])) continue;
+				out.set(id, child);
 				queue.push(child);
 			}
 		}
-	}
+		return out;
+	};
+	const reachable = reach(stats);
 	const studentFiles = new Set();
 	const lazy = [];
 	for (const c of reachable.values()) {
@@ -468,23 +539,76 @@ if (prodDir) {
 		prod.preview.push({ file, bytes, gzip: bytes ? gz(file) : 0, modules: entryModules });
 		line(problems.length ? 'FAIL' : 'PASS', 'prod', 'preview_chunk_off_student_path', `${file} ${bytes} B (gzip ${bytes ? gz(file) : 0} B)`, undefined, problems.length ? problems.join('; ') : `async only, loaded by ${[...new Set((c.origins || []).map((o) => o.moduleName))].join(', ')}; its entry modules ${entryModules.map((m) => m.replace(/^.*\//, '')).join(', ')} are in no student chunk; not in the student-JS sums`);
 	}
-	const boot = [...studentFiles].filter((f) => f !== 'index.bundle.js');
+	// shared-module-once (render review U01 section 8 item 9): no module in two student-path chunks, and
+	// none of the student chunks' modules again in the preview chunk (it would ship twice to a preview visit).
+	if (stats) {
+		const where = new Map();
+		const add = (c, tag) => {
+			for (const m of moduleNames(c)) {
+				if (/^(webpack|\(webpack)/.test(m) || /\/node_modules\/webpack\//.test(m)) continue;
+				if (!where.has(m)) where.set(m, new Set());
+				where.get(m).add(tag);
+			}
+		};
+		for (const c of reachable.values()) add(c, (c.files || [])[0] || `chunk ${c.id}`);
+		for (const c of previewChunks) add(c, (c.files || [])[0] || `chunk ${c.id}`);
+		const twice = [...where.entries()].filter(([, v]) => v.size > 1);
+		line(twice.length ? 'FAIL' : 'PASS', 'prod', 'shared-module-once', twice.length, 0, twice.length ? twice.slice(0, 8).map(([m, v]) => `${m.replace(/^.*\/src\//, 'src/')} in ${[...v].join(' + ')}`).join('; ') : `${where.size} modules, each in one student or preview chunk`);
+	}
+	const boot = [...studentFiles].filter((f) => f !== mainRel);
 	prod.bootChunks = boot.map((f) => ({ file: f, bytes: fs.statSync(path.join(prodDir, f)).size, gzip: gz(f) }));
 	prod.studentJs = [...studentFiles].reduce((sum, f) => sum + fs.statSync(path.join(prodDir, f)).size, 0);
 	prod.studentJsGzip = [...studentFiles].reduce((sum, f) => sum + gz(f), 0);
 	atMost('prod', 'student_js_bytes', prod.studentJs, need('student_js_bytes'), `main + boot chunks: ${prod.bootChunks.map((b) => `${b.file} ${b.bytes}`).join(', ') || 'none'}`);
 	atMost('prod', 'student_js_gzip_bytes', prod.studentJsGzip, need('student_js_gzip_bytes'), `each file gzipped alone: ${prod.bootChunks.map((b) => `${b.file} ${b.gzip}`).join(', ') || 'none'}`);
-	if (prod.preview.length) {
-		const withPreview = prod.studentJs + prod.preview.reduce((sum, p) => sum + p.bytes, 0);
-		atMost('prod', 'student_js_bytes with the preview chunk (a ?preview=1 visit)', withPreview, need('student_js_bytes'), 'INFO: the preview is off the student path', true);
+	// RELEASE LEDGER (PERF_BUDGET E.1, T-009): the release is route V (D-036); a route V visit fetches the
+	// main chunk + boot-scene1 + boot-shared + boot-u02 = exactly the student-JS sum above, so the two
+	// student_js lines ARE the release gate. The headroom lines say what later work may still add.
+	line('INFO', 'prod', 'release_headroom (route V = the student-JS sum)', `raw ${need('student_js_bytes') - prod.studentJs} B, gzip ${need('student_js_gzip_bytes') - prod.studentJsGzip} B, main chunk ${need('main_chunk_bytes') - (prod.main || 0)} B / gzip ${need('main_chunk_gzip_bytes') - (prod.mainGzip || 0)} B`);
+	if (routeV && fullStats) {
+		// The full bundle (every link but route V; byte for byte the one-bundle build of before).
+		const fullMain = files.find((f) => f.rel === 'index.bundle.js');
+		if (!fullMain) line('FAIL', 'prod', 'main_chunk_bytes (full bundle)', 'index.bundle.js not found');
+		else {
+			prod.full = { main: fullMain.bytes, mainGzip: gz(fullMain.rel) };
+			atMost('prod', 'main_chunk_bytes (full bundle: every other link)', prod.full.main, need('main_chunk_bytes'));
+			atMost('prod', 'main_chunk_gzip_bytes (full bundle)', prod.full.mainGzip, need('main_chunk_gzip_bytes'));
+			const fullFiles = new Set();
+			for (const c of reach(fullStats).values()) for (const f of c.files || []) if (/\.js$/.test(f)) fullFiles.add(f);
+			prod.full.routeVJs = [...fullFiles].reduce((sum, f) => sum + fs.statSync(path.join(prodDir, f)).size, 0);
+			prod.full.routeVJsGzip = [...fullFiles].reduce((sum, f) => sum + gz(f), 0);
+			line('INFO', 'prod', 'route V JS on the full bundle (route V links with another dev scene; not the gate)', `${prod.full.routeVJs} B, gzip ${prod.full.routeVJsGzip} B (${[...fullFiles].join(' + ')}); the route V bundle saves ${prod.full.routeVJs - prod.studentJs} B / gzip ${prod.full.routeVJsGzip - prod.studentJsGzip} B`);
+			const fullPreview = fullStats.chunks.filter((c) => isPreview(c.names || [])).map((c) => (c.files || []).find((f) => /\.js$/.test(f))).filter(Boolean);
+			prod.preview = fullPreview.map((file) => ({ file, bytes: fs.statSync(path.join(prodDir, file)).size, gzip: gz(file) }));
+			prod.studentJsForAll = prod.full.routeVJs;
+			prod.studentJsGzipForAll = prod.full.routeVJsGzip;
+		}
 	}
+	if (prod.preview.length) {
+		// Every route at once (Update 01 room and the Scenes 2-5 preview as well): NOT a release gate since
+		// route V became the student build (D-036); kept so a decision to ship them too sees its price.
+		const base = routeV && prod.full ? prod.full.routeVJs : prod.studentJs;
+		const baseGzip = routeV && prod.full ? prod.full.routeVJsGzip : prod.studentJsGzip;
+		const withPreview = base + prod.preview.reduce((sum, p) => sum + p.bytes, 0);
+		atMost('prod', 'student_js_bytes with boot-preview and boot-room as well (every route; not the release gate)', withPreview, need('student_js_bytes'), `INFO: ${prod.preview.map((p) => `${p.file} ${p.bytes}`).join(', ')} off the route V path`, true);
+		prod.allRoutes = { studentJs: withPreview, studentJsGzip: baseGzip + prod.preview.reduce((sum, p) => sum + p.gzip, 0) };
+		atMost('prod', 'student_js_gzip_bytes with boot-preview and boot-room as well (not the release gate)', prod.allRoutes.studentJsGzip, need('student_js_gzip_bytes'), 'INFO', true);
+	}
+	// With the route V bundle, the full bundle's files (top-level JS and its licence file) are not on the
+	// route V path: a route V visit fetches v/ and the shared assets only.
 	const offPath = (rel) =>
 		/\.map$/.test(rel) ||
+		(routeV && /\.js$/.test(rel) && !studentFiles.has(rel)) ||
+		(routeV && rel === 'index.bundle.js.LICENSE.txt') ||
 		(/\.chunk\.js$/.test(rel) && !studentFiles.has(rel)) ||
 		/^assets\/xr-profiles\/generic-trigger\/.*\.glb$/.test(rel);
 	const chunks = files.filter((f) => /\.chunk\.js$/.test(f.rel));
 	prod.headsetPath = files.filter((f) => !offPath(f.rel)).reduce((s, f) => s + f.bytes, 0);
 	atMost('prod', 'headset_path_bytes', prod.headsetPath, need('headset_path_bytes'), 'every file but source maps, chunks off the student path and the pinned generic-trigger models');
+	const bigAssets = files.filter((f) => !offPath(f.rel) && !/\.js$/.test(f.rel) && f.bytes > 30000).map((f) => `${f.rel} ${f.bytes}`);
+	line('INFO', 'prod', 'headset_path_assets_over_30kB', bigAssets.join(', ') || 'none');
+	line('INFO', 'prod', 'headset_path_headroom', `${need('headset_path_bytes') - prod.headsetPath} B; non-JS files on the path ${prod.headsetPath - prod.studentJs} B`);
+	if (prod.preview.length) atMost('prod', 'headset_path_bytes with boot-preview and boot-room as well (every route; not the release gate)', prod.headsetPath + prod.preview.reduce((sum, p) => sum + p.bytes, 0), need('headset_path_bytes'), 'INFO', true);
 	line('INFO', 'prod', 'chunks', chunks.map((f) => `${f.rel} ${f.bytes}${studentFiles.has(f.rel) ? ' (student path)' : ''}`).join(', ') || 'none');
 }
 

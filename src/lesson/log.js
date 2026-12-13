@@ -8,8 +8,38 @@
  * the recap words, and per step: its status (done / skipped / not offered /
  * not reached), active seconds, the highest hint shown and the number of
  * presses. Saved under ONE key with the lesson's prefix; foreign keys are
- * never touched. A six-digit log code (LIM.pan.1) lets the teacher match a
- * worksheet to a headset.
+ * never touched. Route V4 (T-010, V4-TEACHER-PLAN 2.5): the FIRST answer
+ * of each of the five questions (`quiz`, never a response time), the score
+ * (first try right, a skipped question not counted), the risk-factor sort
+ * choices (`sort`, the first choice per card), the habit chosen and how
+ * often the compare was pressed (`v4`). Route V5 hand beats (`hands=1`,
+ * src/lesson/hands-beats.js; the measures of V5-HANDS-ON-STUDY C.4, never a
+ * pose, UI-88): `v4.h0` { s: seconds the first pair took, atS: lesson
+ * seconds at its end } and `v4.h1` { firstS: seconds from the first line to
+ * the take, atS: lesson seconds at the take, handS: seconds with the copy
+ * in a hand, shutS: seconds the artery was shut, beatS, pinches, early
+ * (releases before the fall), fell, auto (opened by the model), timeScale,
+ * skipped }; `v4.h8` { firstS: seconds from the first line to the first
+ * hand act, atS, beatS, acts, runs: per run { waitMin (the model's wait
+ * before the call), saved (decided by the call alone, never a score),
+ * handS, keys, strokes, tries (times the needle came into the band),
+ * bandOut, skill { wire, branch, needle } }, replay (a second run was
+ * taken), skipped }; `v4.ht` { firstS, atS, handS, beatS, acts, chips
+ * (placed), removed, locked (a fixed chip tried), pulls, runs: per result
+ * { hA, hB, kA, kB, A, B (each twin's chips as a key), same, unchanged (the
+ * lab's own findings: identical chips; the chips of the result before) },
+ * reruns, skipped, byLab (after a Skip: the last run is the lab's own
+ * finished run with the chips that lay in the slots) }. T-012 (plain counts,
+ * never shown, never a score; `byModel` = the surface's own end state
+ * stood in for the hands): `v4.h5` { firstS, atS, handS (seconds with the
+ * white cell in a hand), beatS, acts, supply, swallowed, byHand, handedOn,
+ * called, ending, load, letGo, seamMiss, byModel, skipped }; `v4.h6`
+ * { firstS, atS, beatS, acts, readings, wheel (takes of the wheel), widths
+ * { 25, 45, 65 } as the caliper showed them, turns, wiped, byModel, skipped };
+ * `v4.h7` { firstS, atS, beatS, acts, taken, placed, carried (let go off the
+ * crack), presses (on the copy), placeS, byModel, skipped }.
+ * A six-digit log code (LIM.pan.1) lets the teacher match a worksheet to a
+ * headset.
  */
 
 export const STORAGE_KEY = 'vrArteryLab.log.v1';
@@ -39,6 +69,9 @@ export function createLog({ route }) {
 		choices: {},
 		recaps: {},
 		steps: [],
+		quiz: {},
+		sort: {},
+		v4: {},
 	};
 	function save() {
 		try {
@@ -59,6 +92,26 @@ export function createLog({ route }) {
 		/** The first choice of a classification task (rule 6). */
 		firstChoice(stepId, option) {
 			if (!(stepId in data.choices)) data.choices[stepId] = option;
+		},
+		/** Route V4: the first answer of question n ('a' | 'b' | 'c') and
+		 *  whether it was the key; later answers are not kept. */
+		quizFirst(n, option, right) {
+			if (data.quiz[n]) return false;
+			data.quiz[n] = { option, right: !!right };
+			save();
+			return true;
+		},
+		/** Route V4: the first choice on a risk card ('can' | 'cannot'). */
+		sortChoice(card, choice, right) {
+			if (data.sort[card]) return false;
+			data.sort[card] = { choice, right: !!right };
+			save();
+			return true;
+		},
+		/** Route V4: one value of the V4 beats (score, habit, compare, ...). */
+		v4(key, value) {
+			data.v4[key] = value;
+			save();
 		},
 		recap(sceneId, word) {
 			data.recaps[sceneId] = word;

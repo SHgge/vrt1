@@ -1,0 +1,33 @@
+WITH POD: programs 20 {'Cockpit_GraphiteMaterial': 2, '': 5, 'UI_RayMaterial': 2, 'Cockpit_LampMaterial': 2, 'Cockpit_CyanMaterial': 2, 'UI_HintOutlineMaterial': 2, 'controllerMATphongLT': 1, 'Pod_MembraneMaterial': 1, 'Kit_HandsWorld': 1, 'Bio_HeartModel': 1, 'Bio_GlassShell': 1}
+kit draws 44 triangles 63316
+  glove1_right_g1_p0 {'triangles': 1392, 'vertices': 799, 'posedVertices': 493, 'bytesPerPose': 11832, 'draws': 1}
+  wire_advance_0 {'triangles': 956, 'draws': 4, 'lengthM': 0.348, 'travelM': 0.1}
+  inflator_p0 {'triangles': 1138, 'draws': 3, 'scale': {'max': 20, 'major': 5, 'minor': 1}, 'zone': [0.5, 0.8]}
+  token_smoke {'triangles': 236, 'draws': 1}
+  heart_linked {'triangles': 11986, 'draws': 1, 'linked': True, 'sizeM': [0.141, 0.157, 0.097], 'hand': [1, 1, 0.7, 0]}
+  heart_shut {'triangles': 11986, 'draws': 1, 'linked': False, 'sizeM': [0.141, 0.157, 0.097], 'hand': [1, 1, 0.7, 0]}
+frame {'calls': 50, 'triangles': 109530, 'textures': 7}
+
+REVISION 2 (bio build review b8f1b2b, defects 4, 10, 13, 16, 18; dev view ?dev=u02-art&art=handskit; desktop headless Chrome, 2026-12-12 17:10 +0800)
+The lines above are the first pass (frames 01-13); frames 14-25 and the lines below replace them where they differ.
+
+HAND HEART SIZE (defect 16; stats().heartM, read from the geometry at the body heart's scale 1/3):
+  base to apex (top of the atria to the apex, along the heart's own long axis; muscle, atria, fat and coronary arteries = bands 0-3, NO great-vessel stubs): 0.121 m
+  width 0.100 m, depth 0.072 m  (F-177: 12 x 8 x 6 cm; item (6): the E-003 box with fat, atria and auricles 9.9 x 12.1 x 7.2 cm)
+  0.121 m is inside 0.12 m +/- a tenth (0.108-0.132). With the vessel stubs the box stays 0.141 x 0.157 x 0.097 m (sizeM).
+
+UNLINKED COPY, PROGRAMS (defect 4; createHandHeart(heart) default and { linked: false }: an own material instance of Bio_HeartModel):
+  kit=0      (no kit; body only)                      programs 18, Bio_HeartModel x 1, frame calls 3, textures 5
+  kit=heart  (four unlinked copies, four states)      programs 18, Bio_HeartModel x 1, frame calls 7, textures 5; body heart uHand [0, 0, 0, 0]; palm copy ownMaterial true
+  kit=heart link=1 (palm copy LINKED, dev only)       programs 18, Bio_HeartModel x 1; body heart uHand [1, 1, 0.7, 0] (the mirroring bio vetoed)
+  => the unlinked copy adds 1 draw each and no program, no texture; the body's own heart receives nothing of the pinch.
+
+FULL SHEET (look=seat, no pod): programs 20 (Kit_HandsRest 1, Kit_HandsWorld 1, Bio_HeartModel 1, Bio_GlassShell 1, the rest cockpit / UI as before)
+kit draws 44 triangles 64774; frame {'calls': 48, 'triangles': 97292, 'textures': 6}
+  wire_advance_0 {'triangles': 1436, 'draws': 4, 'lengthM': 0.348, 'travelM': 0.1, 'wireBehindViseM': {'riding': 0.131, 'least': 0.031}}   (pin vise: was 956; 32-sided ridged grip, 8 flat-topped ridges)
+    wireBehindViseM: bare wire behind the vise's back jaw: 0.131 m while it rides with the wire; 0.031 m at the least (vise slid fully back, wire fully advanced: frame 24, wslide=0). wire.position.z unchanged (0.045 - advance x travel).
+  inflator_p1 {'triangles': 1138, 'draws': 3, 'scale': {'max': 20, 'major': 5, 'minor': 1}, 'zone': [0.5, 0.8]}   (both tray inflators carry the one ruled dial; dial=demo swaps in the 0-16 parameter demo with its card)
+  heart_on_palm {'triangles': 11986, 'draws': 1, 'linked': False, 'sizeM': [0.141, 0.157, 0.097], 'heartM': {'length': 0.121, 'width': 0.1, 'depth': 0.072}, 'hand': [1, 1, 0.7, 0]}
+
+SLICE B WITH THE NEW HANDLE (one run, 2026-12-12 17:28 +0800): bash tools/shot.sh --label artchk --timeout 220000 xr dev=hands-rescue only=selftest,a
+  status done, 39 checks, 0 failed (among them "the handle shows the model's wire": wire.position.z = 0.045 - travel). Half b not run (battery). Frame 25 is its a2-wire capture.

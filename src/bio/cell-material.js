@@ -27,7 +27,7 @@
  */
 import * as THREE from 'three';
 
-import { BIO_LIGHT_PARS, BIO_SHARED } from './lighting.js';
+import { BIO_LIGHT_PARS, BIO_RIDE_HAZE, BIO_SHARED } from './lighting.js';
 import {
 	BIO_MOTION_MAIN,
 	BIO_MOTION_PARS,
@@ -77,8 +77,8 @@ void main() {
 	#else
 		mat4 bioInstance = mat4( 1.0 );
 	#endif
-	// 0-1: how far a trapped red cell has turned towards Thrombus Dark
-	// (a hook may set it; BIO_TRAP reads it).
+	${/* 0-1: how far a trapped red cell has turned towards Thrombus Dark
+	   (a hook may set it; BIO_TRAP reads it). */ ''}
 	float bioTrap = 0.0;
 	#ifdef BIO_LOW_DISC
 		vDiscLocal = position.xz / ${(RBC_PROFILE.diameter / 2).toFixed(6)};
@@ -134,6 +134,7 @@ const FRAGMENT = /* glsl */ `
 #include <fog_pars_fragment>
 #include <dithering_pars_fragment>
 ${BIO_LIGHT_PARS}
+${BIO_RIDE_HAZE}
 uniform vec3 uThin;
 uniform vec3 uThick;
 uniform float uThickK;
@@ -172,8 +173,8 @@ varying float vFade;
 #endif
 
 #ifdef BIO_LOW_DISC
-// Half-thickness of the red-cell profile over the rim's, at rho = r / R
-// (the same Evans-Fung polynomial as rbc-geometry.js), and its slope.
+${/* Half-thickness of the red-cell profile over the rim's, at rho = r / R
+   (the same Evans-Fung polynomial as rbc-geometry.js), and its slope. */ ''}
 float discHalf( float rho ) {
 	float q = rho * rho;
 	float s = sqrt( max( 1.0 - q, 0.0 ) );
@@ -187,17 +188,17 @@ void main() {
 	float thick = vThick;
 
 	#ifdef BIO_LOW_DISC
-		// The hexagon is flat: give it the dimple and the rim by shading.
+		${/* The hexagon is flat: give it the dimple and the rim by shading. */ ''}
 		float rho = clamp( length( vDiscLocal ), 0.0, 0.999 );
 		thick = 2.0 * discHalf( rho );
 		float slope = ( discHalf( min( rho + 0.02, 0.999 ) ) - discHalf( max( rho - 0.02, 0.0 ) ) ) / 0.04;
-		vec3 axis = N; // +axis on the top fan, -axis on the bottom fan
+		vec3 axis = N; ${/* +axis on the top fan, -axis on the bottom fan */ ''}
 		vec3 radial = length( vDiscRadial ) > 1e-6 ? normalize( vDiscRadial ) : vec3( 0.0 );
 		N = normalize( axis - radial * slope * ${RBC_PROFILE.glsl.slopeScale} );
 	#endif
 
 	#ifdef BIO_LEUKO
-		// Triplanar ruffles in object space (they turn with the cell).
+		${/* Triplanar ruffles in object space (they turn with the cell). */ ''}
 		vec3 w = abs( normalize( vObjNormal ) );
 		w = w * w * w;
 		w /= ( w.x + w.y + w.z );
@@ -208,10 +209,10 @@ void main() {
 		vec2 gx = tx.rg * 2.0 - 1.0;
 		vec2 gy = ty.rg * 2.0 - 1.0;
 		vec2 gz = tz.rg * 2.0 - 1.0;
-		// Blue: how deep this point lies in a fold (baked cavity, 0-1).
+		${/* Blue: how deep this point lies in a fold (baked cavity, 0-1). */ ''}
 		float cavity = w.x * tx.b + w.y * ty.b + w.z * tz.b;
 		vec3 grad = w.x * vec3( 0.0, gx.x, gx.y ) + w.y * vec3( gy.y, 0.0, gy.x ) + w.z * vec3( gz.x, gz.y, 0.0 );
-		// Sign chosen on the line-up capture: projections read raised.
+		${/* Sign chosen on the line-up capture: projections read raised. */ ''}
 		vec3 nObj = normalize( normalize( vObjNormal ) + uRuffleDepth * grad );
 		N = normalize( mat3( vObjToWorld0, vObjToWorld1, vObjToWorld2 ) * nObj );
 	#endif
@@ -219,61 +220,75 @@ void main() {
 	vec3 V = normalize( cameraPosition - vWorldPos );
 	float ndv = dot( N, V );
 	#ifndef BIO_LOW_DISC
-		if ( ndv < 0.0 ) { N = -N; ndv = -ndv; } // thin edge seen from behind
+		if ( ndv < 0.0 ) { N = -N; ndv = -ndv; } ${/* thin edge seen from behind */ ''}
 	#endif
 	ndv = abs( ndv );
 
-	// Thickness tint (R3 CL-21): the light path through the cell sets the
-	// colour, from RBC Thin (short path: the dimple) to RBC Thick (rim,
-	// edge-on). A model colour (C.1 note 1), not a painted gradient.
+	${/* Thickness tint (R3 CL-21): the light path through the cell sets the
+	   colour, from RBC Thin (short path: the dimple) to RBC Thick (rim,
+	   edge-on). A model colour (C.1 note 1), not a painted gradient. */ ''}
 	float path = thick * mix( 1.0, 1.8, 1.0 - ndv );
 	float tr = clamp( exp( - uThickK * ( path - 0.55 ) ), 0.0, 1.0 );
 	vec3 albedo = mix( uThick, uThin, tr );
 	albedo *= 1.0 + uJitterAmount * vJitter;
 	#ifdef BIO_TRAP
-		// Packed cells are red by overlap (F-008): a trapped disc is pulled
-		// towards Thrombus Dark as its capture ages (ART D.11 item 3).
+		${/* Packed cells are red by overlap (F-008): a trapped disc is pulled
+		   towards Thrombus Dark as its capture ages (ART D.11 item 3). */ ''}
 		albedo = mix( albedo, uTrapColor, vTrap );
 	#endif
 	float occl = 1.0;
 	#ifdef BIO_LEUKO
-		// Folds: deeper is darker and sees less of the fill.
+		${/* Folds: deeper is darker and sees less of the fill. */ ''}
 		albedo *= 1.0 - uCavity * cavity;
 		occl = 1.0 - 0.6 * cavity;
 	#endif
 
-	// Lamp with wrap diffuse, wider in red than in blue: light that enters
-	// a cell comes out redder on its shadow side (the cheap stand-in for
-	// scattering under the surface, R3 CL-22). Hemisphere fill (ground =
-	// wall, sky = stream).
+	${/* Lamp with wrap diffuse, wider in red than in blue: light that enters
+	   a cell comes out redder on its shadow side (the cheap stand-in for
+	   scattering under the surface, R3 CL-22). Hemisphere fill (ground =
+	   wall, sky = stream). */ ''}
 	float ndl = dot( N, uLampDir );
 	vec3 wrap = max( ( vec3( ndl ) + uWrap ) / ( 1.0 + uWrap ), 0.0 );
 	float up = dot( N, uUpDir );
 	vec3 fill = mix( uSkyColor, uGroundColor, 0.5 - 0.5 * up );
-	// Back-light: thin parts let light through (lamp from behind; the pale
-	// wall below shining through the lower face).
+	${/* Back-light: thin parts let light through (lamp from behind; the pale
+	   wall below shining through the lower face). */ ''}
 	float thin = 1.0 - smoothstep( 0.45, 1.1, path );
 	vec3 back = uBack * thin * ( uLampColor * max( - ndl, 0.0 ) * 0.7 + uGroundColor * 2.0 * max( up, 0.0 ) );
-	// Soft narrow rim from the fill; the highlight rim colour on top.
+	${/* T-009 (the ride rig only; uHazeBack 0 elsewhere): the lit plasma all
+	   round shines through the thin centre from behind - the translucent
+	   read of a red cell (centre paler, rim deeper), never a glow of its own */ ''}
+	back += uBack * uHazeBack * thin * thin * uSkyColor;
+	${/* Soft narrow rim from the fill; the highlight rim colour on top. */ ''}
 	float fres = 1.0 - ndv;
 	float rim = fres * fres * fres;
 
-	// Light that only reaches the eye after scattering inside the cell
-	// (fill, back-light) has crossed more of it and is deeper in colour
-	// than the lit surface: a red cell's shadow side reads rose, never
-	// grey-brown (uDeepTint, per kind).
+	${/* Light that only reaches the eye after scattering inside the cell
+	   (fill, back-light) has crossed more of it and is deeper in colour
+	   than the lit surface: a red cell's shadow side reads rose, never
+	   grey-brown (uDeepTint, per kind). */ ''}
 	vec3 deep = albedo * mix( vec3( 1.0 ), uDeepTint, uSat );
 	vec3 colour = albedo * uLampColor * wrap + deep * ( fill * occl + back ) + uRim * rim * ( fill + 0.25 * uLampColor ) * deep;
 	colour += uRimColor * fres * fres;
+	${/* T-009 pass 2 (the ride rig only; uHazeBack 0 elsewhere): the lit
+	   plasma behind a cell wraps round its silhouette - a soft, broad rim in
+	   the colour of the haze right behind it (bioRideSky along the view ray;
+	   0 outside the ride). Clamped (bio 2026-12-10 defect 6): the rim only
+	   lifts a cell TOWARD the haze behind it and never past it, so no cell
+	   glows; the edge-on waist and the paler face-on centre stay readable */ ''}
+	vec3 behind = pow( bioRideSky( -V ), vec3( 2.2 ) ); ${/* the haze is in display values; the cell's colour is linear */ ''}
+	colour = mix( colour, max( colour, behind ), clamp( uHazeBack * 0.5 * pow( fres, 1.5 ) * ( 0.6 + 0.4 * thin ), 0.0, 1.0 ) );
 
-	// Depth reddening (B.2 / E.3): cells move towards a red with distance
-	// from the eye faster than the haze; steep in the true-density shell.
+	${/* Depth reddening (B.2 / E.3): cells move towards a red with distance
+	   from the eye faster than the haze; steep in the true-density shell. */ ''}
 	float dist = distance( vWorldPos, cameraPosition );
 	colour = mix( colour, uReddenColor, uRedden.z * smoothstep( uRedden.x, uRedden.y, dist ) );
 
 	gl_FragColor = vec4( colour, vFade );
 	#include <tonemapping_fragment>
 	#include <colorspace_fragment>
+	gl_FragColor.rgb = bioRideHaze( gl_FragColor.rgb, vWorldPos );
+	gl_FragColor.a *= 1.0 - smoothstep( 0.88, 0.98, bioRideFog() );
 	#include <fog_fragment>
 	#include <dithering_fragment>
 }

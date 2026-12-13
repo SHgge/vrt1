@@ -16,6 +16,29 @@ right / none to the warmed touch-plus models, so the 3.86 MiB generic-trigger fi
 was before DC-020, Q-41 unchanged); NEW E.4 finding: the touch-plus models carry 2048 x 2048 base-colour maps (42.7 MiB
 for the pair against the 6.0 MiB allowance); `src/render/warmup.js` downsizes them to 512 x 512 before the first upload
 (2.67 MiB for the pair; device check DC-R-01 judges the look).
+Revised 2026-12-05 (T-007 fix round, D-033 item 5): D.5 `student_js_bytes` 1,600,000 / `student_js_gzip_bytes` 505,000
+re-derived from D-032's 2,400,000 B ceiling (E.1); touch-plus controller models packed at copy time (-105,564 B); the
+E-001 GLB left out of the production copy (rule "one heart set ships", E.1); release projection 2,311,766 B.
+
+BYTES IN ONE LINE (T-009, 2026-12-10, read E.1.0 before any other byte row): the release is route V (D-036); its JS
+gate is the `student_js_bytes` / `student_js_gzip_bytes` lines of `bash tools/perf.sh --prod` (main + boot-scene1 +
+boot-shared + boot-u02 = exactly what a route V visit fetches): 1,527,265 B of 1,600,000 and 485,704 B gzip of 505,000
+at HEAD fc4f3c6 + the Scene 0 chunk move (E.1.0 "2026-12-10"): 19,296 B GZIP left for the rest of wave 2 and the
+release fixes. The main chunk row PASSES since that move (972,447 of 1,000,000; 268,285 gzip of 280,000). Every
+"release projection with the preview chunks" number below (and STATE's "1,599,811 of 1,600,000", EXPERIENCE-V3 "189 B
+left") is WITHDRAWN.
+Earlier (E.1.0 "LEDGER 2026-12-11 GLSL"): production-only GLSL whitespace minifier + terser 3 passes take 3,579 + 357 =
+4,221 B gzip off route V at HEAD 347432c (497,242 -> 493,021 of 505,000).
+Latest (E.1.0 "LEDGER 2026-12-11 V4 SPLIT", T-010): the production build makes a second, lean copy of the app for route
+V links only (`v/`, picked by the page loader in index.html; every other link gets the full bundle, byte-identical to
+before). At HEAD 6ddd1ad the gate falls from 1,549,218 B / 500,129 gzip (4,871 B gzip left) to 1,469,237 / 473,021
+(31,979 B gzip left): -79,981 / -27,108. Since then the gate's files are `v/index.bundle.js` + `v/boot-*`.
+2026-12-13 (E.1.0 "LEDGER 2026-12-13 IDS + PLAN DOCS", T-012): the hands beats took the gate to 506,007 gzip (RED);
+production-only `'size'` ids / export names and the plan's `completes:` prose stripped: 500,989 (4,011 B gzip left).
+Route V look (D-054, T-010; was D-048 `#1D2733` / `#222C38` / Glass Calm): L0-L3 clear and fog colour Dusk Blue `#2A3B4E`,
+Room Mist `#2F4053` (fade among L0-L3), Dusk Calm `#313E4C` (route V calm glass and bright <-> ride fade; route U and the
+live scenes keep Glass Calm `#2C2A2E`) (src/render/environment.js); colours only, zero draws / triangles / programs. The cost
+limits of the wave 2 section and approach are D.8.
 
 DC-020 IN ONE PARAGRAPH (G.0b, 2026-12-03 17:11 +0800): the re-run with the fixed sweep is VALID (every stage but A3
 and G at 100 % forward and the full viewport). All of group A held up to 1,351,692 triangles per frame: TIER P100 IS
@@ -708,6 +731,30 @@ state S2-calm triangles_p50 254000 triangles_p100 254000 draws 104 programs 28 t
 state S3-calm triangles_p50 222000 triangles_p100 288000 draws 94 programs 28 texture_mib 28 geometry_mib 6 cpu_instances 0
 state S4 triangles_p50 135000 triangles_p100 135000 draws 84 programs 16 texture_mib 28 geometry_mib 4 cpu_instances 0
 state S5 triangles_p50 100000 triangles_p100 100000 draws 72 programs 10 texture_mib 20 geometry_mib 4 cpu_instances 0
+state R-room triangles_p50 273000 triangles_p100 283000 draws 90 programs 22 texture_mib 32 geometry_mib 6 cpu_instances 300
+state R-effort triangles_p50 273000 triangles_p100 283000 draws 90 programs 22 texture_mib 32 geometry_mib 6 cpu_instances 300
+state R-scar triangles_p50 277000 triangles_p100 287000 draws 90 programs 22 texture_mib 32 geometry_mib 6 cpu_instances 300
+state R-true triangles_p50 270000 triangles_p100 270000 draws 90 programs 22 texture_mib 32 geometry_mib 6 cpu_instances 300
+state R-lens triangles_p50 301000 triangles_p100 329000 draws 102 programs 22 texture_mib 32 geometry_mib 6 cpu_instances 300
+state M-narrow triangles_p50 273000 triangles_p100 283000 draws 102 programs 22 texture_mib 32 geometry_mib 6 cpu_instances 300
+state M-clot-lens triangles_p50 305000 triangles_p100 334000 draws 106 programs 22 texture_mib 32 geometry_mib 6 cpu_instances 300
+state M-stent triangles_p50 291000 triangles_p100 302000 draws 96 programs 22 texture_mib 32 geometry_mib 6 cpu_instances 300
+state R5-build triangles_p50 289000 triangles_p100 300000 draws 102 programs 22 texture_mib 32 geometry_mib 6 cpu_instances 300
+state R-calm triangles_p50 262000 triangles_p100 262000 draws 90 programs 22 texture_mib 32 geometry_mib 6 cpu_instances 0
+state V-body triangles_p50 230000 triangles_p100 230000 draws 82 programs 22 texture_mib 32 geometry_mib 6 cpu_instances 0
+state V-body-calm triangles_p50 230000 triangles_p100 230000 draws 82 programs 22 texture_mib 32 geometry_mib 6 cpu_instances 0
+state V-chest triangles_p50 210000 triangles_p100 210000 draws 80 programs 22 texture_mib 32 geometry_mib 6 cpu_instances 0
+state V-lad triangles_p50 200000 triangles_p100 200000 draws 82 programs 22 texture_mib 32 geometry_mib 6 cpu_instances 0
+state V-artery triangles_p50 165000 triangles_p100 175000 draws 80 programs 22 texture_mib 32 geometry_mib 6 cpu_instances 300
+state V-artery-stent triangles_p50 185000 triangles_p100 195000 draws 86 programs 22 texture_mib 32 geometry_mib 6 cpu_instances 300
+state V-ride triangles_p50 410000 triangles_p100 600000 draws 96 programs 22 texture_mib 24 geometry_mib 6 cpu_instances 0
+state V-ride-calm triangles_p50 190000 triangles_p100 190000 draws 72 programs 22 texture_mib 24 geometry_mib 6 cpu_instances 0
+glass_share_v_body 0.1
+glass_share_v_chest 0.45
+glass_share_v_lad 0.2
+ride_missed_ratio_max 0.005
+ride_interval_periods_max 2.5
+ride_p95_periods_max 1.1
 programs_total 40
 texture_mib_resident 96
 geometry_mib_resident 16
@@ -726,13 +773,525 @@ audio_voices_sounding 8
 audio_file_bytes 0
 main_chunk_bytes 1000000
 main_chunk_gzip_bytes 280000
-student_js_bytes 1300000
-student_js_gzip_bytes 380000
-headset_path_bytes 2000000
+student_js_bytes 1600000
+student_js_gzip_bytes 505000
+headset_path_bytes 2400000
 ```
 <!-- perf-budget:end -->
 
+Owner decision D-032 (2026-12-05): `headset_path_bytes` raised from 2,000,000 to 2,400,000 B so the baked E-002 heart
+(GLB 223,956 B + 2 x 512^2 WebP 117,782 B) ships at full quality; the E-001 GLB (390,448 B) leaves the repository.
+quest-render-engineer re-derives the student JS rows (D-027) from the new ceiling at its next edit.
+DONE 2026-12-05 (T-007 fix round, D-033 item 5): `student_js_bytes` 1,300,000 -> 1,600,000 and `student_js_gzip_bytes`
+380,000 -> 505,000 (mirror in `src/render/budget.js`), derived in E.1 (row "Student JavaScript") from the 2,400,000 B
+ceiling by D-027's method; the release projection fits with the E-003 heart after the controller models are packed and
+the E-001 GLB leaves the production copy (E.1 "Release projection").
+
+### D.6 Update 01 states (T-007, D-018): PLANNED rows, in the machine block since Wave B1
+
+Added 2026-12-05 15:05 +0800 inside D-016 (no ceiling changed; `programs_total` stays 40). Working, conditions and
+alternatives: `docs/reviews/render-2026-12-05-U01-budget.md`. These rows are PLANNED (ARITHMETIC on allowances; nothing
+built). Wave B1 (2026-12-05 16:00 +0800, T-007 step 5) moved them into the D.5 block together with their mirror in
+`src/render/budget.js` (`budget-module-mirrors-D.5` compares the two); `tools/perf.sh` checks a row only for a state a
+page offers as a preset, so the rows wait for the room's presets (Wave B2 / C) without failing anything. `M-narrow` is
+the narrowed model with the lens CLOSED (the lens open at the throat is measured as `R-lens`); `R-calm` has the lens
+closed and the cells hidden. When the first built counts exist, each row is revised from them (as T-006 did for S3 and
+S4). Building blocks per eye (k triangles):
+
+| Block | k triangles per eye |
+|---|---|
+| common | 40.0 |
+| room (one atlas mesh) | 30.0 |
+| cutaway model walls (generalised `Bio_TreatmentModel`) | 20.0 |
+| model cells, V at k = 1 (600 red low discs + 30 platelets + 6 white cells, 1 per 20, F-015) | 10.6 |
+| true-size fluid | 4.0 |
+| two hearts (one shared geometry) | 2 x 20.0 |
+| heart slice | 2.0 |
+| labels and gauges | 1.0 |
+| magnifier fixed | 5.0 |
+| magnifier cells, V | 18.0 |
+| fragments | 2.1 |
+| tools on the model | 9.0 |
+| Scene 5 kit | 8.0 |
+
+| State (planned id) | Triangles P50 / P100, per frame | Draws per frame | Programs in use | Textures in use, MiB | Geometry in use, MiB | CPU-moved instances |
+|---|---|---|---|---|---|---|
+| R-room | 273,000 / 283,000 | 90 | 22 | 32 | 6 | 300 |
+| R-effort | 273,000 / 283,000 | 90 | 22 | 32 | 6 | 300 |
+| R-scar | 277,000 / 287,000 | 90 | 22 | 32 | 6 | 300 |
+| R-true | 270,000 / 270,000 | 90 | 22 | 32 | 6 | 300 |
+| R-lens | 301,000 / 329,000 | 102 | 22 | 32 | 6 | 300 |
+| M-narrow | 273,000 / 283,000 (lens open: as R-lens) | 102 | 22 | 32 | 6 | 300 |
+| M-clot-lens (worst) | 305,000 / 334,000 | 106 | 22 | 32 | 6 | 300 |
+| M-stent | 291,000 / 302,000 | 96 | 22 | 32 | 6 | 300 |
+| R5-build | 289,000 / 300,000 | 102 | 22 | 32 | 6 | 300 |
+| R-calm | 262,000 / 262,000 | 90 | 22 | 32 | 6 | 0 |
+
+Draw limits are the planned count + 2 per eye (D.4 rule). M-clot-lens (51 / 102 planned) is over the design target of
+100 and under the hard 140: a flagged exception like S2. P25 at most 145.3 k per eye (M-clot-lens). The magnifier is
+never offered in M-stent or R5-build: it would take P25 over 150. Resident after Update 01, planned:
+- programs 39 of 40 (- `Scene4_ExhibitGlass`, + `Bio_HeartModel`; conditions C1-C4 of the review);
+- textures about 77 MiB of 96;
+- geometry about 8.5 MiB of 16.
+
+The S0 row is replaced by R-room when the room replaces Scene 0.
+
+### D.7 Update 02 states (T-008, D-036, D-040): rows in the machine block since Wave B (2026-12-08)
+
+Wave B (2026-12-08, quest-render-engineer; render review V02 addendum B): the levels of ART_BIBLE V.9.4.1 are defined
+well enough to be checked, so their rows are in the D.5 block with their `src/render/budget.js` mirror:
+
+| State id (D.5) | Level | Triangles P50 / P100, per frame | Draws | Programs in use | Textures in use, MiB | Geometry in use, MiB | CPU-moved |
+|---|---|---|---|---|---|---|---|
+| `V-body` | L0: room, glass body (skin + lungs + kidneys + ribs), tree, in-body heart, ECG | 230,000 / 230,000 | 82 | 22 | 32 | 6 | 0 |
+| `V-body-calm` | L0, beat and flow frozen | 230,000 / 230,000 | 82 | 22 | 32 | 6 | 0 |
+| `V-chest` | L1: the body at 2.5x round the heart, studio cove, room hidden | 210,000 / 210,000 | 80 | 22 | 32 | 6 | 0 |
+| `V-lad` | L2: the LAD on the in-body heart at 5x; skin and ribs off by draw range, lungs on; column and plug | 200,000 / 200,000 | 82 | 22 | 32 | 6 | 0 |
+| `V-artery` | L3: the cutaway at 40x (Update 01's, as built) | 165,000 / 175,000 | 80 | 22 | 32 | 6 | 300 |
+| `V-artery-stent` | L3 with balloon and stent (V6-01, V6-02) | 185,000 / 195,000 | 86 | 22 | 32 | 6 | 300 |
+| `V-ride` | L4: any of rides 1-3 (SCENES V.5: the same healthy lane, no deposit, stent or clot in view) | 410,000 / 600,000 | 96 | 22 | 24 | 6 | 0 |
+| `V-ride-calm` | L4, travel and flow stopped, cells hidden | 190,000 / 190,000 | 72 | 22 | 24 | 6 | 0 |
+
+Working (k triangles per eye; draws per eye + 2 per D.4's rule):
+- `V-body`: common 40 + room 15 + `Body_Skin` 10 + tree 25 + heart 20 + labels 1 + ECG 0.5 = 111.5 (223 k per frame;
+  row 230 k). Draws: common 30 + room 2 + skin 1 + tree 1 + heart 1 + label 1 + badge 1 + ECG 2 = 39, + 2 = 41 per eye.
+- `V-chest`: the room is hidden by visibility (covered frame) and the cove draws (1 k, 1 draw): 97.5 (195 k; row 210 k);
+  38 + 2 per eye.
+- `V-lad`: as `V-chest` with the skin's draw range cut to the lungs (about 2 k) and the plug / column (0.2 k, 1 draw):
+  about 90 (180 k; row 200 k); 39 + 2 per eye. The tree is one mesh whose bounding sphere holds the whole body, so all
+  of it is submitted at 5x: it is counted whole.
+- `V-artery`, `V-artery-stent`: D.7's planned values. `cpu_instances` 300 as the Update 01 cutaway rows (`M-*`): the
+  zero of rule V-R5 binds the RIDES only.
+- `V-ride`: D.7's `V-ride-1` (the healthy lane), now one row for every ride. P100 equals the tier ceiling: a ceiling,
+  not a target; rides are built at P50 (`RIDE_TIER`, V-R7).
+
+Superseded or still planned (NOT in the machine block):
+- `V-hearts` (two hearts): superseded by D-040 (one heart, in the body).
+- `V-ride-2` (deposit shoulder in view) and `V-ride-3` (struts in view): only if a ride ever shows the deposit's slope or
+  the struts (ART V.4.3 options); SCENES V.5 shows neither. Values stay below as planned.
+
+New D.5 keys (mirrored), read by the Wave C checks:
+- `glass_share_v_body` 0.10, `glass_share_v_chest` 0.45, `glass_share_v_lad` 0.20: `Body_Skin`'s BLENDED FRAGMENTS per
+  eye-buffer pixel in an `xr=1` capture, every layer of the one draw added (lungs, kidneys, ribs and skin; the lungs
+  under the skin count twice). This replaces V-R3's skin-only 10 % / 40 % (addendum B ruling 2).
+- `ride_missed_ratio_max` 0.005, `ride_interval_periods_max` 2.5, `ride_p95_periods_max` 1.10: V-R6 as revised in
+  addendum B ruling 5 (the planned "p99 <= period" would fail the idle shell, whose p95 is 1.04-1.05 P after the M2
+  calibration; "no frame above two periods" is written as "no interval of 2.5 periods or more" = never two vsyncs missed
+  in a row, because one miss reads 2 P plus timestamp jitter). Judged on HEADSET reports only, per ride window
+  (`src/render/motion-window.js`); a desktop run reports them as INFO.
+
+The text below is the Wave A plan as written (2026-12-07); where it differs from the above, the above wins.
+
+#### D.7 (Wave A) planned rows
+
+Added 2026-12-07 19:20 +0800 by quest-render-engineer (T-008 Wave A). No ceiling changed: `programs_total` stays 40 and
+`headset_path_bytes` stays 2,400,000. Working, forms compared, conditions and the byte plan:
+`docs/reviews/render-2026-12-07-V02-budget.md`. PLANNED = ARITHMETIC on allowances; nothing is built. Wave B moves each
+row into the D.5 block together with its `src/render/budget.js` mirror. A row without its mirror FAILs
+`budget-module-mirrors-D.5`.
+
+Building blocks per eye (k triangles):
+
+| Block | k triangles per eye |
+|---|---|
+| common | 40.0 |
+| bright minimal room | 15.0 |
+| glass skin (`Bio_GlassShell`) | 10.0 |
+| vessel tree (one mesh, `Bio_HeartModel`) | 25.0 |
+| heart (life size or 3x, E-003 geometry) | 20.0 |
+| labels | 1.0 |
+| cutaway walls; its cells V; balloon and stent on it | 20.0; 10.6; 9.0 |
+| ride wall: Scene 1 rings + near band along the lane | 47.8 |
+| ride cells V: Scene 1 226.2 (Scenes 2-3 138.3) + finer near LOD 8.0 | 234.2 (146.3) |
+| deposit shoulder (ride 2) / stent struts (ride 3) | 15.0 / 5.0 |
+
+| State (planned id) | Triangles P50 / P100, per frame | Draws per frame | Programs in use | Textures in use, MiB | Geometry in use, MiB | CPU-moved instances |
+|---|---|---|---|---|---|---|
+| V-body | 230,000 / 230,000 | 78 | 22 | 32 | 6 | 0 |
+| V-body-calm | 230,000 / 230,000 | 78 | 22 | 32 | 6 | 0 |
+| V-chest (art L1-a; skin share <= 40 %) | 230,000 / 230,000 | 78 | 22 | 32 | 6 | 0 |
+| V-hearts (only if two hearts stay) | 200,000 / 200,000 | 76 | 22 | 32 | 6 | 0 |
+| V-artery (cutaway 40x, no lens) | 165,000 / 175,000 | 80 | 22 | 32 | 6 | 0 |
+| V-artery-stent | 185,000 / 195,000 | 86 | 22 | 32 | 6 | 0 |
+| V-ride-1 | 410,000 / 600,000 | 96 | 22 | 24 | 6 | 0 |
+| V-ride-2 (stops before the narrowing) | 360,000 / 500,000 | 104 | 28 | 28 | 6 | 0 |
+| V-ride-3 (reopened artery) | 420,000 / 600,000 | 98 | 24 | 28 | 6 | 0 |
+| V-ride-calm | 190,000 / 190,000 | 72 | 22 | 24 | 6 | 0 |
+
+Conditions with the rows (review sections 1-4):
+- V-C1: the vessel tree is drawn by `Bio_HeartModel` (band codes, uniform-gated).
+- V-C2: the ride moves `Ride_Root` (xr UI_RULES J.16 ruling 2) over a finite pre-built stretch. No geometry end or LOD
+  edge comes nearer than 20 m. The near band runs along the whole lane. There is never a treadmill wrap.
+- V-R3: the skin's share of the eye buffer is at most 10 % in V-body and at most 40 % in V-chest. The skin is never
+  drawn in a ride, a calm state or the cutaway level. `Body_Skin` is the one named exception to `transparentFullView`.
+- V-R5: rides are GPU-only, with no upload, redraw, governor step, material swap or allocation inside a ride window.
+- V-R6: a ride window passes only with missed / frames < 0.005, no frame above two periods, and p99 <= period.
+- V-R7: rides run at P50 until DC-V02-R1 holds at P100. The P100 values of rides 1 and 3 equal the tier ceiling: they
+  are ceilings, not targets.
+
+Resident, planned:
+- programs 39 + `Bio_GlassShell` = 40 of 40 if no Update 01 key leaves the V02 build; 35-38 with the cuts of SCENES
+  V.8 (review section 4);
+- textures about 77 MiB of 96;
+- geometry about 8.5 MiB of 16.
+
+Bytes (E.1; review section 3): Update 02 adds an ESTIMATED 97-187 kB.
+- SCENES V.8's cuts plus a route-filtered string table (L-9) free about 147 kB of JavaScript: the worst case fits by
+  only 3 kB.
+- With the controller-PNG lever (L-10, about -100 kB) the margin is 103-193 kB.
+- The vessel tree ships as a centreline table, not as a mesh in the GLB.
+- The main chunk takes no Update 02 code and no new string before L-9.
+
+### D.8 T-009 wave 2 (D-046..D-048): the slate backdrop, the approach and the 100x lengthwise section - limits
+
+Written 2026-12-09 18:31 +0800 by quest-render-engineer. No ceiling and no D.5 row changes: the approach runs between
+`V-body` (L0) and `V-lad` (L2) and must stay inside the larger of their rows in every frame; the section is `V-artery` /
+`V-artery-stent` (L3). What changes is FILL, so the limits below are about blended layers and fragment work.
+
+MEASURED on the Mac (counts and pixel shares, not speed; HEAD 026d840 + D-048; `?dev=u02-art&room=xr&cockpit=0&vessels=0`
+in emulated XR, the glass alone, share of pixels that differ from the clear colour `#1D2733`): skin silhouette plus
+organs L0 0.047, L1 (2.5x) 0.109, L2 (5x, lungs only) 0.051 of the eye buffer; the whole L0 body view (vessels on) 26
+draws, 102,896 triangles per frame; L1 18 draws, 102,472. The glass is ONE FrontSide blended draw (`Body_Skin`), so its
+layers per pixel are about 1 (skin) + 1 where the lungs, kidneys or ribs lie behind it. The backdrop colour costs
+nothing (a clear colour); a dark ground only shows blending and sorting errors more.
+
+Approach (xr `src/core/approach.js`; the WORLD scales 1x -> 2.5x -> 5x round the heart, the head frame still):
+- AP-1 Blended fragments (every blended layer added: skin, lungs, kidneys, ribs, streaks if blended) <= 0.60 per
+  eye-buffer pixel in EVERY frame of a glide; at the rest levels the D.7 keys still hold (`glass_share_v_body` 0.10,
+  `_v_chest` 0.45, `_v_lad` 0.20). Judged on captures at factors 1, 1.5, 2.5, 3.5, 4.5 and 5 (qa; the same pixel
+  share as above, plus the organs' extra layer).
+- AP-2 The eye never passes through the glass. A FrontSide surface crossing the near plane covers the WHOLE view as one
+  blended layer (D.5 `blended_fullview_layers` 1 is then used up) and shows a sliced edge. The skin's opacity uniform
+  ramps to 0 before its nearest point comes within 0.5 m (world, after scaling) of the eye, and the draw range is cut
+  to the lungs (the `V-lad` form) only when that opacity is 0: no pop, no program change.
+- AP-3 A glide is a motion window: xr calls `beginMotionWindow('approach-in' | 'approach-out')` /
+  `endMotionWindow` (src/render/motion-window.js) like the ride, so the governor never steps inside it and the
+  headset read-out judges it by the ride rules (`ride_missed_ratio_max` 0.005, `ride_interval_periods_max` 2.5,
+  `ride_p95_periods_max` 1.10): ATW does not hide a dropped frame of a growing world.
+- AP-4 Inside a glide only uniforms and the world matrices of the scaled roots change: no material or program swap,
+  no visibility change that changes the program set, no texture or buffer upload, no geometry rebuild, no
+  allocation (V-R5). Programs constant across the window (perf.sh `programs-constant-in-window`).
+- AP-5 CPU: one matrix write per scaled root per frame; the scaled subtrees together hold at most 60 objects (an
+  `InstancedMesh` counts once). Desktop proxy: `cpu p95` of a glide window at most 0.3 ms above the still L0 state.
+- AP-6 Foveation stays 'still' (0) for the whole glide (B.4: never changed in a visible scene); fog stays the room fog
+  (60 / 120 m: nothing hazed at any factor; the floor pool at 5x is a 16 m disc, still inside 60 m).
+
+Lengthwise section (art `src/bio/cutaway.js`, `model-material.js`; sim live clot; 2.5x larger, 50-55 degrees wide):
+- SE-1 Rows: `V-artery` 175,000 / `V-artery-stent` 195,000 triangles per frame at P100, 80 / 86 draws, 22 programs in
+  use, 40 resident, at most 300 CPU-moved instances. The larger section shows its cells through the SAME instanced
+  meshes (count, not new meshes); if the new N needs more, the row is re-derived here first.
+- SE-2 The cut faces and walls stay OPAQUE and depth-writing; the section may cover up to about 35 % of the eye
+  buffer (55 x 30 degrees of about 100 x 100). Its fragment work per pixel may not grow: striation, foam speckle and
+  crystal glints come from the existing maps or at most ONE added texture sample, no added per-fragment noise octaves
+  or loops; glints are specular in the material, never additive sprites or a bloom.
+  AMENDED 2026-12-10 (review `docs/reviews/render-2026-12-10-wave2.md` 3.2): art cb6a932 added value-noise calls
+  (lining and cut face 1, core 2, clot 5) to `Bio_TreatmentModel`. ACCEPTED while the section covers at most 0.20 of
+  the view (measured 0.06-0.08) and DC-W5-SECTION holds B.2; past that, or on a miss, they become one sample of a
+  64 x 64 RGBA noise texture made at load.
+- SE-3 Blended layers in the section: at most 2 deep, together over at most 25 % of the eye buffer (the clot's
+  translucent tail, the L2 overlay hatch); cells, platelets and the clot's platelet head stay in the alpha-to-coverage
+  opaque pass their program already uses. Fibrin threads: thin opaque ribbons, not 1-pixel GL lines (uneven width
+  and no MSAA on the Quest).
+- SE-4 Live clot: preallocated buffers; growth by instance `count`, `drawRange` and uniforms (one clock per frame,
+  bio V3.1); at most 64 B x CPU-moved instances of buffer upload per frame (`buffer_bytes_per_frame`), no texture
+  upload or geometry rebuild while it is visible.
+- SE-5 Hidden parts (the ring section on its arm, the overlay hatch when off) are hidden by `visible = false`, never
+  by alpha 0 (an alpha-0 blended surface still costs its fill).
+
+Glass on the slate: G-1 the body keeps ONE glass draw: no second shell, no additive rim or halo layer, no back faces,
+no depth-write change; D-044's alphas stay (D-048: glass unchanged). G-2 the floor pool (xr) is one opaque disc,
+MeshBasic + a 128 x 128 canvas map made at load (the logo's program key: 0 new programs; about 85 KiB with mips;
+registered for the warm-up; never redrawn).
+
+Device checks owed (the main session queues them in DEVICE_CHECKS.md): on the headset with
+`https://<IP>:8081/?preview=1&u02=1&fps=1`, run W2 (approach in), W3 (ride), W4 (hold to 65) and the approach out;
+then `bash tools/device-report.sh --kind fps --device`: each `approach-*` and `ride-*` window must PASS the
+ride rules above, and W4's steady state must hold B.2 at 90 Hz. GAP (2026-12-09): no read-out carries the windows yet
+(`getMotionWindows()` / `judgeMotionWindow()` of src/render/motion-window.js have no caller); qa wires them into the
+`fps` report (src/dev/fps-hud.js) before this device check is run, else only the whole-run B.2 numbers exist.
+
+D.8 addendum 2026-12-10 (ride hitch; review `docs/reviews/render-2026-12-10-ride-hitch.md`). HEADSET (Quest 3, Quest
+Browser 157, 25d964a): `approach-in` PASS (1 miss of 793, 1.54 P), `approach-out` PASS (0 of 795, 1.126 P); `ride`
+FAIL on the interval rule only (2 misses of 2,696, longest 29.44 ms = 2.65 P, p95 1.058 P). Cause found by a GL trace:
+the «Бодит цус» press swapped the three ride meshes to geometries never drawn before (geometries 208 -> 211 on the
+headset), so the press frame made 6 buffers and 3 vertex-array objects AND uploaded the strip canvas. Fixed by
+`userData.warmGeometries` (E.3): the boot pass now ends at 211 geometries, the ride window creates none. Residual
+inside the window (not render code): 4 canvas uploads at one per frame (strip 1280 x 128 at the offer, the press and
+the release; the caption 1024 x 212 at the offer), each with its mip chain. V-R5's "no canvas redraw" is NOT met by
+them; ruling: tolerated while each stands alone in its frame (the upload gate, `src/scenes/upload-gate.js`) and the
+window passes V-R6 on the headset; if it does not, they go out of the window (pre-drawn strip states, caption before
+the window opens). New per-window diagnostics (src/render/motion-window.js): `maxAtMs` (when the longest interval
+ended, ms after the window opened), `resourceChanges` (frames in which renderer.info's programs / geometries /
+textures changed: must be 0) and `maxAfterChange`; qa adds them to the `fps` report.
+
+D.8 addendum 2026-12-11 (D-049 "closer", xr 5783f34; review `docs/reviews/render-2026-12-11-d049.md`). MEASURED on the
+Mac (IWER left-eye frustum 101.7 x 75 degrees, real materials counted per fragment by stencil; scratch worktrees of
+90b411c, 03408f6 and HEAD 053826e). L2 (heart 2.8 -> 2.3 m): `Body_Skin` 0.0445 -> 0.0649 blended fragments per pixel
+(`glass_share_v_lad` 0.20: PASS), everything under `Body_Root` 0.068 -> 0.099 of the view, 52 draws / 94,402 triangles.
+Approach: one glide L0 -> L2 of 9.83 s (was 8.85); AP-1 peak 0.383 at factor 5 with the full skin (was 0.303; PASS);
+approach-out 0.071 at most (lungs only through the glide); AP-2 nearest skin 1.833 m (PASS); `resourceChanges` 0 in both
+windows; AP-4 FAIL by the letter: the reading card's 855 x 747 canvas uploads in the first frame of `approach-in` (W1's
+caption queued behind the strip); patch `.claude/state/render-d049-glide-upload.patch` moves it one frame earlier
+(checked). L3 at 1.30 m, tilt 15: section share 0.072 -> 0.135-0.137 (SE-2 limit 0.20: PASS, margin 0.063); raster
+fragments per covered pixel 2.33 -> 2.44 (W7 balloon 2.61), depth-passing 1.011 -> 1.012 (W7 1.071): no shading
+overdraw added; 46-50 draws, 59.0-61.4 k triangles (SE-1 PASS); 0 blended fragments in the section (SE-3 PASS). Card
+`UI_SideCard`: one 855 x 747 canvas for both forms: 2,554,740 B per upload against `texture_upload_bytes_max` 2,097,152:
+FAIL (19 uploads in one play-through, each alone in its frame); 3.25 MiB resident with mips (was 1.95); perf.sh never
+judges it (no route V `perfStates`). Device checks owed: DC-W2-APPROACH and DC-W5-SECTION re-run, DC-D049-CARD (review
+part 7).
+
 ## E. Global limits
+
+### E.1.0 RELEASE LEDGER (T-009, 2026-12-09 18:31 +0800, quest-render-engineer; supersedes every "release projection" below)
+
+What ships: route V (D-036, T-008/T-009). A route V visit fetches exactly `index.bundle.js` + `boot-scene1` +
+`boot-shared` + `boot-u02` (MEASURED: perf.sh `route_v_chunks` line, Resource Timing of a `preview=1&u02=1` page;
+`boot-preview` and `boot-room` are not fetched). `tools/perf.sh --prod` sums exactly these four files as
+`student_js_bytes` (every boot chunk reachable from the entry except `boot-preview*` / `boot-room*`). So:
+
+- THE RELEASE GATE is the pair of lines `student_js_bytes` and `student_js_gzip_bytes` of `bash tools/perf.sh --prod`
+  (limits 1,600,000 B and 505,000 B gzip, unchanged). perf.sh prints the headroom as `release_headroom`.
+- `main_chunk_bytes` / `main_chunk_gzip_bytes` must ALSO be green at release (structural rows: what must arrive before
+  anything runs; perf.sh is RED while they fail). Moving code from the main chunk into `boot-u02` fixes them without
+  touching the gate.
+- `headset_path_bytes` (D-032, 2,400,000 B, the owner's ceiling) holds by itself while the non-JS files on the path stay
+  at or under 2,400,000 - 1,600,000 = 800,000 B (today 751,241 B).
+- The INFO lines "... with boot-preview and boot-room as well (every route; not the release gate)" price shipping
+  Update 01 and Scenes 2-5 BESIDE route V. Nobody has decided that; they are not a gate.
+
+LEDGER 2026-12-10 (current; HEAD 1a6a6d6 + the Scene 0 chunk move, production build, `bash tools/perf.sh --prod
+--state shell preview=1 u02=1`, scratch worktree, port 8093; gzip = each file at level 9 alone). The move: Scene 0's
+world, script and outlines (`src/scenes/world0.js`, `scene0.js`, `p0-outline.js`; imported only by
+`src/scenes/lesson-app.js`) are now dynamic imports in the `boot-scene1` group, awaited with Scene 1 before anything
+is built; `pages.js`, `pictures.js` and `u01-exhibits.js` follow them into `boot-shared`. Every route that builds
+Scene 0 fetched `boot-scene1` already (route V too: `createLessonApp` builds world0, world1, Scene 0 and Scene 1 on
+every route, and route V's lesson takes `scene0`), so nothing new is fetched and the order of the boot is unchanged.
+
+| Row | Before (1a6a6d6) | After | Change | Limit | Left |
+|---|---|---|---|---|---|
+| main chunk `index.bundle.js` | 1,002,876 / 278,738 gz | 972,447 / 268,285 gz | -30,429 / -10,453 | 1,000,000 / 280,000 | 27,553 / 11,715: PASS |
+| `boot-scene1` | 64,596 / 35,946 | 85,773 / 42,617 | +21,177 / +6,671 | inside student JS | - |
+| `boot-shared` | 266,981 / 92,540 | 276,464 / 95,595 | +9,483 / +3,055 | inside student JS | - |
+| `boot-u02` | 191,620 / 78,859 | 191,620 / 78,859 | 0 | inside student JS | - |
+| STUDENT JS = route V visit (THE GATE) | 1,526,073 / 486,083 | 1,526,304 / 485,356 | +231 / -727 | 1,600,000 / 505,000 | 73,696 / 19,644 |
+| headset path | 2,277,314 | 2,277,545 | +231 | 2,400,000 | 122,455 (non-JS 751,241) |
+
+LEDGER 2026-12-11 (D-049 follow-up; production builds, `bash tools/perf.sh --prod --state shell preview=1 u02=1`,
+scratch worktrees; review `docs/reviews/render-2026-12-11-d049.md` part 5). D-049 alone (5783f34 against 03408f6):
+`boot-u02` +1,445 B (+614 gzip by `gzip -9`), every other chunk identical.
+
+| Row | 90b411c (D-049) | 053826e | 519b1da | Limit | Left at 519b1da |
+|---|---|---|---|---|---|
+| main chunk | 973,735 / 268,718 gz | 973,735 / 268,718 | 973,735 / 268,718 | 1,000,000 / 280,000 | 26,265 / 11,282: PASS |
+| STUDENT JS (THE GATE) | 1,538,194 / 492,008 | 1,538,567 / 492,160 | 1,538,799 / 492,235 | 1,600,000 / 505,000 | 61,201 / 12,765: PASS |
+| headset path | 2,289,435 | 2,289,808 | 2,290,040 | 2,400,000 | 109,960: PASS |
+
+The gzip headroom (12,765 B) is now near the 11,000 B gzip reserve of the wave 2 allowance below.
+
+LEDGER 2026-12-11 GLSL (quest-render-engineer; `bash tools/perf.sh --prod --state shell preview=1 u02=1`, scratch
+worktree of HEAD 347432c, port 8095; gzip = each file at level 9 alone). Two production-only build changes, no source
+change, no new dependency (webpack.config.cjs `module.rules` and `optimization.minimizer`):
+(a) `tools/glsl-minify-loader.cjs`: in every `/* glsl */` template of `src/` and of three.module.js, and in the string
+values of three's `ShaderChunk`, whitespace at the start and end of each line, blank lines and `//` comments are
+removed; nothing else (no token, no newline between two code lines, `#define` / `#include` lines intact, the
+template's first line kept, a template with a backslash or a GLSL block comment left as written). Proof: a script
+compared all 68 marked templates (26 files) and 141 ShaderChunk strings before and after: identical non-blank,
+comment-free lines, identical JS outside the templates. (b) terser `compress.passes` 3 (webpack's default is 2).
+Development builds (dev server, shots, audits on 8081) are unchanged.
+
+| Row | Before (347432c) | (a) only | (a) + (b) = after | Change | Limit | Left after |
+|---|---|---|---|---|---|---|
+| main chunk | 973,869 / 268,784 gz | 963,513 / 267,745 | 963,496 / 267,636 | -10,373 / -1,148 | 1,000,000 / 280,000 | 36,504 / 12,364: PASS |
+| `boot-scene1` | 85,773 / 42,617 | 85,663 / 42,591 | 85,663 / 42,591 | -110 / -26 | inside student JS | - |
+| `boot-shared` | 283,636 / 98,409 | 273,593 / 95,773 | 273,588 / 95,460 | -10,048 / -2,949 | inside student JS | - |
+| `boot-u02` | 209,019 / 87,432 | 208,656 / 87,269 | 208,657 / 87,334 | -362 / -98 | inside student JS | - |
+| STUDENT JS (THE GATE) | 1,552,297 / 497,242 | 1,531,425 / 493,378 | 1,531,404 / 493,021 | -20,893 / -4,221 | 1,600,000 / 505,000 | 68,596 / 11,979: PASS |
+| headset path | 2,303,538 | - | 2,282,645 | -20,893 | 2,400,000 | 117,355: PASS |
+
+With the uncommitted xr D-052 close-up wiring of 2026-12-11 (working-tree src copied onto 347432c, same two configs,
+direct production builds): STUDENT JS 1,569,068 / 503,904 gz before, 1,548,171 / 499,694 gz after (-20,897 / -4,210;
+`boot-u02` 225,790 / 94,094 -> 225,424 / 94,007). Re-measure with perf.sh --prod when that work is committed.
+Checks: `node tools/glsl-minify-loader.cjs` (self-check: 68 templates, 141 chunks, 0 problems; a deliberately broken
+rule gives 206 problems); the measured chunks are byte-identical to a rebuild with the final files; the route V audit
+(`DEV_PORT=<p> bash tools/audit.sh dev=play preview=1 u02=1 route=main limit=1200`) against a PRODUCTION server
+(`webpack serve --mode production`) with the change: 21 of 22, programs 34 (dev build of HEAD: 22 of 22, programs 34),
+no shader error, no exception in the page log. The one fail, line-width, is the same on a production server WITHOUT
+the change: the audit recognises the route V card frame by function name in the stack (`drawCard|cardBehind`,
+src/dev/audit-run.js), which terser mangles; an audit-on-production artefact for qa-verifier, not a regression.
+A `target: ['web', 'es2020']` trial (webpack runtime in ES2020) was +22 B gzip: not taken.
+
+LEDGER 2026-12-11 V4 SPLIT (T-010, quest-render-engineer; room for the V4 wave: lesson beats, strings, the monocyte
+adapter, V4 UI = +6 to +14 kB gzip by the V4 plan part 4). Scratch worktree of HEAD 6ddd1ad (the D-052 close-up is in:
+at HEAD the gate was already 500,129 gzip, 4,871 B left, not the 11,979 of the GLSL ledger), production builds,
+`bash tools/perf.sh --prod --state shell preview=1 u02=1` (port 8096, a `webpack serve --mode production` of the same
+tree); gzip = perf.sh's (zlib level 9, each file alone; `gzip -9` of macOS reads about 2 kB lower on the sum).
+FINDING: webpack emits each module once with the UNION of the exports any chunk uses. On route V, the modules shared
+with the Scenes 2-5 preview, the Update 01 room and above all the 30 dev scenes (`src/dev/scene-*.js`, built into
+every production bundle by the dev boot's `import()` context) carry everything those import: story pages and pictures,
+time dials, cutaway and heart-model helpers, audit helpers, about a fifth of the route V JS that route V never runs.
+Measured upper bounds on the route V sum (gzip -9, base 498,076): preview + room imports removed -1.4 kB (alone, the
+dev scenes still hold the exports); dev scenes limited to the play driver -7.9 kB (alone, one bundle for every link);
+both -27.1 kB; with the whole dev chunk removed as well -33.3 kB (not taken: `?fps=1` / `?xrinfo=1`, the audits and
+the shots must run on the bytes the students get).
+THE CHANGE (webpack.config.cjs "THE ROUTE V BUNDLE", tools/route-v-guard.js, tools/perf.sh; no source change, no new
+dependency): a production build is two compilations. `full`: exactly the build of before (all 34 JS files
+byte-identical, checked with `cmp`), only index.html changes: the script tag becomes a 1-line loader that picks
+`v/index.bundle.js` when `preview=1` and `u02=1` (src/lesson/route.js u02FromLocation) and `dev` is absent or `play`,
+else `index.bundle.js`. `route-v` (built after `full`, files under `v/`, own chunk-loading global): the same sources,
+loaders, plugins and chunk split, except (1) the modules lesson-app.js names ONLY in its `boot-preview` / `boot-room`
+imports are a stub that throws (route V never imports them: `preview && !u02`), (2) of the dev scenes only
+`scene-play.js` is built (the dev boot, read-outs, audits, shots and sweep stay), (3) its first module,
+tools/route-v-guard.js, re-checks the link with the app's own u02FromLocation and hands any other link to the full
+bundle before the app starts. Fonts keep their names (one copy, shared). Development builds (dev server, check.sh,
+shots, audits on 8081 / 8082) are unchanged: one bundle. `--env nolean` builds `full` alone.
+
+| Row | Before (HEAD 6ddd1ad, one bundle) | After (route V bundle `v/`) | Change | Limit | Left after |
+|---|---|---|---|---|---|
+| main chunk (route V) | `index.bundle.js` 963,669 / 267,711 gz | `v/index.bundle.js` 930,688 / 257,428 | -32,981 / -10,283 | 1,000,000 / 280,000 | 69,312 / 22,572: PASS |
+| `boot-scene1` | 85,663 / 42,591 | 102,542 / 50,108 | +16,879 / +7,517 | inside student JS | - |
+| `boot-shared` | 273,536 / 95,455 | 70,754 / 24,358 | -202,782 / -71,097 | inside student JS | - |
+| `boot-u02` | 226,350 / 94,372 | 365,253 / 141,127 | +138,903 / +46,755 | inside student JS | - |
+| STUDENT JS = route V visit (THE GATE) | 1,549,218 / 500,129 | 1,469,237 / 473,021 | -79,981 / -27,108 | 1,600,000 / 505,000 | 130,763 / 31,979: PASS |
+| headset path (route V) | 2,300,677 | 2,220,696 | -79,981 | 2,400,000 | 179,304: PASS (non-JS 751,459) |
+| main chunk, full bundle (every other link) | 963,669 / 267,711 | 963,669 / 267,711 | 0 | 1,000,000 / 280,000 | 36,331 / 12,289: PASS |
+
+The guard and the own chunk-loading global cost +386 / +169 gz of the above (without them: 1,468,851 / 472,852).
+The working tree of 2026-12-11 ~22:30 (wave 2a of T-010 uncommitted: audio, u02 room / layout, ldl, panel, text)
+measures 1,596,156 / 515,498 gz on the full bundle (FAILS 505,000 by 10,498) and 1,511,822 / 486,205 on `v/`
+(18,795 left): the V4 wave does not fit without this split.
+The chunk moves are the split's own: without the preview and room modules, what `boot-shared` held for "route V +
+preview" or "route V + room" is now route V's alone and sits in `boot-u02` / `boot-scene1`; only the sum counts.
+perf.sh: with a route V bundle in the build, the gate rows (main chunk, student JS, headset path) are the `v/` files;
+new rows `main_chunk_* (full bundle)` (checked) and "route V JS on the full bundle" (INFO, the saving); the "every
+route" INFO rows price the full bundle. A build without `v/` is measured as before.
+Checks: `tools/check.sh` GREEN (dev build; it never builds `v/`); perf.sh PERF GREEN (0 fail); route V play-through
+audits on the production server (the loader gave `v/`: the page's stacks name `v/boot-u02.chunk.js`):
+route=main 21 of 22 and route=short 21 of 22 on `v/`; the same audit of route=main on the full bundle (`--env nolean`
+server) 21 of 22: the same single fail, line-width on UI_SideCard / UI_SideCard_Wide / UI_LabelStrip_Side (the
+production-only artefact noted in the GLSL ledger: the audit finds card frames by function name, which terser
+mangles). Identical scene counts on both bundles: 62 draws, 109,042 rendered triangles, 216 geometries, 44 textures,
+34 programs. Headless loads (tools/cdp-shot.js, 25 s): `?preview=1&u02=1` fetched only `v/` files (index, boot-shared,
+boot-scene1, boot-u02, emulator), no exception, VR button shown; `/` and `?preview=1` fetched the full bundle (with
+`boot-preview` for the preview); a page that forced `v/` on a `?preview=1` link and on `?preview=1&u02=1&dev=u02-art`
+showed the guard's one exception, then ran the full bundle to the VR button.
+Risks: (1) the loader's test and u02FromLocation must stay the same; the guard makes a mismatch cost one extra
+script load, not a broken page. (2) A dev scene other than `play` on a route V link loads the full bundle (the loader
+says so); fps / xrinfo / audits / shots / sweep run on the route V bundle. (3) The deploy uploads both bundles (about
+1.5 MB more on Pages; never fetched together). (4) A src change that statically imports a preview module from a route V
+module only makes `v/` larger again (perf.sh shows it); nothing breaks.
+Further levers, NOT taken (source changes, other owners): route V builds Scene 1's world and script and never shows them
+(`boot-scene1` in `v/`: 102,526 / 50,103, of it the shell table 28,496 and scene1 / world1 / shell / instruments /
+pictures about 45,000; lesson-designer + render, "lever 3" above); `src/lesson/strings.js` rows S2-S5 no route V module
+names (about 13 kB raw of its 80 kB; generator pack, lesson-designer); `src/audio/core.js` 40.9 kB minified in the main
+chunk, one closure for every scene's cues (sound-designer).
+
+LEDGER 2026-12-13 IDS + PLAN DOCS (T-012 release, quest-render-engineer; `bash tools/perf.sh --prod --state shell
+preview=1 u02=1`, scratch worktree of ce960d1 (src = 445307e) on its own dev server, port 8097). The gate was RED by
+1,007 B gzip (506,007 of 505,000) after the T-012 hands beats. TWO production-only build changes, no source change, no
+behaviour change, no new dependency:
+(1) webpack.config.cjs `optimization`: `mangleExports`, `moduleIds`, `chunkIds` = `'size'` (was webpack's production
+default `'deterministic'`): the most used export names, module ids and chunk ids get the fewest characters. Internal
+names only; every chunk file keeps its webpackChunkName (the one unnamed chunk is a dev-scene chunk of the full bundle:
+`756.chunk.js` became `7.chunk.js`); a module whose namespace object is read whole keeps its names (webpack's own rule).
+Cost: ids may change from build to build (cache only). -2,611 B gzip on the gate.
+(2) tools/plan-docs-loader.cjs (production rule for src/lesson/plan-u02.js only): drops the 29 `completes:` prose
+strings of `U02_STEPS` (6,956 B of source). No code reads `completes` (grep of src/ and tools/ on 2026-12-13: only the
+definitions and comments); acorn-checked, string literals and plain templates only, anything else left as written.
+-2,407 B gzip on the gate. Should code ever read `completes`, drop that rule (the gate then grows by this much).
+Measured and NOT taken: terser `ecma: 2020` -3 B; `keep_fargs: false` 0; `passes: 6` no gain; `format.wrap_func_args:
+false` -330 B (not taken: it removes V8's eager-compile hint on callbacks, start-up only, not worth the doubt);
+`"sideEffects": false` +300 B (and unsafe for side-effect imports); the dev chunk removed from `v/` -5.4 kB (not taken:
+E.1.0 V4 SPLIT rule, `?fps=1` / `?xrinfo=1` / audits run on the bytes the students get).
+
+| Row | Before (ce960d1) | After | Change |
+|---|---|---|---|
+| `v/index.bundle.js` | 935,924 / 259,476 gz | 933,213 / 258,835 | -2,711 / -641 |
+| `v/boot-scene1` | 102,542 / 50,105 | 101,695 / 49,805 | -847 / -300 |
+| `v/boot-u02` | 456,127 / 172,065 | 446,859 / 168,329 | -9,268 / -3,736 |
+| `v/boot-shared` | 70,763 / 24,361 | 70,216 / 24,020 | -547 / -341 |
+| STUDENT JS (THE GATE, 1,600,000 / 505,000) | 1,565,356 / 506,007: FAIL | 1,551,983 / 500,989: PASS | -13,373 / -5,018 (4,011 gz left) |
+| main chunk, full bundle | - | 965,946 / 269,670 | PASS |
+| headset path (2,400,000) | - | 2,303,442 | PASS |
+
+perf.sh (same day): the state run's page allowance is `PERF_LOAD_MS` (default 180,000 ms, was a fixed 60,000) on top
+of settle + seconds; a run without a [PERF] line now prints the driver's reason (timeout / page error) and the page's
+first errors. The shell state's [PERF] line came on this run (GREEN, 0 fail). Note: in a worktree, perf.sh and
+shot.sh lock only that tree, and without `DEV_PORT` they use the main tree's dev server on 8081.
+Next levers if the gate tightens again (owners in brackets): `boot-u02` holds about 2.5 kB gzip of exports only the
+dev chunk uses (dev helpers in route V modules; move them into src/dev/ or behind `__DEV__`: xr / sim / lesson);
+lever 3 above (`boot-scene1` on route V); hands-only glue in u02-world.js / u02-lesson.js into the `hands` chunk
+(about 1 kB, closures over the world's state: not a quick move).
+
+Re-measured at HEAD fc4f3c6 (art round 2, 4aed945, adds `boot-shared` +961 / +348 gz; nothing else in the route V
+chunks changed) + the move: main 972,447 / 268,285 (unchanged), `boot-shared` 277,425 / 95,943, STUDENT JS 1,527,265 /
+485,704 (headroom 72,735 / 19,296), headset path 2,278,506; `tools/check.sh` GREEN, perf.sh PERF GREEN (0 fail).
+The +231 B raw is webpack's per-module wrapper (the moved modules leave the main chunk's concatenated scope); the
+binding gzip row falls by 727 B. Levers below: 1 DONE (xr b980bea: ECG trace in `boot-u02`); 3 ANSWERED (route V
+cannot drop `boot-scene1` without a lesson change: see above; the lesson-designer would have to build world1 /
+Scene 1 only when route V needs them, then `boot-scene1` minus Scene 0 is the saving); 4 NOT TAKEN (gating
+`getDevParams` by `__DEV__` saves about 2 kB but removes `?fps=1` / `?xrinfo=1` from the production build, the only
+way to read a release candidate's frame time on the headset; not worth it while the row passes by 27.5 kB). Next
+lever if the main row tightens again: `src/sim/params.js` (52 kB of source in the main chunk, reached through
+`src/core/layout.js`): split the constants the main chunk reads from the route tables (sim owner).
+
+Ledger at HEAD 026d840 + D-048 environment (HISTORY; production build, `bash tools/perf.sh --prod --state shell
+preview=1 u02=1`, scratch worktree, 2026-12-09; gzip = each file at level 9 alone):
+
+| Row | Bytes | Gzip | Limit | Left |
+|---|---|---|---|---|
+| main chunk `index.bundle.js` | 1,021,846 | 286,060 | 1,000,000 / 280,000 | -21,846 / -6,060: FAIL (it failed before D-045 too) |
+| `boot-scene1` | 64,596 | 35,946 | inside student JS | - |
+| `boot-shared` | 253,082 | 87,707 | inside student JS | - |
+| `boot-u02` | 154,153 | 64,224 | inside student JS | - |
+| STUDENT JS = route V visit (THE GATE) | 1,493,677 | 473,937 | 1,600,000 / 505,000 | 106,323 / 31,063 |
+| non-JS on the headset path | 751,241 | (compressed formats) | 800,000 (derived above) | 48,759 |
+| headset path | 2,244,918 | - | 2,400,000 (D-032) | 155,082 |
+| every route at once (INFO, not a gate) | 1,772,888 JS / 2,524,129 path | 573,089 | - | - |
+
+Non-JS on the path: E-003 heart set 338,668 (GLB 227,224 + WebP 46,542 + 64,902), `body-u02.glb` 112,148, controller
+models 214,378 (packed GLBs 101,756 + 101,192, profile 11,430), school logo 39,441, fonts and their licence about
+42,100, HTML, lists and the JS licence file. One heart set ships (E.1 rule).
+
+How the old figures arose (so nobody re-reads them): STATE's "release student JS about 1,599,811 of 1,600,000" and
+EXPERIENCE-V3 risk (2) "189 B left" are not a perf.sh line of the route V build and are withdrawn. xr's 1,509,455
+(perf.sh student JS before 5fc96d2) was right; art's shader-comment strip (-15.2 kB) and sound's dev-stats move (main
+-2.1 kB, 2439021) bring it to 1,493,677. The main chunk grew to 1,021,846 meanwhile (the ride preset of
+`src/bio/lighting.js` lives in the main chunk).
+
+WAVE 2 ALLOWANCE (T-009 step 3; the main session arbitrates, owners report their delta with `perf.sh --prod` in their
+hand-back). The GZIP row binds first: new route V code gzips at 0.33-0.42 of its minified size (Cyrillic strings and
+number tables compress badly), so 31,063 B gzip is about 75-95 kB of minified code in TOTAL:
+
+| Owner | Work | Allowance, minified / gzip |
+|---|---|---|
+| lesson-designer | `u02-lesson.js` rewrite (D-047: question panels, PV4 and pages go) | net <= 0 / <= 0: it must free at least what it adds |
+| hemodynamics-sim-engineer | live clot (one clock, monotone fill) | 15,000 / 5,000 |
+| xr-interaction-engineer | approach, real ride, hold lever | 20,000 / 7,000 |
+| cell-lookdev-artist | section 100x look, tear `crack`, tools on route V | 10,000 / 4,000 |
+| sound-designer | SND-APPROACH, SND-TIME-HOLD | 10,000 / 4,000 |
+| reserve | release fixes after the teacher's and owner's runs | >= 11,000 gzip |
+
+Every new route V module is imported only by route V code so it lands in `boot-u02` (or `boot-shared`), never in the
+main chunk. A dev check (audits, self-tests) goes in `src/dev/` or behind `__DEV__`.
+
+Main chunk: levers, cheapest first (sizes ESTIMATED by minifying each module alone with `__DEV__` false; the main
+session assigns them; quest-render-engineer re-measures):
+1. Route-V-only modules pulled into the main chunk by static imports (xr / lesson): `src/core/monitor.js` (main, via
+   `src/scenes/stage.js`) imports `src/core/ecg-trace.js` (4.6 kB), which brings `src/sim/ecg.js` (5.3 kB),
+   `src/sim/cardiac.js` (4.7 kB) and `src/core/u02-layout.js` (5.8 kB): about 20 kB. Hand the trace in through
+   `u02StageOptions()` (as the menu switch already is) so they move to `boot-u02`. Main -20 kB, gate unchanged.
+2. The string table (lesson; D-037 "route string filter"): `src/lesson/strings.js` is about 63 kB minified in the
+   main chunk, META (34 kB of source: `kind`, `lines`, `status` per row) included. Scenes 2-5 / Update 01 rows into
+   their boot chunks or packs (the `strings-u02.js` pattern), META's `status` only in dev. Estimate -20 to -35 kB on
+   the main chunk AND on the gate (a real saving for route V).
+3. `boot-scene1` on route V (lesson; VERIFY first): `createLessonApp` awaits `boot-scene1` and builds Scene 1's world
+   (cells, wall, shell, outlines) on route V too, although route V replaces the scene list; if Scene 0's picture is
+   the only use, route V can skip it: up to -64,596 B / -35,946 B gzip on the gate, plus its build time, warm-up
+   programs and geometry at boot. Modules Scene 1 shares with the preview would then still sit in `boot-shared`
+   (webpack.config.cjs would need a second shared group: render's change, on request).
+4. `src/dev/params.js` is in the main chunk (imported by `src/index.js`): behind `__DEV__` (qa), about -2 kB.
+Not a lever: terser settings. webpack 5's defaults already run two compress passes; `ecma: 2020`, `module: true`
+were TESTED on this build: -20 B.
 
 ### E.1 Bundle and download
 
@@ -757,30 +1316,41 @@ a boot chunk and a dev chunk must not become an unnamed third chunk on the stude
 
 | Item | Today (production build of 2026-12-03, Mac) | Limit | Working |
 |---|---|---|---|
-| Main chunk `index.bundle.js`, minified | 997,970 B at 1985c44 (Scenes 0-1 wired, one chunk); 822,858 B with the two integrator edits of T-005 step 3 (Scene 1 as `boot-scene1`, `OrbitControls` in the emulator chunk; measured on a scratch copy of HEAD 8b4d794 plus those edits and this step's render changes, 2026-12-04). Was 612,081 B (T-003) | 1,000,000 B | three.js and its addons are about 600 kB of it. The first plan put the WHOLE lesson here ("388 kB is the allowance for all lesson code"): Scenes 0-1 with the shared modules already use about 386 kB of minified code, so that plan is void and the lesson's code is bounded by the student-JS rows below. Stays under Workbox's 2,097,152 B per-file default (R7 CL-08) |
-| Main chunk, gzip | 290,636 B at 1985c44 (FAIL); 225,254 B with the step-3 edits | 280,000 B | kept as the limit of what must arrive before anything runs. Its working was "today's ratio 153,800 / 611,872 = 0.251; 0.251 x 1,000,000 = 251 kB, plus margin"; the ratio is now 0.291 (290,636 / 997,970): the shell placement table (`src/bio/shell-table.json`, 84,631 B minified, 32,945 B gzip, ratio 0.39: digits compress badly) and the Cyrillic strings (2 bytes per letter) |
-| Boot chunks (`boot-*`, rule above) | `boot-scene1.chunk.js` 164,573 B, 62,980 B gzip (Scene 1's worlds and steps, the wall, the shell and its table) with the step-3 edits | no own limit: inside the student-JS rows | one per scene from Scene 2 on |
-| Student JavaScript: main chunk + boot chunks (`student_js_bytes`, `student_js_gzip_bytes`) | 987,431 B; 288,234 B gzip (each file gzipped alone) with the step-3 edits (997,970 / 290,636 before: the step removes 13.3 kB of `OrbitControls` from the headset path; the rest only moves) | 1,300,000 B; 380,000 B gzip | the headset-path row below is what binds: 2,000,000 - 443,282 (touch-plus models) - 229,188 (the two bundled woff2 faces, MEASURED in the production build) - about 16,000 (HTML, profile lists, licence text) = 1,311,530 B, rounded down; gzip at today's ratio 0.29 x 1,300,000 = 377,000, rounded up. Scenes 0-1 use 76 % of it; 314 kB is left for Scenes 2-5, against an ESTIMATE of about 400 kB (Scene 1's chunk is 165 kB, of which 85 kB is the table; Scenes 2-3 are the larger ones; strings grow by about 60 kB). It WILL bind: open point 19 lists the levers |
+| Main chunk `index.bundle.js`, minified | 931,698 B after T-007 Wave B1 (91565aa + the render set; 929,739 B at 91565aa: +234 B split-chunk runtime, +1.7 kB environment / fog / warm-wait code). Before: 997,970 B at 1985c44 (Scenes 0-1 wired, one chunk); 822,858 B with the two integrator edits of T-005 step 3 (Scene 1 as `boot-scene1`, `OrbitControls` in the emulator chunk; measured on a scratch copy of HEAD 8b4d794 plus those edits and this step's render changes, 2026-12-04). Was 612,081 B (T-003) | 1,000,000 B | three.js and its addons are about 600 kB of it. The first plan put the WHOLE lesson here ("388 kB is the allowance for all lesson code"): Scenes 0-1 with the shared modules already use about 386 kB of minified code, so that plan is void and the lesson's code is bounded by the student-JS rows below. Stays under Workbox's 2,097,152 B per-file default (R7 CL-08) |
+| Main chunk, gzip | 256,936 B after T-007 Wave B1 (256,390 B at 91565aa). Before: 290,636 B at 1985c44 (FAIL); 225,254 B with the step-3 edits | 280,000 B | kept as the limit of what must arrive before anything runs. Its working was "today's ratio 153,800 / 611,872 = 0.251; 0.251 x 1,000,000 = 251 kB, plus margin"; the ratio is now 0.291 (290,636 / 997,970): the shell placement table (`src/bio/shell-table.json`, 84,631 B minified, 32,945 B gzip, ratio 0.39: digits compress badly) and the Cyrillic strings (2 bytes per letter) |
+| Boot chunks (`boot-*`, rule above) | after T-007 Wave B1: `boot-scene1.chunk.js` 64,809 B (36,021 gzip) + `boot-shared.chunk.js` 92,548 B (34,211 gzip; the modules boot-scene1 shares with boot-preview, once; webpack.config.cjs splitChunks restricted to boot chunks) - was 213,361 B at 91565aa, of which the shell table 84.6 kB is now 28.7 kB packed. Before: `boot-scene1.chunk.js` 164,573 B, 62,980 B gzip (Scene 1's worlds and steps, the wall, the shell and its table) with the step-3 edits | no own limit: inside the student-JS rows | one per scene from Scene 2 on |
+| Student JavaScript: main chunk + boot chunks (`student_js_bytes`, `student_js_gzip_bytes`) | 2026-12-05 (T-007 fix round, HEAD ba45046, `tools/perf.sh --prod`): today 1,221,370 B; 369,925 B gzip (main 974,182 + `boot-scene1` 59,930 + `boot-shared` 187,258). RELEASE projection (Update 01 as the student build: + `boot-room` 168,937 + `boot-preview` 155,956): 1,546,263 B; 485,911 B gzip. Before: 1,089,055 B; 327,168 B gzip after T-007 Wave B1; 987,431 B with the T-005 step-3 edits | 1,600,000 B; 505,000 B gzip (D-033 item 5; were 1,300,000 / 380,000; D-027's 1,460,000 / 440,000 were derived from the old 2,000,000 B ceiling and never written) | D-027's method from D-032's ceiling: headset path 2,400,000 minus everything on it that is not JavaScript, each MEASURED in the release build: controller models 337,718 (touch-plus left 165,184 + right 161,104 PACKED, see the controller row, + profile 11,430), profile lists 2,988 (`profilesList.json` 148 + generic-trigger `profile.json` 2,840), fonts 42,096 (two subset faces 37,716 + OFL text 4,380), the heart set 341,738 (E-002's GLB 223,956 + maps 48,696 + 69,086, standing for E-003's, D-032), school logo 39,441, HTML and the JS licence file 1,522: 765,503 B, so JavaScript may have 1,634,497 B. Rounded DOWN to 1,600,000 so that 34,497 B stay for E-003's heart set growing over E-002's (its two 512^2 WebP maps carry more surface detail: +29 % on 117,782 B of maps); the JS itself then has 53,737 B (3.4 %) over the release projection for the fix round. Gzip: the release ratio 485,911 / 1,546,263 = 0.314 x 1,600,000 = 502,800, rounded up. Today's student path is checked against these rows (PASS, 378,630 B left); the release projection is the INFO line of `tools/perf.sh --prod` until Update 01 becomes the student build. What binds is still `headset_path_bytes`: a heart set over 376,235 B or JavaScript over 1,600,000 B takes the release over 2,400,000 unless the other shrinks |
 | Lazy chunks on the student path (not `boot-*`) | 0 | 0 | rule above; webpack's chunk graph (`tools/perf.sh --prod`) |
-| Preview chunk `boot-preview` (T-006: Scenes 2-3 behind `?preview=1`; awaited before the warm-up when the link asks for it) | 211,476 B (production build of 2026-12-04, working tree) | OFF the student path: not in the student-JS sums; `tools/perf.sh --prod` FAILs `preview_chunk_off_student_path` if it is initial, reachable as a student chunk, or if its entry modules (world2, world3, scene2, scene3: read from the chunk's import origins) are in any student chunk; every state run FAILs it if a page without `preview=1` fetched it (Resource Timing) | it duplicates the bio and sim modules it shares with `boot-scene1` (no shared chunk: `splitChunks: false`). When Scenes 2-3 move to the student path as `boot-scene2` / `boot-scene3`, the shared modules must live in ONE place (the main chunk or a `boot-shared` chunk), or the student-JS rows will bind early |
+| Preview chunk `boot-preview` (T-006: Scenes 2-3 behind `?preview=1`; awaited before the warm-up when the link asks for it) | 206,385 B (71,530 gzip) after T-007 Wave B1: its modules shared with boot-scene1 now live in `boot-shared` (298,846 B at 91565aa: -92,461 B). A `?preview=1` visit: 1,295,440 B of JavaScript (1,441,946 B at 91565aa). Before: 211,476 B (production build of 2026-12-04, working tree) | OFF the student path: not in the student-JS sums; `tools/perf.sh --prod` FAILs `preview_chunk_off_student_path` if it is initial, reachable as a student chunk, or if its entry modules (world2, world3, scene2, scene3: read from the chunk's import origins) are in any student chunk; every state run FAILs it if a page without `preview=1` fetched it (Resource Timing) | it duplicates the bio and sim modules it shares with `boot-scene1` (no shared chunk: `splitChunks: false`). When Scenes 2-3 move to the student path as `boot-scene2` / `boot-scene3`, the shared modules must live in ONE place (the main chunk or a `boot-shared` chunk), or the student-JS rows will bind early |
 | `emulator.chunk.js`, `dev.chunk.js` | 86,668 B (with `OrbitControls`); 97,326 B | not on the headset path; never precached (R7 Q6) | - |
-| Controller models, Quest 3S profile (`meta-quest-touch-plus`: profile + two GLB) | MEASURED (M1 `boot.resources`): `left.glb` 217,984 B, `right.glb` 213,868 B, `profile.json` 11,430 B decoded = 443,282 B (353 kB transferred); `profilesList.json` twice, 148 B | 450,000 B: met with 6.7 kB to spare. Loaded BEFORE the session (backlog H-12): NOT yet, M1 shows them fetched after the session started (models in the scene 0.3-0.4 s later: `timing.settle.modelsLoadedMs` 435 and 301) | R7 CL-52 |
+| Controller models, Quest 3S profile (`meta-quest-touch-plus`: profile + two GLB) | 2026-12-08 (T-008, D-037 item 3, lever L-10): the base-colour PNG of each GLB is written at 512 x 512 in the same copy pass (`shrinkPng` in webpack.config.cjs: 4 x 4 box average of the stored sRGB values, alpha-weighted, RGB PNG, `sRGB` chunk, adaptive filter, zlib 9): PNGs 74,379 -> 10,966 B and 70,314 -> 10,413 B; `left.glb` 101,756 B, `right.glb` 101,192 B, `profile.json` 11,430 B = 214,378 B (-123,340 B). The GPU texture is the same 512^2 the load-time shrink made (1.33 MiB with mips each; `CONTROLLER_TEXTURE_MAX` stays as a guard, now a no-op); two 2048^2 decodes fewer at boot. Look check: both pairs rendered by three r165 from 4 sides (published-at-2048 shrunk by the canvas as on the headset, against the new 512 files): largest difference 1 of 255 in every controller pixel, mean 0.12-0.94 of 255 (render review V02 addendum B). Before: PACKED at copy time since 2026-12-05 (D-033 item 5; `quantizeGlb` in webpack.config.cjs, dev and production builds alike): `left.glb` 165,184 B, `right.glb` 161,104 B, `profile.json` 11,430 B = 337,718 B (-105,564 B). The published files store position, normal and UV as 32-bit floats (32 B per vertex, about 133 kB of each 216 kB file); the copy writes them with KHR_mesh_quantization, which three's GLTFLoader reads natively (no decoder, no JS; the E-002 heart uses the same path): positions int16 (one centre and one uniform scale per mesh, folded into the mesh's own node), normals int8, UVs uint16, all normalized. MEASURED against the published files: largest error 1.42 micrometres in position, 0.38 degree in normal direction, 7.6e-6 in UV; indices, base-colour PNG, material, node names and every animated node (`*_value`, `*_min`, `*_max`: none carries a mesh) byte-identical; a pixel diff of both pairs rendered by three r165 (1200 x 800, no AA) differs in 31 of 195,132 controller pixels (silhouette edge pixels), mean difference 0.02 of 255. The program key does not change (attribute types are not in it); GPU geometry of the pair halves. Before: published files 217,984 + 213,868 + 11,430 = 443,282 B (MEASURED, M1 `boot.resources`: 353 kB transferred); `profilesList.json` twice, 148 B | 450,000 B: met with 112,282 B to spare. Loaded BEFORE the session by the warm-up (E.3 point 5, pinning) | R7 CL-52. A device check (look of the controllers in hand, DC-R-01's sheet) is owed; the numbers above say no visible change |
 | Controller models, `generic-trigger` fallback | 3.86 MiB (three files, about 1.29 MiB each) | stays in `dist/` for other devices; never in the headset precache (Q-41). Dropped only if DC-003 shows the 3S never asks for it (H-06). DC-020 (G.0b, E.3) shows the 3S DID load `generic-trigger/right.glb` mid-session: unless the factory is pinned (E.3 point 5), these files are on the headset path, must be warmed and Q-41's precache exclusion must be revisited (they are 3.86 MiB against the 2,000,000 B headset-path limit: pinning is the cheaper answer). M1 is one piece of that evidence: `boot.resources` lists no `generic-trigger` file; the input profiles start with `meta-quest-touch-plus` | R7 Q6 |
-| Fonts (one open-licence Cyrillic family, Q-06 / H-02) | MEASURED 2026-12-04 (production build): two woff2 faces, 114,840 B + 114,348 B = 229,188 B: OVER this row by 29,188 B (open point 19 b) | 200,000 B, subset to Mongolian Cyrillic, digits and punctuation | HYPOTHESIS |
+| Fonts (one open-licence Cyrillic family, Q-06 / H-02) | MEASURED 2026-12-04 (production build): two woff2 faces, 114,840 B + 114,348 B = 229,188 B: OVER this row by 29,188 B (open point 19 b). T-007 Wave B1: subsets of both faces MEASURED at 18,804 + 18,912 = 37,716 B (264 code points: Basic Latin, Latin-1 punctuation, x, basic Cyrillic with Ө Ү, dashes and quotes; advance widths unchanged), handed to the lesson-designer (`docs/agent/tasks/T-007-api-render.md` 4.2 item 6). IN THE BUILD since Wave B2 (`src/ui/font.js` names only the `.subset.woff2` faces; webpack emits only what is named, so the full faces in `src/ui/fonts/` never reach `dist/`; MEASURED 2026-12-05: 18,804 + 18,912 B plus the OFL text 4,380 B). Deleting the full faces from the repository is the owner's call (it changes no byte of the build) | 200,000 B, subset to Mongolian Cyrillic, digits and punctuation | HYPOTHESIS |
 | Textures, models, sounds downloaded | 0 | 0 (all procedural or synthesised: Q-21, SOUND_LIST). Recorded narration, if ever added, gets its own row | - |
 | HTML, CSS, manifest, service worker | under 10 kB | 100,000 B | - |
-| Whole headset path, uncompressed | about 1.05 MB (R7 Q6) | 2,000,000 B | 1,000 + 450 + 200 + 100 + reserve 250 = 2,000 kB |
+| Whole headset path, uncompressed | 2026-12-05 (T-007 fix round, HEAD ba45046 + this round's webpack.config.cjs): 1,986,873 B today; RELEASE projection 2,311,766 B (+ `boot-room` and `boot-preview`), 88,234 B under the limit. Before this round: 2,482,884 B today and 2,807,778 B projected (QA M-5: 2,417,329 B without the E-001 GLB, 17,329 B over). Earlier: 1,809,856 B after T-007 Wave B1 (with the school logo 39,441 B that the CopyPlugin copies from src/assets) | 2,400,000 B (D-032; was 2,000,000) | 1,600 (JS) + 338 (controllers) + 342 (one heart set) + 42 (fonts) + 39 (logo) + 5 (HTML, lists) = 2,366 kB; reserve 34 kB (E-003's maps) |
+| Release projection (what `tools/perf.sh --prod` prints as the INFO lines "with the preview chunks") | 2026-12-05, after this round: JS 1,546,263 B (gzip 485,911) and headset path 2,311,766 B, with E-002's heart set standing in for E-003's. Changes against QA M-5's 2,417,329 B (already without the E-001 GLB): controller models packed -105,564 B; nothing else moved | headset path 2,400,000 B, student JS 1,600,000 / 505,000 B | Rule "ONE heart set ships": every file in `src/assets` is copied and counted, except `DEV_ONLY_ASSETS` in webpack.config.cjs, which the PRODUCTION build skips (today `models/heart-u01.glb`, 390,448 B: E-001, superseded, loaded only by `?dev=u01-heart-ab`; D-032 deletes it from the repository, art's commit with the owner's OK). When E-003 lands beside E-002, the set the student build does not load joins that list in the same commit (or is deleted); two sets would cost about 340 kB and put the release over the limit. Today no student code loads any heart GLB (only dev scenes do); E-002's set is in the count as the stand-in for the heart the release will load |
 
-- Download time at the limit, uncompressed, R7's formula (size x 8 / line speed): one headset on 1 Mbit/s:
-  2.0 x 8 / 1 = 16 s; 30 headsets sharing 5 Mbit/s: 2.0 x 8 x 30 / 5 = 96 s; 15 headsets sharing 1 Mbit/s:
-  2.0 x 8 x 15 / 1 = 240 s. With gzip on the JavaScript the transfer is about 0.28 + 0.45 + 0.2 + 0.1 = 1.03 MB, about
-  half of those times. R7's ceiling for a full class is 12.5 MB; this budget uses 2.0 / 12.5 = 16 % of it.
+- Download time at the limit, uncompressed, R7's formula (size x 8 / line speed), at D-032's 2.4 MB: one headset on
+  1 Mbit/s: 2.4 x 8 / 1 = 19 s; 30 headsets sharing 5 Mbit/s: 2.4 x 8 x 30 / 5 = 115 s; 15 headsets sharing 1 Mbit/s:
+  2.4 x 8 x 15 / 1 = 288 s (at the old 2.0 MB: 16 / 96 / 240 s). With gzip on the JavaScript only (GLB, WebP, JPEG and
+  woff2 are compressed already) the release transfer is about 0.49 + 0.77 = 1.26 MB (2026-12-05 projection: JS gzip
+  485,911 B + every other file 765,503 B), about half of those times. R7's ceiling for a full class is 12.5 MB; this
+  budget uses 2.4 / 12.5 = 19 % of it.
 - Precache rules (Phase 4, Q-35): the precache list is exactly the headset path; excluded: `generic-trigger`,
   `dev.chunk.js`, `emulator.chunk.js`, source maps; every file under 2,097,152 B, or the Workbox limit is raised on
   purpose and E-R7-01 reads the generated manifest. No second copy of three.js (`@iwer/devui` and `iwer` stay in the
   emulator chunk): `tools/perf.sh --prod` checks that the main chunk holds one copy (how is qa-verifier's choice).
 - Measured by: `npm run build:prod` sizes, printed by `tools/perf.sh --prod` (backlog H-04); on the headset by nothing
   (sizes are not device-dependent).
+- Levers left for the release (2026-12-05, largest first; none needed while the projection stays under the limit):
+  (1) DONE 2026-12-08 (T-008, D-037 item 3): the controllers' base-colour PNGs are written at 512 x 512 at copy time,
+  -123,340 B (controller row above; the device look check DC-050 still covers them); (2) dev-only code on
+  the student path: `src/sim/audits.js` (26.8 kB source) and `src/sim/audits-lesion.js` (14.5 kB) ship in `boot-room`
+  (hemodynamics-sim-engineer: behind `__DEV__` or into `src/dev/`; ESTIMATE 15-20 kB minified); (3) the school logo
+  JPEG 39,441 B (lesson / art: a smaller encode at the size the plaque shows); (4) the main chunk has 25,818 B left of
+  its own 1,000,000 B row and 10,832 B of its 280,000 B gzip row: Update 01 code belongs in `boot-room`, never in the
+  main chunk.
 
 ### E.2 Load time (HYPOTHESIS; no figure exists for this device)
 
@@ -925,6 +1495,12 @@ covered without another render change:
   need not be in the scene graph: it is attached to a holder for the pass and taken off again.
 - `mesh.userData.warmMaterials = [material, ...]`: materials a mesh is SWAPPED to later (another program key: a define,
   `transparent`, a map). The boot and late passes draw the mesh once with each.
+- `mesh.userData.warmGeometries = [geometry, ...]` (2026-12-10, ride-hitch review): geometries a mesh is SWAPPED to
+  later with the same material (the ride's packed «Бодит цус» layout, `src/sim/ride.js` `setTrueDensity`). The program
+  is the same, but a geometry's instance buffers and its vertex-array object are made on its FIRST DRAW; the boot and
+  late passes draw the mesh once with each, so the swap uploads nothing. Rule: any geometry that is assigned to a mesh
+  after the boot (LOD, layout, packed / thinned) is listed here or drawn at boot some other way; `checkWarmState()`
+  geometries must equal the boot count after a full route V run.
 - The boot and late passes now draw INSIDE one animation-loop frame, just before that frame's own render
   (`runPendingWarmJob`, called by `updateRenderFrame`): flags are set and put back in one synchronous span, so no
   per-frame code sees them (a world's `update` can no longer re-hide a part between `compileAsync` and the draw) and the
@@ -1735,6 +2311,24 @@ frame (E.3). Risk 5: 10 minutes of load showed no drift; 25 minutes are unmeasur
     (lesson-designer, H-02); (c) the controller models, 443,282 B: the procedural handle of open point 4
     (xr-interaction-engineer); (d) `headset_path_bytes` itself is a download-time HYPOTHESIS (E.1 bullets), not a device
     limit: raising it costs 8 s per MB per headset at 1 Mbit/s and needs the owner's view of the school network.
+    STATUS T-007 Wave B1 (2026-12-05, D-021 item 3; `npm run build:prod` sizes of 91565aa + the render set, scratch
+    worktree): (a) TAKEN at build time in webpack.config.cjs (the JSON stays the source; 84.6 kB -> 28.7 kB, error at
+    most 17 um / 1.5e-5, the same 603 of 1,302 rows hidden); (d) shared modules once: TAKEN (`boot-shared`, -92.5 kB
+    from the preview chunk); (b) the font subset: MEASURED -191,472 B, waiting for the lesson-designer. Result:
+    student JS 1,143,100 -> 1,089,055 B; headset path 1,863,901 -> 1,809,856 B (1,618,384 B with (b)). Projection when
+    Scenes 2-5 join the student path (the preview chunk as boot chunks, no duplicates left): student JS 1,295,440 B
+    (4.6 kB under 1,300,000), headset path 2,016,241 B without (b) (OVER by 16 kB), 1,824,769 B with (b) (175 kB left
+    for Update 01's ESTIMATED 100-150 kB). So with (b) the HEADSET row fits without the controller lever (c), but
+    `student_js_bytes` binds first: its working ("headset path minus controllers minus fonts minus about 16 kB") gives
+    2,000,000 - 443,282 - 37,716 - 39,441 (logo) - 16,000 = 1,463,561 B once (b) is in. Proposal for the main session
+    (not applied here): with (b) in, re-derive `student_js_bytes` 1,460,000 and `student_js_gzip_bytes` 440,000
+    (ratio 0.30 measured) from the unchanged headset path of 2,000,000 B; no download time changes. Without (b): take
+    (c) or the owner's raise of `headset_path_bytes`.
+    STATUS T-007 fix round (2026-12-05, D-032 raised the ceiling to 2,400,000 B; D-033 item 5): (b) is in the build;
+    the student JS rows are re-derived from 2,400,000 B (1,600,000 / 505,000, E.1); (c) TAKEN in another form: the
+    touch-plus models are packed at copy time (KHR_mesh_quantization, -105,564 B, no visible change by the numbers in
+    E.1), not replaced by a procedural handle; the E-001 GLB is out of the production copy. Release projection
+    2,311,766 B with E-002's heart set standing in for E-003's: 88,234 B left.
 
 ## Measurements log
 
@@ -1761,4 +2355,13 @@ device report exists (T-003 step 5).
 | 2026-12-04 00:36 +0800 | dev, working tree of 2026-12-04 (other owners' uncommitted Wave 2C changes included) + T-005 step 3 render changes | Scenes 0-1, `bash tools/perf.sh --prod of=play`: shell, S0, S1-work, S1-density, S1-calm (emulated XR, P100) | Mac, headless Chrome, IWER (EMULATOR: counts only) | draws per frame 50 / 56 / 74 / 60 / 60; triangles 34,472 / 34,504 / 518,344 / 290,096 / 70,880; programs IN USE 7 / 8 / 14 / 11 / 8 of 30 resident; textures IN USE 6.2 / 4.6 / 12.1 / 7.5 / 12.4 MiB of 37.5 resident; one 1024 x 212 caption upload (868,352 B, an allowed event) in S0, S1-work, S1-density; 0 fetches in the session (4 profile-file fetches per session before the in-memory profile files of `src/render/warmup.js`); S1-work flowing red 5,448, platelets 268 (0.0492), white 8; all counts PASS. Production: main chunk 1,012,082 B / 296,044 B gzip, both FAIL (no split yet) | `.shots/perf.json` (scratch), T-005 step 3 |
 | 2026-12-04 00:42 +0800 | production and dev, scratch copy of HEAD 8b4d794 + the two integrator edits of T-005 step 3 (`boot-scene1`, `OrbitControls` in the emulator chunk) + the step's render changes | same five states and `--prod`; `bash tools/shot.sh --timeout 600000 dev=play` | Mac, headless Chrome, IWER | PERF GREEN (0 fail): main chunk 822,858 B / 225,254 B gzip; `boot-scene1.chunk.js` 164,573 B / 62,980 B; student JS 987,431 B / 288,234 B; headset path 1,668,791 B; lazy chunks on the student path 0; 0 fetches in the session in every state; playthrough `ok:true`, 15 steps, 50 presses | scratch copy (not in the repository); T-005 step 3 hand-back |
 | 2026-12-04 10:50-11:20 +0800 | dev, working tree (T-006 step 1: warm-up registry, in-loop warm draw, D.5 rows of Scenes 2-4, preview checks; other owners' Wave 3 changes uncommitted beside it) | `?preview=1` shell; `warmtest=1`; `of=plaque-look look=stent`, `of=sim3 scene=3`, `of=controls3`; `--prod of=play` (shell, S0, S1-work, S1-density, S1-calm) | Mac, headless Chrome, IWER (EMULATOR: counts only) | preview (Scenes 0-3 built): 52 programs resident (FAIL against 40, E.3 levers), 44 textures, 185 geometries, boot pass 190 ms, nothing added by the late pass or the session warm frames. Registry self-test: a DETACHED hidden mesh and its swap material compiled by the late pass (programs 34 -> 36), registered roots drawn in 3 session warm frames, 0 added in or after them. Dev scenes, late pass before the session (what they would otherwise compile in the session): plaque-look stent 6 programs, 1 texture, 7 geometries; sim3 2 geometries; controls3 5 textures, 54 geometries; then 0 changes in every window. Student path: 34 programs resident, in use 8 / 8 / 13 / 10 / 7; triangles 54,024 / 54,016 / 518,264 / 273,776 / 70,880; draws 64 / 68 / 70 / 60 / 60; `boot-preview` never fetched. Production (final run 11:09-11:20, PERF GREEN 0 fail): main 918,929 B / 252,441 B gzip; `boot-scene1` 184,774 B; student JS 1,103,703 B / 322,868 B gzip; `boot-preview` 212,974 B / 74,486 B gzip, off the student path (1,316,677 B with it: over 1,300,000, INFO); headset path 1,785,063 B. `shot.sh --timeout 600000 dev=play`: ok:true, 51 presses | `.shots/perf.json` (scratch), T-006 step 1 render hand-back |
+| 2026-12-05 15:49-16:00 +0800 | production and dev, scratch worktree of 91565aa + the T-007 Wave B1 render set (boot-shared, packed shell table, D.6 rows, environment / fog / warm-wait API) | shell + 13 states, `bash tools/perf.sh --prod of=play preview=1` | Mac, headless Chrome, IWER (EMULATOR: counts only) | PERF GREEN (0 fail, 503 PASS). Main chunk 931,698 B (256,936 gzip); student JS 1,089,055 B (327,168 gzip; 1,143,100 before); boot-preview 206,385 B (298,846 before); headset path 1,809,856 B (1,863,901 before; 1,618,384 with the font subset, scratch build). Programs 39 resident in every state, nothing compiled or uploaded in the session warm frames; per-state counts as the 2026-12-05 03:3x run (S3-replay 225,016 triangles on clean 91565aa too) | `.shots/perf-T007-B1-render.txt` (all check lines; git-ignored), render review addendum B1.4 |
+| 2026-12-05 21:00-21:20 +0800 | production and dev, scratch worktree of ba45046 + this round's webpack.config.cjs (packed controller models, `DEV_ONLY_ASSETS`) | `bash tools/perf.sh --prod --state shell` (scratch dev server, port 8093); `shot.sh xr` | Mac, headless Chrome, IWER (EMULATOR: counts only) | PERF GREEN (0 fail). main 974,182 B (269,168 gzip); student JS 1,221,370 B (369,925 gzip); release projection JS 1,546,263 B (485,911 gzip), headset path 1,986,873 B, projected 2,311,766 B (was 2,482,884 / 2,807,778 on ba45046). Controller models 217,984 + 213,868 -> 165,184 + 161,104 B; both `modelLoaded` true in the XR shot, warm-up unchanged (programs 23 -> 23 in the shell); offline pixel diff of the published vs packed pair (three r165, 1200 x 800, no AA): 31 of 195,132 controller pixels differ, mean 0.02 | `docs/reviews/render-2026-12-05-U01-budget.md` addendum C |
+| 2026-12-09 18:20-18:45 +0800 | production and dev, scratch worktree of f64445e then 026d840 (byte-identical chunks) + the D-048 environment, perf.sh route V lines | `bash tools/perf.sh --prod --state shell preview=1 u02=1` (scratch dev server, port 8093); route V captures `?xr=1&preview=1&u02=1[&press=start]`, `?xr=1&dev=u02-art&art=L0|L1|L2&room=xr&cockpit=0[&vessels=0]` | Mac, headless Chrome, IWER (EMULATOR: counts only) | main 1,021,846 B (286,060 gzip: FAIL both); student JS = route V visit 1,493,677 B (473,937 gzip): headroom 106,323 / 31,063; headset path 2,244,918 B (non-JS 751,241); every route at once 1,772,888 JS / 2,524,129 path (INFO). Route V fetched index + boot-scene1 + boot-shared + boot-u02 only. Shell (route V launch): 46 draws, 20,800 triangles, 31 programs resident, 8 in use. L0 body view 26 draws / 102,896 triangles; L1 18 / 102,472. Clear colour read back `#1D2733` in the XR frame. Glass-only pixel share L0 0.047, L1 0.109, L2 0.051. Terser `ecma 2020` + `module` + passes 2: -20 B (no lever) | E.1.0, D.8; captures in the render hand-back (scratch) |
+| 2026-12-10 12:20-12:40 +0800 | production and dev, scratch worktree of 1a6a6d6 (src = 06f0b98) + the Scene 0 chunk move (`src/scenes/lesson-app.js`) | `bash tools/perf.sh --prod --state shell preview=1 u02=1` (scratch dev server, port 8093); `dev=play preview=1 u02=1` with `approachstop=0.5|3|5.5 approachn=1`, `approachstop=0.5|3|4.3 approachn=2`, `ridestop=4|12`, `stop=V5-03|V6-02`; `xr=1&dev=u02-art&art=section&room=xr&cockpit=0&st=blocked|stent`; `dev=play stop=S0-03` | Mac, headless Chrome, IWER (EMULATOR: counts only) | PERF GREEN. main 972,447 B / 268,285 gzip (was 1,002,876 / 278,738: FAIL -> PASS); student JS 1,526,304 / 485,356 (was 1,526,073 / 486,083); headset path 2,277,545. Approach glides: 50-58 draws, 108.5-109.0 k triangles, programs 33 / geometries 207 / textures 45 constant; L1 -> L2 silhouette 0.115 -> 0.204 of the view (full skin until the arrival fade). Ride cruise (P50, N 21): 68 draws, 212,442 triangles. L3 in the lesson: 48 draws, 54.6-59.0 k triangles; section share 0.06-0.08. Live path S0-03: 70 draws, 55,646 triangles, 23 programs, 0 errors | E.1.0 LEDGER 2026-12-10, D.8; `docs/reviews/render-2026-12-10-wave2.md` |
+| 2026-12-10 14:54-15:20 +0800 | dev, working tree of bda6d15 + this change (dev server 8081); prod via perf.sh | route V `dev=play&preview=1&u02=1&ride=motion&stop=W4-01` with a WebGL2 / Canvas2D call tracer injected before the page (scratch CDP driver); before and after the fix | Mac, headless Chrome, IWER (EMULATOR: counts only) | BEFORE: inside the ride window +12.62 s (the «Бодит цус» press) 3 x (createBuffer + bufferData 912 / 1,504 / 192 B) x 2 and 3 createVertexArray, plus the strip upload, in ONE frame. AFTER: boot warm-up ends at 33 programs / 44 textures / 211 geometries (geometryPasses 1); ride window: 0 compiles, 0 buffer creations, 0 vertex arrays, `resourceChanges` 0, `checkWarmState().ok` true; residual 4 canvas uploads (strip x3, caption x1, one per frame) and 2 x 96 B bufferSubData (pointer). `perf.sh --prod --state shell preview=1 u02=1`: PERF GREEN, main 973,732 / 268,715 gzip, student JS 1,535,381 / 490,657, headset path 2,286,622. HEADSET before the fix: ride 2,696 frames, 2 missed, longest 29.44 ms (2.65 P), geometries 208 -> 211 across the window (reports 20261210-064216 / -064256-fps.json) | D.8 addendum 2026-12-10, E.3; `docs/reviews/render-2026-12-10-ride-hitch.md` |
+| 2026-12-11 08:35-14:45 +0800 | dev and production, scratch worktrees of 90b411c (D-049), 03408f6 (before), 053826e (+ the proposed glide patch), 519b1da (bytes) | route V `dev=play&preview=1&u02=1&route=main` with `stop=W2-01`, `stop=W4-01&page=2`, `stop=W5-01&page=2`, `stop=W7-01&page=3`, `approachstop=9.6&approachn=1` and `=2`, full play-through; a stencil fragment counter (real materials, XR left-eye pose and projection) and a WebGL2 / Canvas2D call tracer injected before the page (scratch CDP driver); `bash tools/perf.sh --prod --state shell preview=1 u02=1` | Mac, headless Chrome, IWER (EMULATOR: counts only) | L2: `Body_Skin` 0.0445 -> 0.0649 blended fragments per pixel, `Body_Root` share 0.068 -> 0.099, 52 draws / 94,402 triangles. Approach-in 9.83 s: blended peak 0.303 -> 0.383 at factor 5, nearest skin 1.833 m; approach-out <= 0.071; `resourceChanges` 0 in all four windows; card 855 x 747 upload in the first frame of `approach-in` (patch moves it to the frame before). L3: section share 0.072 -> 0.135-0.137, raster 2.33 -> 2.44 fragments per covered pixel, depth-passing 1.011 -> 1.012, 46-50 draws, 59.0-61.4 k triangles, 0 blended. Card 855 x 747: 2,554,740 B per upload (> 2,097,152), 19 uploads per play-through, 3.25 MiB resident. Bytes: student JS 1,538,799 / 492,235 at 519b1da, PERF GREEN | D.8 addendum 2026-12-11, E.1.0 LEDGER 2026-12-11; `docs/reviews/render-2026-12-11-d049.md` |
+| 2026-12-11 20:00-22:30 +0800 | production, scratch worktree of 6ddd1ad + the route V bundle (webpack.config.cjs, tools/route-v-guard.js, tools/perf.sh) | `bash tools/perf.sh --prod --state shell preview=1 u02=1`; route V `audit.sh dev=play preview=1 u02=1 route=main|short limit=1200` against `webpack serve --mode production` (with and without `--env nolean`); source-map attribution of every route V chunk; probe builds (preview / room / dev scenes / dev chunk removed one by one) | Mac, headless Chrome, IWER (EMULATOR: counts only) | PERF GREEN. Gate (route V bundle `v/`): 1,469,237 B / 473,021 gzip (was 1,549,218 / 500,129 on the one bundle: -79,981 / -27,108); `v/` main 930,688 / 257,428; full bundle main 963,669 / 267,711 (byte-identical to before); headset path 2,220,696. Audits route=main / short 21 of 22 on `v/` and 21 of 22 on the full bundle (same line-width artefact); 62 draws, 109,042 triangles, 34 programs on both. Working tree with T-010 wave 2a: full 515,498 gz (FAIL), `v/` 486,205 gz | E.1.0 LEDGER 2026-12-11 V4 SPLIT |
+| 2026-12-11 21:15-21:45 +0800 | dev and production, scratch worktree of f7de439 (before) and f7de439 + the D-054 environment colours (after), dev server 8086 | route V `dev=play&preview=1&u02=1&route=main` stops W0-01 (room), W1-01 (body), W5-01 page 2 (L3 section), `approachcalm=1` (calm at L2); route V audit `limit=1200`; `bash tools/perf.sh --prod --state shell preview=1 u02=1` | Mac, headless Chrome, IWER (EMULATOR: counts only) | Colours only: draws / triangles / programs identical before and after (W0 48 / 16,578; W1 56 / 109,030; L3W 34 / 20,174; calm L2 50 / 91,598; 34 programs). Clear colour read back `#2A3B4E` (was `#1D2733`); calm glass now Dusk Calm `#313E4C` on route V (vessel ghost under the glass 1.05:1 to the backdrop, was 1.06:1, now blue-grey instead of warm). Measured world-only mean of the L0 / L1 dusk views `#2C3D50` (same method gives `#222C3A` on the slate, D-048's `#222C38`); Room Mist kept at the spec's `#2F4053` (L* 26.4, Dusk Calm 25.6; the inner pool lift xr plans raises the mean toward it). Glass body silhouette peak L* 61-70: 3.8-5.0:1 to dusk (was 5.0-6.4:1 to slate), >= 3:1. L3 section: 1.7 % of non-backdrop pixels differ (edge anti-aliasing), tissue colours unchanged. Audit 24/24. Bytes: route V student JS gzip 483,173 -> 483,284 (+111) of 505,000; full main gzip 268,097 -> 268,202 | E.1.0, D.8; docs/research/evidence/T-010/mood/render-*.jpg |
+| 2026-12-13 17:20-17:45 +0800 | production and dev, scratch worktree of ce960d1 (src = 445307e) + webpack.config.cjs, tools/plan-docs-loader.cjs, tools/perf.sh (dev server 8097; `webpack serve --mode production` on 8098) | `DEV_PORT=8097 bash tools/perf.sh --prod --state shell preview=1 u02=1`; `bash tools/check.sh`; `audit.sh dev=play preview=1 u02=1 route=main limit=1800` on the dev server and the same audit page on the production server (the loader gives `v/` to `dev=play`); probe builds (ecma 2020, keep_fargs, passes 6, wrap_func_args, sideEffects, dev chunk removed) | Mac, headless Chrome, IWER (EMULATOR: counts only) | PERF GREEN (0 fail), shell state [PERF] line present. Gate 1,551,983 B / 500,989 gzip (was 1,565,356 / 506,007: -13,373 / -5,018; 4,011 gz left); `v/` main 933,213 / 258,835; full main 965,946 / 269,670; headset path 2,303,442. check.sh GREEN. Audits 27 of 27 on dev and 27 of 27 on the production `v/` bytes, 0 page errors | E.1.0 LEDGER 2026-12-13 IDS + PLAN DOCS |
 | - | - | every lesson scene, M3, M5, M6 | Quest 3S | NOT MEASURED (M7 dropped) | - |

@@ -11,6 +11,12 @@
  *                that name the route in `routes` (the bridge S2-90)
  *   route=demo   the jury demo, 6 minutes (B.4): its own step list
  *   route=demo5  the 5-minute form: the demo WITHOUT the Scene 4 block
+ *   route=hands  route V5 only (`preview=1&u02=1&hands=1`, T-011): the
+ *                short hands-on route, about 6 minutes (the first minute
+ *                with the hands, the heart in the hand, the ride, the
+ *                rescue by hand, the twin experiment, the end); its steps
+ *                name the route themselves (src/lesson/plan-u02.js). On any
+ *                other link the name stands for `demo`
  * This is student-path code (a preset), not a dev parameter.
  *
  * Scene 3 presets (UI-93; SCENES S3-90, S3-91; F.2): `s3=diagram` (the
@@ -20,7 +26,7 @@
  * not on the state line and not in the log (UI-93).
  */
 
-export const ROUTES = Object.freeze(['main', 'short', 'demo', 'demo5']);
+export const ROUTES = Object.freeze(['main', 'short', 'demo', 'demo5', 'hands']);
 
 /** The jury demo's steps (SCENES B.4, fourth revision): Scenes 0-5. */
 const DEMO_STEPS = new Set([
@@ -62,9 +68,11 @@ function param(search, key) {
 
 const DEFAULT_SEARCH = () => (typeof location !== 'undefined' ? location.search : '');
 
-/** The route of this visit, from the link (`route=`); 'main' otherwise. */
+/** The route of this visit, from the link (`route=`); 'main' otherwise.
+ *  `hands` only on route V with the hands layer asked for, else `demo`. */
 export function routeFromLocation(search = DEFAULT_SEARCH()) {
 	const r = param(search, 'route');
+	if (r === 'hands') return u02FromLocation(search) && param(search, 'hands') === '1' ? r : 'demo';
 	return ROUTES.includes(r) ? r : 'main';
 }
 
@@ -127,4 +135,45 @@ export function pauseWaitSeconds(length) {
  */
 export function previewFromLocation(search = DEFAULT_SEARCH()) {
 	return param(search, 'preview') === '1';
+}
+
+/**
+ * The Update 02 gate (T-008; SCENES part V): `u02=1` together with the
+ * preview (`preview=1`). It wins over `u01=1`. The route V plan, scripts
+ * and strings are fetched only then (boot chunk `boot-u02`).
+ */
+export function u02FromLocation(search = DEFAULT_SEARCH()) {
+	return previewFromLocation(search) && param(search, 'u02') === '1';
+}
+
+/**
+ * Route V4 (T-010, D-053; V4-TEACHER-PLAN 2.6): where the five questions
+ * are answered. `quiz=vr` in the headset (W11), `paper` on the worksheet
+ * (Part 0), `off` not at all. Defaults: main `vr`, short `paper`, the demo
+ * routes `off`. A preset of the link, like `route=`.
+ */
+export const QUIZ_PRESETS = Object.freeze(['vr', 'paper', 'off']);
+export function quizFromLocation(search = DEFAULT_SEARCH(), route = routeFromLocation(search)) {
+	const p = param(search, 'quiz');
+	if (QUIZ_PRESETS.includes(p)) return p;
+	return route === 'main' ? 'vr' : route === 'short' ? 'paper' : 'off';
+}
+
+/**
+ * Route V4 wrap-up and stop (V4-TEACHER-PLAN 2.6): minutes of headset
+ * time. From `last` the lesson jumps to the five questions (W11) when the
+ * quiz is in VR, else to the end (W12); a student already in W11 or later
+ * goes on. At `stop` the running step is left and only the end (W12, the
+ * call) is offered. The teacher may lower them; 28 / 30 stay the maxima.
+ */
+export const V4_PRESETS = Object.freeze({ last: 19, stop: 22, lastMax: 28, stopMax: 30 });
+export function v4PresetsFromLocation(search = DEFAULT_SEARCH()) {
+	const read = (k, def, max) => {
+		const v = param(search, k);
+		const n = Number(v);
+		return v !== null && Number.isFinite(n) && n > 0 ? Math.min(n, max) : def;
+	};
+	const last = read('last', V4_PRESETS.last, V4_PRESETS.lastMax);
+	const stop = Math.max(last, read('stop', V4_PRESETS.stop, V4_PRESETS.stopMax));
+	return { last, stop };
 }
