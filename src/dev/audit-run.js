@@ -1845,7 +1845,7 @@ export function startAuditRun(globals, frameHooks) {
 			} else stripPending = null;
 		}
 		// D-052: the wall close-up (L3W) as the run meets it.
-		const wall = { enters: [], exits: [], frames: 0, steps: new Set(), crossingFrames: 0, strip: new Map(), stripBad: [], notes: new Set(), box: null, back: null, wasPlace: null, lastStatus: null };
+		const wall = { enters: [], exits: [], frames: 0, steps: new Set(), crossingFrames: 0, strip: new Map(), stripBad: [], notes: new Set(), box: null, back: null, wasPlace: null, lastStatus: null, handFrames: 0, handSteps: new Set() };
 		const wallApi = w.cut && w.cut.closeUp ? w.cut.closeUp : null;
 		const wallPlan = wallApi ? wallApi.plan : null;
 		const STILL = STRINGS['STRIP.fld.time.1'];
@@ -1896,7 +1896,13 @@ export function startAuditRun(globals, frameHooks) {
 				}
 				wall.wasPlace = place;
 			}
-			if (place === 'L3W') {
+			if (place === 'L3W' && /^H\d/.test(String(ctx.step))) {
+				// A hand beat (H5-01) at the close-up is judged by the hands rows
+				// (u02-hands-white), not by the V4 close-up's strip / notes / crossing.
+				wall.handFrames++;
+				wall.handSteps.add(ctx.step);
+				wall.lastStatus = wallApi.status();
+			} else if (place === 'L3W') {
 				wall.frames++;
 				wall.steps.add(ctx.step);
 				const st = wallApi.status();
@@ -1928,6 +1934,19 @@ export function startAuditRun(globals, frameHooks) {
 			// has none never enters it.
 			const P = visitPlan();
 			const atWall = P.at('L3W');
+			// A plan whose only step at L3W is a hand beat (route hands): the close-up
+			// is the beat's tray stage, judged by u02-hands-white.
+			const v4Wall = atWall.filter((id) => /^W/.test(id));
+			if (atWall.length && !v4Wall.length) {
+				const bad = en.filter((e) => !/^H\d/.test(String(e.step)));
+				list.push({
+					id: 'u02-wall-closeup',
+					pass: !bad.length && (!atWall.length || en.length > 0),
+					detail: `not on this route as the V4 close-up: the plan for route ${P.route} has only ${atWall.join(', ')} at L3W (W4-01: ${P.why('W4-01')}); stood in by the hand beat, judged by u02-hands-white; entered ${en.map((e) => `${e.step} from ${e.from} at ${e.age}`).join(', ') || 'never'}; ${wall.handFrames} frames at L3W (${[...wall.handSteps].join(' ')})${bad.length ? `; PROBLEMS: entered outside a hand beat ${JSON.stringify(bad)}` : ''}${en.length ? '' : '; PROBLEMS: the hand beat never entered the close-up'}`,
+					data: { planned: 'hands', enters: en, exits: ex },
+				});
+				return;
+			}
 			if (!atWall.length && !en.length) {
 				list.push({
 					id: 'u02-wall-closeup',
@@ -1975,7 +1994,7 @@ export function startAuditRun(globals, frameHooks) {
 				detail:
 					`M ${WALL_MAGNIFICATION}; plan ${plan.from} -> ${plan.to} in ${plan.stops.length} stretch(es) of ${plan.seconds.map(r3).join(' / ')} s held (${plan.yearsPerSecond} y/s, «Секундэд ${plan.MO.join('/')} сар», one crossing ${r3(crossS)} s); ` +
 					`entered ${en.map((e) => `${e.step} from ${e.from} at ${e.age}`).join(', ') || 'never'}; left ${ex.map((x) => `to ${x.to} at ${x.age} (${x.crossed} crossed)`).join(', ') || 'never'}; ` +
-					`${wall.frames} frames at L3W (${[...wall.steps].join(' ')}), ${wall.crossingFrames} with a particle crossing; ` +
+					`${wall.frames} frames at L3W (${[...wall.steps].join(' ')})${wall.handFrames ? ` + ${wall.handFrames} in ${[...wall.handSteps].join(' ')} (judged by u02-hands-white)` : ''}, ${wall.crossingFrames} with a particle crossing; ` +
 					`strip rows ${JSON.stringify([...wall.strip.keys()])}; notes seen ${JSON.stringify([...wall.notes])}; ` +
 					`slab from E ${JSON.stringify(wall.box)}; back at the section ${JSON.stringify(wall.back)}` +
 					(probs.length ? `; PROBLEMS: ${probs.join('; ')}` : ''),
@@ -2157,7 +2176,12 @@ export function startAuditRun(globals, frameHooks) {
 					w.offer(['Cell_White_Closeup']);
 				}
 			}
-			if (place === 'L3W') {
+			// Frames of a hand beat (H5-01 at L3W, H6-01 at L3) are judged by the
+			// hands rows; the V4 lining / white / compare probes never run in them.
+			const handStep = /^H\d/.test(String(ctx.step));
+			if (place === 'L3W' && handStep) {
+				if (!v4.targets && quiet(ctx)) v4.targets = measureTargets(cuApi);
+			} else if (place === 'L3W') {
 				const st = cuApi.status();
 				if (!v4.targets && quiet(ctx)) {
 					v4.targets = measureTargets(cuApi);
@@ -2200,7 +2224,7 @@ export function startAuditRun(globals, frameHooks) {
 					v4.white.mode = 'probe';
 					v4.white.probe = probeWhite(cuApi);
 				}
-			} else if (v4.lining.mode !== null && v4.lining.atExit === null) {
+			} else if (place !== 'L3W' && v4.lining.mode !== null && v4.lining.atExit === null) {
 				v4.lining.atExit = cuApi.status().lining;
 			}
 			// W4-04: the compare (lesson or probe) before the tear
@@ -2208,7 +2232,7 @@ export function startAuditRun(globals, frameHooks) {
 			if (cs.log.length && v4.compare.mode === null) v4.compare.mode = 'lesson';
 			const rep = place === 'L3' ? w.report() : null;
 			const torn = rep && rep.story && rep.story.tear > 0;
-			if (place === 'L3' && v4.compare.mode === null && quiet(ctx) && !torn && Math.abs(cs.holdAge - 65) < 1e-6 && !(rep.lever && (rep.lever.held || rep.lever.tapRunning))) {
+			if (place === 'L3' && !handStep && v4.compare.mode === null && quiet(ctx) && !torn && Math.abs(cs.holdAge - 65) < 1e-6 && !(rep.lever && (rep.lever.held || rep.lever.tapRunning))) {
 				v4.compare.mode = 'probe';
 				v4.compare.probe = probeCompare(cut);
 			}
@@ -2249,9 +2273,11 @@ export function startAuditRun(globals, frameHooks) {
 			// The parts follow the plan: the close-up's targets, lining and white
 			// cell need a step at L3W (W4-01..W4-03), the compare needs W4-04.
 			const P = visitPlan();
-			const cuPlanned = P.at('L3W').length > 0;
+			const cuPlanned = P.at('L3W').some((id) => /^W/.test(id));
+			const whitePlanned = P.has('W4-03');
 			const comparePlanned = P.has('W4-04');
 			const off = [];
+			if (cuPlanned && !whitePlanned) off.push(`the V4 white cell (W4-03: ${P.why('W4-03')}; the close-up's white cell is H5-01's, judged by u02-hands-white)`);
 			if (!cuPlanned) off.push(`the close-up's targets, lining and white cell (no step at L3W; W4-01: ${P.why('W4-01')})`);
 			if (!comparePlanned) off.push(`the compare (W4-04: ${P.why('W4-04')})`);
 			const T = v4.targets;
@@ -2276,7 +2302,7 @@ export function startAuditRun(globals, frameHooks) {
 			}
 			const Wh = v4.white;
 			if (Wh.mode === null) {
-				if (cuPlanned) probs.push('white cell: never reached (no L3W frame at the last age)');
+				if (cuPlanned && whitePlanned) probs.push('white cell: never reached (no L3W frame at the last age)');
 			} else if (Wh.mode === 'probe') probs.push(...Wh.probe.problems.map((x) => `white probe: ${x}`));
 			else {
 				if (!Wh.states.has('STUCK')) probs.push(`white cell (lesson): never STUCK (${[...Wh.states].join(' ')})`);
@@ -2394,7 +2420,7 @@ export function startAuditRun(globals, frameHooks) {
 		const SAVED_BY_WAIT = { 0: 50, 120: 15 };
 		/** D-059 (bio ruling R-1): the count is fixed by the number of habits. */
 		const TWIN_SET = [11, 9, 7, 5];
-		const VALUE_KEY = { 'RESC.tmpl.1': 'SAVED', 'TWIN.tmpl.1': 'TW' };
+		const VALUE_KEY = { 'RESC.tmpl.1': 'SAVED', 'TWIN.tmpl.1': 'TW', 'TIME.tmpl.1': 'W' };
 		/** The lines a twin result brings (hands-beats.js `twinLines`, the rerun's line). */
 		const TWIN_RESULT_ROWS = new Set(['TWIN.tmpl.1', 'TWIN.fig.1', 'TWIN.cap.2', 'TWIN.fbr.1', 'TWIN.fbr.2', 'TWIN.fbr.4', 'TWIN.fbr.5', 'TWIN.fbr.6', 'TWIN.btn.1']);
 		const hw =
@@ -2407,7 +2433,7 @@ export function startAuditRun(globals, frameHooks) {
 			if (hw.rows) return hw.rows;
 			hw.rows = new Map();
 			const ids = Object.keys(META)
-				.filter((k) => /^(HAND|RESC|TWIN)\.(cap|pan|fbr|fig|tmpl|btn)\./.test(k))
+				.filter((k) => /^(HAND|RESC|TWIN|WCEL|TIME|PLAT)\.(cap|pan|fbr|fig|tmpl|btn)\./.test(k))
 				.concat(['HAB.card.1', 'HAB.card.2', 'HAB.card.3', 'RISK.card.9', 'RISK.card.10', 'RISK.fbw.4', 'S5-05.pan.1']);
 			for (const id of ids) {
 				const m = META[id];
@@ -2439,7 +2465,21 @@ export function startAuditRun(globals, frameHooks) {
 		function handPage(step, c) {
 			const l = c.lines || c.body || [];
 			const first = typeof l[0] === 'string' ? nbsp(l[0]) : null;
-			const id = first !== null ? handRows().get(first) || null : null;
+			let id = first !== null ? handRows().get(first) || null : null;
+			// A one-line template row (TIME.tmpl.1 «Дотор өргөн: {W} мм»): the rendered
+			// line matched against the template with the placeholder as a wildcard.
+			if (id === null && first !== null) {
+				if (!hw.tmplRx) {
+					hw.tmplRx = [];
+					for (const k of Object.keys(META)) {
+						if (!/^TIME\.tmpl\./.test(k) || typeof TEMPLATES[k] !== 'string') continue;
+						const src = nbsp(TEMPLATES[k]).split(/\{\w+\}/).map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.+?)');
+						hw.tmplRx.push({ id: k, rx: new RegExp(`^${src}$`) });
+					}
+				}
+				const hit = hw.tmplRx.find((t) => t.rx.test(first));
+				if (hit) id = hit.id;
+			}
 			const rec = { step, frame, id: id || (first !== null ? `«${first.slice(0, 40)}»` : '-') };
 			const val = id ? handValue(id, l) : null;
 			if (val) {
@@ -2833,6 +2873,73 @@ export function startAuditRun(globals, frameHooks) {
 					said.push(`HT-01 ${SKIP} (judged: the lab away, the log's skipped mark, the lines of a run the lab finished itself; TWIN.pan.2 is required before a pull only): ${told.join('; ') || 'no result of the lab (nothing to show)'}; ${state}`);
 				}
 			}
+			// H5-01 / H6-01 / H7-01 (T-012): the beat reached and completed in plan
+			// order (above), its required lines, no reward cue inside it.
+			const REW_IN = (id) => hw.rewards.filter((c) => c.step === id);
+			const beatRow = (id, rowId, what, judge) => {
+				if (!P.has(id)) {
+					list.push({ id: rowId, pass: true, detail: `not on this route (reported, not judged): ${id} (${P.why(id)})`, data: { planned: false } });
+					return;
+				}
+				const bp = [];
+				const st = path[id];
+				const pg = pagesOf(id);
+				const ids = pg.map((x) => x.id);
+				const done = st === 'done';
+				if (st !== 'done' && st !== 'skipped') bp.push(`${id} ${st || 'never reached'}`);
+				const rw = REW_IN(id);
+				if (rw.length) bp.push(`reward cue inside ${id}: ${rw.map(brief).join(', ')}`);
+				const idx = reached.indexOf(id);
+				const prevHand = reached.slice(0, Math.max(idx, 0)).filter((x) => HAND_SET.has(x)).pop();
+				const said2 = [];
+				if (done) judge(bp, pg, ids, said2);
+				else said2.push(`${id} ${SKIP}: required lines are those of a played beat only; lines seen ${ids.join(' ') || 'none'}`);
+				list.push({
+					id: rowId,
+					pass: !bp.length,
+					detail: `${what}: ${id} ${st}${prevHand ? ` after ${prevHand}` : ''} in plan order; ${said2.join('; ')}; reward cues inside it: ${rw.length}; ${pg.length} page(s) of it seen` + (bp.length ? `; PROBLEMS: ${bp.join('; ')}` : ''),
+					data: { step: id, status: st, pages: pg.map((x) => x.id), rewards: rw },
+				});
+			};
+			const noteSeen = (id, key) => !!(ls.notes[id] && ls.notes[id].has(STRINGS[key]));
+			beatRow('H5-01', 'u02-hands-white', 'be the white cell', (bp, pg, ids, said2) => {
+				if (!ids.length) bp.push('no page of the beat seen');
+				else if (ids[ids.length - 1] !== 'WCEL.fbr.7') bp.push(`the last line of H5-01 is ${ids[ids.length - 1]} (want WCEL.fbr.7 last)`);
+				if (ids.includes('WCEL.fbr.7') && ids.indexOf('WCEL.fbr.7') !== ids.lastIndexOf('WCEL.fbr.7') && ids.lastIndexOf('WCEL.fbr.7') !== ids.length - 1) bp.push('WCEL.fbr.7 shown again before the end');
+				said2.push(`WCEL.fbr.7 ${ids[ids.length - 1] === 'WCEL.fbr.7' ? 'last' : 'NOT last'} of ${ids.length} page(s)`);
+			});
+			beatRow('H6-01', 'u02-hands-time', 'time wheel, measure, wipe', (bp, pg, ids, said2) => {
+				const vals = pg.filter((x) => x.id === 'TIME.tmpl.1').map((x) => x.raw);
+				// Played by the hand: the readings and the wipe. Left to the surface's own
+				// skip() (driver hs=world): the lines it owes (TIME.fbr.2, .3, the term).
+				const played = ids.includes('TIME.tmpl.1') || ids.includes('TIME.cap.3');
+				if (!played) {
+					for (const id of ['TIME.fbr.2', 'TIME.fbr.3', 'TIME.pan.2']) if (!ids.includes(id)) bp.push(`${id} (owed by the beat's skip) not shown`);
+					said2.push(`the hands' work by the surface's own skip(), driver hs=world: readings and the wipe lines are required of a played beat only (not proven here); lines seen ${ids.join(' ')}`);
+					return;
+				}
+				const want = ['3,0', '3,0', '0,8'];
+				const got = vals.map((x) => x.replace(/\./, ','));
+				// The readings in order, each of 25 / 45 / 65 (a «Дахин» may repeat the set: a prefix test per set).
+				// One reading per wheel stop (25, 45, 65), equal values kept: never merged.
+				const okSet = got.length >= 3 && want.every((x, k) => got[k] === x);
+				if (!okSet) bp.push(`TIME.tmpl.1 readings ${JSON.stringify(vals)} (want «3,0», «3,0», «0,8» in order, one per stop)`);
+				// TIME.fbr.5 stands only after a real wipe (with hs=world the surface ends the beat without one).
+				const i5 = ids.indexOf('TIME.fbr.5');
+				const i6 = ids.indexOf('TIME.fbr.6');
+				if (i5 >= 0 && i6 < 0) bp.push('TIME.fbr.5 shown but TIME.fbr.6 never after it');
+				if (i5 >= 0 && i6 >= 0 && i6 < i5) bp.push('TIME.fbr.6 shown before TIME.fbr.5');
+				if (i5 < 0) said2.push('no wipe happened (TIME.fbr.5 not shown): .5 then .6 required after a real wipe only');
+				said2.push(`readings ${JSON.stringify(vals)}, TIME.fbr.5 at page ${i5 + 1}, TIME.fbr.6 at page ${i6 + 1}`);
+			});
+			beatRow('H7-01', 'u02-hands-platelets', 'be the platelets', (bp, pg, ids, said2) => {
+				for (const id of ['PLAT.cap.1', 'PLAT.fbr.4', 'PLAT.fbr.9', 'PLAT.fbr.10']) if (!ids.includes(id)) bp.push(`${id} not shown`);
+				const f = (id) => ids.indexOf(id);
+				if (f('PLAT.fbr.4') >= 0 && f('PLAT.fbr.9') >= 0 && f('PLAT.fbr.9') < f('PLAT.fbr.4')) bp.push('PLAT.fbr.9 before PLAT.fbr.4');
+				if (f('PLAT.fbr.10') >= 0 && f('PLAT.fbr.9') >= 0 && f('PLAT.fbr.10') < f('PLAT.fbr.9')) bp.push('PLAT.fbr.10 before PLAT.fbr.9');
+				if (!noteSeen('H7-01', 'V.note.16')) bp.push('V.note.16 not on the strip in H7-01');
+				said2.push(`PLAT lines seen ${ids.filter((x) => /^PLAT\./.test(x)).join(' ')}; V.note.16 ${noteSeen('H7-01', 'V.note.16') ? 'on the strip' : 'MISSING'}`);
+			});
 			const windows = `${hw.squeezes.length} squeeze(s) of H1-01, ${hw.dries.length} stretch(es) of H8-01 with the flow not back`;
 			list.push({
 				id: 'u02-hands-lesson',
