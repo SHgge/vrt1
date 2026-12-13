@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-13 16:56 +0800 | HEAD at update: 8b65d6e (+ this commit) | Branch: dev
+Updated: 2026-12-13 17:21 +0800 | HEAD at update: 445307e (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -15,8 +15,8 @@ ACTIVE: T-012 (D-060): docs/agent/tasks/T-012-hands-phase2.md - hands beats H5 w
 BUILT and committed behind `hands=1` (T-011; nothing felt on a headset yet): hands layer src/core/hands.js; H0-01
   onboarding; H1-01 heart in your hands; H8-01 you are the doctor; HT-01 twin experiment; `route=hands`. Route audits at
   e2feab5: hands=1 route=hands 30/30, hands=1 main 30/30, hands=0 main 27/27. Bio binds: D-058, D-059.
-HEADSET TEST: port 8082, worktree /private/tmp/claude-501/s/705057195461/scratchpad/headset-test @ 8b65d6e (check that it
-  still runs: DEV_PORT=8082 bash tools/dev.sh status there; the LAN address changes). Links: `?preview=1&u02=1&hands=1&route=hands`,
+HEADSET TEST: port 8082 serves the main working tree (the old headset-test worktree was deleted with the old scratchpad).
+  Restart: DEV_PORT=8082 bash tools/dev.sh start (in the repo). The LAN address changes.
   `?preview=1&u02=1&hands=1`; free play ?dev=hands, ?dev=hands&slice=heart, ?dev=hands-rescue, ?dev=twin-lab.
 
 ## Next (ordered)
@@ -34,8 +34,13 @@ HEADSET TEST: port 8082, worktree /private/tmp/claude-501/s/705057195461/scratch
 
 - Committed today: sim 75812c3, H7 module 66c7afd (26/26), H6 module 5e30cd3 (32/32), H5 module 1050224 (27/27).
 - Committed: world wiring 8ef516a (47/47), lesson beats + lazy strings pack 8b65d6e. No agent is running.
-- RUNNING (main shell, background): route audits on 8082 @ 8b65d6e (hands route, hands main, V4 main) and perf --prod
-  -> /private/tmp/claude-501/s/463191181114/scratchpad/audit-r-*.txt, perf-prod2.txt (first perf run: gzip 508,533 > 505,000).
+- AUDITS @ 8b65d6e: hands=0 main 27/27 PASS; hands=1 route=hands and main FAIL 4 rows each (text-fits H5/H6 captions,
+  u02-body-clear H7 figure page behind section cells, u02-wall-closeup / u02-v4-world judge V4 in H5/H6 frames). perf --prod
+  RED: gzip 506,007 > 505,000; shell state gave no [PERF] line. The old scratchpad (headset-test worktree) is GONE; 8082 now
+  serves the main tree (node pid 17119).
+- RUNNING (agents-running marker set): lesson -> text-fits + H7 figure page (hands-beats.js, u02-lesson.js, plan-u02.js);
+  qa (sonnet) -> audit-run.js rows know H5-H7; render -> byte headroom >= 4 kB + perf shell state (webpack, tools, lazy boundaries).
+  Hand-backs: .claude/state/handbacks/T-012-{lesson-fix,qa,render}.md
 - NEXT for the release: three route audits on the merged tree; bio read of the new beats' lines in place (opus, short);
   release/2026-12-13 branch; ask the owner's push OK (teacher's read and headset check still open, D-062).
 - Not ours, leave alone: MASTER_PROMPT.md, st1.txt, st2.txt, src/lesson/emergency.js (final newline).
