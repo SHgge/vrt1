@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-14 00:30 +0800 | HEAD at update: 7230df2 | Branch: dev
+Updated: 2026-12-14 00:45 +0800 | HEAD at update: 040a671 | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#6): https://shgge.github.io/vrt1/ (Scenes 0-1); PR #5 merged 2026-12-13 (5a17ab3), deploy OK.
@@ -21,7 +21,9 @@ T-012 (D-060) done except the headset check. ACTIVE: T-013 (D-063, owner's first
   501,134; audits 36/36, 36/36, 27/27. PR #6 merged (e8e3caf), deploy OK, live links load.
   H2 ride a4c4062 (37/37); sims fixes 299dd17, panorama e607072 (ride = option A, no white cell); H7+ threads fa8efd7
   (54/54), e5c73a8. WIRING ae8bf5e (world 68/68), b25f40f. LESSON BEATS 7230df2 (route=hands 36/36 ~13:00; V4 27/27); perf --prod 502,151.
-  RUNNING (marker set): qa rows + driver plays H4/H7+ (audit-run.js, scene-play.js) T-013-qa.md; bio build read T-013-bio-build.md.
+  BIO BUILD READ 040a671: all PASS WITH FIX (D-1..D-8; majors D-1 «бүлэн» note, D-2 H4 term page, D-3 NOTE.note.6 KF).
+  RUNNING (marker set): qa rows + driver plays H4/H7+ (audit-run.js, scene-play.js) T-013-qa.md; lesson bio fixes
+  (hands-beats, plan-u02, u02-lesson, u02-world, hands-world) T-013-lesson-biofix.md. Then gates, release, owner OK.
   NEXT: qa rows; gates; bio read in place (sim open points below); release after the owner's OK. Battery: caffeinate on.
   Sim open points for bio: caught red cells 3/5/8 as running totals; diabetes mark 'turned'; family token lines.
 HEADSET TEST: DEV_PORT=8082 bash tools/dev.sh start (main tree), `?preview=1&u02=1&hands=1&route=hands`.
