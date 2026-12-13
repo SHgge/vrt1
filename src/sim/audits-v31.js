@@ -18,8 +18,20 @@
  * the twins' tokens are icon names of src/bio/v4-pictures.js. V-36 and
  * V-39 hold bio's ruling R-1 (D-059): the twins' counts are fixed, only the
  * marked people are drawn, and more habits always show fewer.
+ *
+ * V-40 on: the next hands beats (T-012, D-060), the same way. V-40..V-44:
+ * auditWhiteGame of white-game.js (H5: the supply decides the ending, never
+ * through a lining cell); V-45 needs the art: the game's block against the
+ * wall close-up's numbers. V-46..V-49: auditPlateletCrew of platelet-crew.js
+ * (H7: platelets hold only on the tear patch, the plug only after the third
+ * and then by itself, the heart copy cannot be opened); V-50 needs the
+ * model: the beat's two story values against the section story. V-51..V-54:
+ * auditChannelMeasure of channel-measure.js (H6: the dial never runs back,
+ * the model's widths, the wipe removes nothing); V-55 needs the art and the
+ * model: the measure on the DRAWN section and the dial driving the story.
  */
 import { BALLOON_PRESS, createCutawayFlow, createModelCellRecord, modelCellAt, modelSpeeds, xOfXi, xiOfX } from './cutaway.js';
+import { CHANNEL_EVENT, CHANNEL_MEASURE, auditChannelMeasure, createChannelMeasure, measureChannel, stationX } from './channel-measure.js';
 import { CLOSEUP_WHITE, createCloseupWhite } from './closeup-white.js';
 import { CLOT_HOLD, ageHoldTable, clotArtParams, createHold, createSectionStory, toolsAt } from './section-v31.js';
 import {
@@ -31,6 +43,7 @@ import {
 	MODEL_LESION,
 	MODEL_LUMEN_R,
 	MODEL_MAGNIFICATION,
+	MONOCYTE,
 	RIDE,
 	SEED_MASK,
 	WALL_SHEAR_RATE,
@@ -38,6 +51,7 @@ import {
 import { CUTAWAY, SECTION_PIECE, SECTION_PLACE, STATES, cutawaySection } from '../bio/cutaway.js';
 import { HABIT_ICONS, RISK_ICONS } from '../bio/v4-pictures.js';
 import { LDL_ENTRY, LDL_PHASE, createLdlEntry } from './ldl-entry.js';
+import { PLATELET_CREW, PLATELET_REPLAY, auditPlateletCrew, createPlateletCrew, tearForPlaced } from './platelet-crew.js';
 import { RESCUE_V5, auditRescueV5, createRescue } from './rescue-v5.js';
 import { RIDE_DENSITY, RIDE_V31, SECTION_HOLDS, SECTION_MAGNIFICATION, SECTION_SCALE } from './params-v31.js';
 import {
@@ -54,8 +68,9 @@ import {
 	rideV31,
 } from './ride.js';
 import { TWIN_MODEL, TWIN_TOKENS, auditTwinModel, evaluateTwin } from './twin-model.js';
+import { WALL_CLOSEUP, WALL_K, WALL_MAGNIFICATION, WHITE_CELL, createWallCloseUp } from '../bio/wall-closeup.js';
 import { WALL_LDL, WALL_LDL_HOLD, WALL_LDL_PHASE, createWallCloseUpLdl, wallSheetTopY } from './wall-ldl.js';
-import { WALL_MAGNIFICATION, createWallCloseUp } from '../bio/wall-closeup.js';
+import { WHITE_GAME, auditWhiteGame } from './white-game.js';
 import { burdenAlongU01, sectionU01 } from './age-u01.js';
 import { auditHeartSqueeze } from './heart-squeeze.js';
 import { cellIdentity } from './hash.js';
@@ -449,6 +464,52 @@ export function selftestV31(o = {}) {
 		const icons = { habits: TWIN_MODEL.habits, habitIcons: HABIT_ICONS, fixed: TWIN_MODEL.fixed, refused };
 		add('V-38', TWIN_MODEL.habits.join() === HABIT_ICONS.slice(0, 3).join() && HABIT_ICONS[3] === 'share' && TWIN_MODEL.fixed.every((id) => RISK_ICONS.includes(id)) && TWIN_TOKENS.every((id) => RISK_ICONS.includes(id) || HABIT_ICONS.includes(id)) && refused.join() === want.join() && refused.length === 9, icons, 'twins: the tokens are icon names of src/bio/v4-pictures.js - the three habits are the first three habit cards in their order (HAB.card.1-3), age and family are risk cards; the other eight risk icons and the fourth habit card are refused as tokens (bio A.4: no body weight, no alcohol, no cigarette; the student never gives a risk)');
 		row('V-39', 'order');
+	}
+
+	/* ---------- V-40..V-45 hands beat H5: be the white cell, in rounds (T-012, D-060; F-238) ---------- */
+	{
+		const a = auditWhiteGame();
+		numbers.whiteGame = a.numbers;
+		const row = (id, key) => add(id, a.rows[key].pass, a.rows[key].value, a.rows[key].line);
+		row('V-40', 'table');
+		row('V-41', 'typical');
+		row('V-42', 'low');
+		row('V-43', 'lining');
+		row('V-44', 'bounds');
+		// The block is the wall close-up's wall: the same scale, the same
+		// drawn lining, the same cell from the blood and its rolling speed;
+		// the lining cells of the block inside the patch's sizes.
+		const W = WHITE_GAME;
+		const twin = { scale: W.block.scale, wallK: WALL_K, liningUm: W.block.liningUm, cellUm: W.block.cellUm, diameterUm: W.cell.diameterUm, rollUmPerS: W.cell.rollUmPerS, dropUm: W.droplet.diameterUm, closeUpDropUm: WHITE_CELL.dropUm };
+		add('V-45', Math.abs(W.block.scale - WALL_K) < 1e-15 && W.block.liningUm === WALL_CLOSEUP.liningUm && W.cell.diameterUm === WHITE_CELL.diameterUm && W.cell.diameterUm === CLOSEUP_WHITE.diameterUm && W.cell.rollUmPerS === CLOSEUP_WHITE.rollUmPerS && W.cell.enterSeconds === MONOCYTE.enterSeconds && W.block.cellUm >= 10 && W.block.cellUm <= 30 && W.block.depthUm < WALL_CLOSEUP.windowUm && Math.abs(W.droplet.diameterUm - WHITE_CELL.dropUm) < 0.5, twin, 'white cell game = the wall close-up\'s wall (src/bio/wall-closeup.js): the block\'s scale is WALL_K (3,000x), the lining is drawn 4 um as there (V.note.21), the cell is the same 8 um cell from the blood with the same roll (15 um/s, F-063) and the same 3 s through the lining as S2-04, the block\'s lining cells are 10-30 um wide (F-035), its window is shallower than the close-up\'s and its droplet is the size of the close-up\'s within half a micrometre');
+	}
+
+	/* ---------- V-46..V-50 hands beat H7: be the platelets, the heart copy (T-012, D-060; F-101 B-1) ---------- */
+	{
+		const a = auditPlateletCrew();
+		numbers.plateletCrew = a.numbers;
+		const row = (id, key) => add(id, a.rows[key].pass, a.rows[key].value, a.rows[key].line);
+		row('V-46', 'patch');
+		row('V-47', 'plug');
+		row('V-48', 'copy');
+		row('V-49', 'bounds');
+		const tw = plateletStoryTwin(art, o.seed);
+		numbers.plateletTwin = tw;
+		add('V-50', tw.pass, tw, 'platelets = the section story (section-v31): every one of the story\'s own first platelets lies on the beat\'s tear patch (one patch for sim and art, F-101 B-1); driven by the beat\'s tear value the far model shows none of them before the first hand platelet and two more with each (6 with the third), never fewer; driven by the beat\'s clot value, frame by frame, the story\'s fill is the beat\'s, its clot never shrinks, the flowing cells are hidden under «73× хурдан» (the beat\'s own factor, 17 laboratory minutes in 14 s - not the 8 s hold\'s 130), no red part is drawn before 7 s and one is after, and the frame of the shut is the story\'s block: q = 0, every cell standing, «Зогссон»');
+	}
+
+	/* ---------- V-51..V-55 hands beat H6: the time dial, the measure, the wipe (T-012, D-060; F-085) ---------- */
+	{
+		const a = auditChannelMeasure();
+		numbers.channelMeasure = a.numbers;
+		const row = (id, key) => add(id, a.rows[key].pass, a.rows[key].value, a.rows[key].line);
+		row('V-51', 'dial');
+		row('V-52', 'measure');
+		row('V-53', 'wipe');
+		row('V-54', 'bounds');
+		const tw = channelArtTwin(art, o.seed);
+		numbers.channelTwin = tw;
+		add('V-55', tw.pass, tw, 'measure = the section as DRAWN and as driven: with the art\'s section the throat reads 3.0 mm at 25, 35 and 45 (within 2 %) and 0.75 at 65 (within 5 %), the part beside the plaque 3.0 at every age (bio 2.3\'s audit), each equal to the art\'s own lumen at that x; the art\'s inner width equals the sim\'s at every mark (55: within 0.02 mm), its elastic sheet and outer contour are a little wider (reported: differences); the outer width at the throat is larger than beside the plaque at 45 and the same at 65 (F-085); station B is the art\'s throat, station A lies in route V\'s piece at least 0.5 mm upstream of the shoulder, the wall\'s typed thickness is the art\'s; the dial drives the story by story.age.seek alone - the model\'s age is the dial\'s on every frame and never runs back, the hold\'s value follows, the blood is hidden under the age clock while it runs and shown at the stops, and the model\'s narrowing at 45 and at 65 is the measure\'s');
 	}
 
 	numbers.clotT = CLOT_T.closed;
@@ -1042,6 +1103,195 @@ function toolsMonotone(art, seed) {
 	dr.end = r3(lo);
 	dr.narrowingEnd = r3(m2.state.narrowing);
 	return { story: st, direct: dr };
+}
+
+/**
+ * V-55 (T-012 beat H6): the measure of src/sim/channel-measure.js on the
+ * section as drawn (the art's `cutawaySection`; with `art` null the sim's
+ * own on both sides), and the dial driving a fresh section story the way
+ * the file's head tells the scene to. Event-time audit.
+ */
+function channelArtTwin(art, seed) {
+	const eps = 1e-9;
+	const bad = { bio: 0, drawn: 0, sim: 0, outer: 0, stations: 0, wall: 0, drive: 0, back: 0, clock: 0, narrowing: 0, hold: 0 };
+	const inject = art ? { section: art.section } : null;
+	const marks = [15, 25, 35, 45, 55, 65];
+	const rows = [];
+	const p = { age: 15, crack: 0, pale: 0, red: 0, block: 0, heal: 0, healStep: 0, stentOpen: 0, struts: 0, streakOff: 0 };
+	const sec = {};
+	let maxInner = 0;
+	let maxSheet = 0;
+	let maxOuter = 0;
+	let maxOuterBeside = 0;
+	for (const age of marks) {
+		const m = measureChannel(age, {}, inject);
+		const sim = measureChannel(age, {});
+		// Bio 2.3's audit, on what is drawn.
+		if (age >= 25 && age <= 45 && Math.abs(m.channelMm - 3) > 0.02 * 3) bad.bio++;
+		if (age === 65 && Math.abs(m.channelMm - 0.75) > 0.05 * 0.75) bad.bio++;
+		if (Math.abs(m.healthyMm - 3) > 1e-6) bad.bio++;
+		if (art) {
+			// The measure IS the drawn lumen at the station.
+			p.age = age;
+			const b = art.section(stationX('B'), p, sec);
+			if (Math.abs((b.lumenTop - b.lumenBottom) * CUTAWAY.mmPerMetre - m.channelMm) > eps || Math.abs(2 * b.ro * CUTAWAY.mmPerMetre - m.outerMm) > eps) bad.drawn++;
+			const h = art.section(stationX('A'), p, sec);
+			if (Math.abs((h.lumenTop - h.lumenBottom) * CUTAWAY.mmPerMetre - m.healthyMm) > eps) bad.drawn++;
+		}
+		// Art against sim: the inner width agrees; inside and outside the
+		// wall the art is a little wider (reported, not failed).
+		if (Math.abs(m.channelMm - sim.channelMm) > 0.02) bad.sim++;
+		maxInner = Math.max(maxInner, Math.abs(m.channelMm - sim.channelMm));
+		maxSheet = Math.max(maxSheet, Math.abs(m.sheetMm - sim.sheetMm));
+		maxOuter = Math.max(maxOuter, Math.abs(m.outerMm - sim.outerMm));
+		maxOuterBeside = Math.max(maxOuterBeside, Math.abs(m.healthyOuterMm - sim.healthyOuterMm));
+		rows.push({ age, innerMm: r3(m.channelMm), shown: m.shown, simInnerMm: r3(sim.channelMm), sheetMm: r3(m.sheetMm), simSheetMm: r3(sim.sheetMm), outerMm: r3(m.outerMm), simOuterMm: r3(sim.outerMm), besideMm: r3(m.healthyMm), outerBesideMm: r3(m.healthyOuterMm), simOuterBesideMm: r3(sim.healthyOuterMm) });
+	}
+	const at45 = measureChannel(45, {}, inject);
+	const at65 = measureChannel(65, {}, inject);
+	const bulge = at45.outerMm - at45.healthyOuterMm;
+	if (!(bulge > 0.5) || Math.abs(at65.outerMm - at45.outerMm) > 1e-6 || at45.shown !== '3,0' || at65.shown !== '0,8' || Math.abs(at65.shareOfHealthy - 0.25) > 0.02) bad.outer++;
+	// The stations and the wall.
+	const xA = stationX('A');
+	if (xA < PIECE[0] + 0.01 || xA > xOfXi(0) - 0.5 * 0.04 || Math.abs(stationX('B') - xOfXi(MODEL_FRAME.plaqueMm * MODEL_FRAME.throatShare)) > eps) bad.stations++;
+	if (art && (Math.abs(stationX('B') - CUTAWAY.throat) > eps || xA > CUTAWAY.plaqueStart - 0.5 / CUTAWAY.mmPerMetre + eps)) bad.stations++;
+	if (Math.abs(CHANNEL_MEASURE.wallMm - (CUTAWAY.media + CUTAWAY.adventitia) * CUTAWAY.mmPerMetre) > eps) bad.wall++;
+
+	// The dial drives a fresh story: seek on a change, the age clock on a run.
+	const model = createCutawayFlow({ materials: false, scale: SECTION_SCALE, ends: PIECE, seed, art: art || undefined });
+	const story = createSectionStory(model, { materials: false, seed });
+	const dial = createChannelMeasure({ art: inject || undefined });
+	story.age.seek(dial.out.age);
+	const E = CHANNEL_EVENT;
+	const stops = [];
+	let angle = 0;
+	let last = model.params.age;
+	let seeks = 0;
+	const frame = (rate) => {
+		angle += rate / 90;
+		const q = dial.update(1 / 90, angle, false);
+		if (q.events & E.runStart) model.setAgeRun(true);
+		if (q.ageChanged) {
+			seeks++;
+			story.age.seek(q.age);
+		}
+		if (q.events & (E.runStop | E.stop)) model.setAgeRun(false);
+		if (Math.abs(model.params.age - q.age) > eps || Math.abs(story.age.value - q.age) > eps) bad.drive++;
+		if (model.params.age < last - eps) bad.back++;
+		last = model.params.age;
+		if (q.running && model.labels.timeMode !== 'ageLapse') bad.clock++;
+		if (!q.running && model.labels.timeMode !== 'slow') bad.clock++;
+		if (q.events & E.stop) {
+			const m = dial.measure(q.age);
+			stops.push({ age: q.age, modelNarrowing: r3(model.state.narrowing), measured: r3(1 - m.shareOfHealthy), innerMm: r3(m.channelMm), holdWaits: story.age.hold.waiting, lapse: Object.assign({}, q.lapse) });
+			if (Math.abs(model.state.narrowing - (1 - m.shareOfHealthy)) > 0.02) bad.narrowing++;
+			if (!story.age.hold.waiting || story.age.hold.running) bad.hold++;
+		}
+		return q;
+	};
+	for (let i = 0; i < 30; i++) frame(0);
+	// Forward, back a while, forward again; then the stop, its release, on to 65.
+	for (let i = 0; i < 90 * 3; i++) frame(Math.PI);
+	for (let i = 0; i < 90; i++) frame(-2 * Math.PI);
+	for (let i = 0; i < 90 * 6; i++) frame(2 * Math.PI);
+	const heldAt = dial.out.age;
+	dial.release();
+	for (let i = 0; i < 90 * 8; i++) frame(Math.PI);
+	dial.release();
+	const q = frame(0);
+	if (heldAt !== 45 || q.age !== 65 || !q.done || stops.length !== 2 || stops[0].age !== 45 || stops[1].age !== 65) bad.hold++;
+	return { pass: Object.values(bad).every((v) => v === 0) && seeks > 500, bad, drawn: !!art, rows, bulgeAt45Mm: r3(bulge), simBulgeAt45Mm: r3(measureChannel(45, {}).outerMm - measureChannel(45, {}).healthyOuterMm), differences: { innerMm: r3(maxInner), sheetMm: r3(maxSheet), outerMm: r3(maxOuter), outerBesideMm: r3(maxOuterBeside) }, stationsX: { A: r3(xA), B: r3(stationX('B')) }, stops, seeks };
+}
+
+/**
+ * V-50 (T-012 beat H7): the hand-placed platelets (src/sim/platelet-crew.js)
+ * against the section story on fresh models. The story is driven the way
+ * the file's head tells the scene to: world.cut.setTear(o.tearV) on
+ * `tearVChanged`, the clot hold's seek + story.setClot + the model's clock
+ * on `clotFillChanged`. Event-time audit.
+ */
+function plateletStoryTwin(art, seed) {
+	const eps = 1e-9;
+	const bad = { patch: 0, before: 0, inStep: 0, fewer: 0, fill: 0, shrinks: 0, clock: 0, red: 0, shut: 0, after: 0 };
+	const crackX = art ? CUTAWAY.crackX : xOfXi(MODEL_LESION.crackXi);
+	const make = () => {
+		const model = createCutawayFlow({ materials: false, scale: SECTION_SCALE, ends: PIECE, seed, art: art || undefined });
+		model.seek('today');
+		return { model, story: createSectionStory(model, { materials: false, seed }) };
+	};
+	// The one patch: the story's own first platelets lie on the beat's.
+	const g = createPlateletCrew({ crackX }).geometry;
+	const xs = [];
+	{
+		const { story } = make();
+		story.setTear(1);
+		const pl = story.cells.platelet;
+		for (let i = 0; i < pl.drawn; i++) {
+			xs.push(r3((pl.pos[3 * i] - crackX) * CUTAWAY.mmPerMetre));
+			if (pl.pos[3 * i] < g.patch[0] - eps || pl.pos[3 * i] > g.patch[1] + eps) bad.patch++;
+		}
+		if (pl.drawn !== SECTION_HOLDS.tear.platelets || Math.abs(g.plateletWidth - PLATELET_CREW.plateletWidth) > eps) bad.patch++;
+	}
+	// The beat drives a fresh story.
+	const { model, story } = make();
+	const crew = createPlateletCrew({ crackX });
+	const pl = story.cells.platelet;
+	const dt = 1 / 90;
+	const shown = [];
+	let last = 0;
+	let lastDrawn = 0;
+	let lastNarrow = 0;
+	let pushes = 0;
+	let redAt = -1;
+	let hiddenFrames = 0;
+	const frame = (cracked) => {
+		const q = crew.update(dt, cracked, false);
+		if (q.tearVChanged) story.setTear(q.tearV);
+		if (q.clotFillChanged) {
+			pushes++;
+			story.clotHold.hold.seek(q.clotFill);
+			story.setClot(q.clotFill, { live: q.clotLive });
+			if (q.clotLive) model.setClock('clotLapse', q.R, true);
+			// The story shows the beat's clot under the beat's own factor.
+			if (Math.abs(story.fill - q.clotFill) > eps || Math.abs(story.T - q.clotT) > 1e-6) bad.fill++;
+			if (story.clot.drawn < lastDrawn - eps || story.narrowing < lastNarrow - 1e-6) bad.shrinks++;
+			lastDrawn = story.clot.drawn;
+			lastNarrow = story.narrowing;
+			if (q.clotLive) {
+				hiddenFrames++;
+				if (model.labels.timeMode !== 'fast' || !model.state.flowHidden || Math.abs(model.state.R - PLATELET_REPLAY) > eps || story.labels.Rlabel !== twoFigures(PLATELET_REPLAY)) bad.clock++;
+				if (story.clot.red > 0 && redAt < 0) redAt = q.plugSeconds;
+				if (q.plugSeconds < PLATELET_CREW.plug.red[0] - 0.01 && story.clot.red > 0) bad.red++;
+			}
+		}
+		if (pl.drawn < last) bad.fewer++;
+		last = pl.drawn;
+		return q;
+	};
+	// The lesson's announced tear, to just under the first platelet.
+	for (let k = 1; k <= 30; k++) story.setTear((g.tearBefore * k) / 30);
+	for (let i = 0; i < 90; i++) frame(true);
+	if (pl.drawn !== 0 || Math.abs(story.tear - tearForPlaced(0)) > eps) bad.before++;
+	shown.push(pl.drawn);
+	for (let n = 1; n <= 3; n++) {
+		crew.release(g.patch[0] + ((n - 0.5) * (g.patch[1] - g.patch[0])) / 3);
+		for (let i = 0; i < 54; i++) frame(true);
+		shown.push(pl.drawn);
+		// Two of the story's six with every hand platelet.
+		if (pl.drawn !== 2 * n) bad.inStep++;
+	}
+	if (story.tear !== 1) bad.inStep++;
+	let q = crew.out;
+	for (let i = 0; i < 90 * 16 && !q.blocked; i++) q = frame(true);
+	const end = { fill: story.fill, q: story.q, mode: model.labels.timeMode, modelQ: model.state.q, stuck: { platelets: pl.drawn, red: story.cells.red.drawn } };
+	// The shut: the story's block, as its own hold ends (V-05).
+	if (!q.blocked || story.fill !== 1 || model.state.q !== 0 || model.labels.timeMode !== 'still' || model.state.flowHidden || pl.drawn !== pl.count || story.cells.red.drawn !== story.cells.red.count) bad.shut++;
+	if (!(redAt >= PLATELET_CREW.plug.red[0] - 0.01 && redAt < PLATELET_CREW.plug.red[0] + 0.5)) bad.red++;
+	// Nothing more is pushed once it is shut.
+	const before = pushes;
+	for (let i = 0; i < 180; i++) frame(true);
+	if (pushes !== before) bad.after++;
+	return { pass: Object.values(bad).every((v) => v === 0) && hiddenFrames > 1000, bad, patchMm: PLATELET_CREW.patchMm, storyFirstPlateletsMm: xs, farPlateletsByPlaced: shown, pushes, redFromSeconds: r3(redAt), R: r3(PLATELET_REPLAY), Rlabel: twoFigures(PLATELET_REPLAY), end };
 }
 
 /**
