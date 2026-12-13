@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-13 21:55 +0800 | HEAD at update: 1701016 | Branch: dev
+Updated: 2026-12-13 22:25 +0800 | HEAD at update: 4babc93 | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#5): https://shgge.github.io/vrt1/ (Scenes 0-1); PR #5 merged 2026-12-13 (5a17ab3), deploy OK.
@@ -19,10 +19,10 @@ T-012 (D-060) done except the headset check. ACTIVE: T-013 (D-063, owner's first
   DONE: design b399b91; bio + SCRIPT 48 63f9081; strings 8a59603; H1 pinch + H1/HT stall fix af6309d (DC-100/101);
   art hands-kit3 fce99ad; sims habit-model / platelet threads / ldl-release / ride-log 1a1c22f.
   H9 bench 78e289f (28/28); H4 release 1701016 (38/38).
-  RUNNING (marker set): xr fix2 (grip/stall fix in H5-H8 + W12 Finish: hands-white/time/platelets/rescue, hands-beats,
-  u02-lesson); xr H2 ride (new src/scenes/hands-ride.js; world hooks as a patch). Hand-backs T-013-xr-{fix2,ride}.md.
-  NEXT: commit fix2 -> gates -> offer the owner a hotfix release; xr H7+ in hands-platelets.js; one xr wiring agent
-  (world.hands.bench / .release / .ride, H7+ threads:true; patches in the bench/release/ride hand-backs); lesson
+  H5-H8 grip/stall fix 4babc93. HOTFIX branch release/2026-12-13-fix @ 4babc93 (local): gates GREEN there - perf --prod
+  501,134 <= 505,000; route=hands 36/36, hands main 36/36, V4 27/27. WAITING: owner's push OK.
+  RUNNING (marker set): xr H2 ride (new hands-ride.js); xr H7+ threads (hands-platelets.js). T-013-xr-{ride,threads}.md.
+  NEXT: one xr wiring agent (world.hands.bench / .release / .ride, H7+ threads:true; patches in hand-backs); lesson
   scripts; qa rows; gates; bio read in place. Sim patch owed: ldl-release puff height 14 um (release hand-back).
   Sim open points for bio: caught red cells 3/5/8 as running totals; diabetes mark 'turned'; family token lines.
 HEADSET TEST: DEV_PORT=8082 bash tools/dev.sh start (main tree), `?preview=1&u02=1&hands=1&route=hands`.
