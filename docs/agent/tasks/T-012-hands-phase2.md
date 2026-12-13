@@ -22,10 +22,10 @@ Behind `hands=1` (hands=0 = V4, untouched), each replacing its V4 beat on route 
 
 ## Steps
 
-- [ ] 1 Wave 1: bio rulings + SCRIPT 47; sim logic; art kit — commit:
-- [ ] 2 Wave 2: xr scene modules + dev selftests; world wiring — commit:
-- [ ] 3 Wave 3: lesson beats; qa audit rows; three route audits — commit:
-- [ ] 4 bio review of the built beats; fixes; 8082 moved; summary to the owner — commit:
+- [x] 1 Wave 1: bio rulings + SCRIPT 47; sim logic; art kit — commit: 036aedd, 7daa9ab, 75812c3
+- [x] 2 Wave 2: xr scene modules + dev selftests; world wiring — commit: 66c7afd, 5e30cd3, 1050224, 8ef516a
+- [x] 3 Wave 3: lesson beats; qa audit rows; three route audits — commit: 8b65d6e, a892953, 0bee9fa (hands 36/36, hands main 36/36, V4 27/27); bytes a262f5a (perf --prod GREEN 501,086)
+- [x] 4 bio review of the built beats (release read: H5 PASS, H6 PASS, H7 PASS WITH FIX); fixes — commit: 4682e24. Headset check still open (DC-097..099).
 
 ## Evidence
 
