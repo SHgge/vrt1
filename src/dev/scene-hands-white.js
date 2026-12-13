@@ -32,6 +32,10 @@
  *                      bash tools/shot.sh --timeout 280000 xr dev=hands-white only=selftest
  *                    Mid-run captures: w1-lit, w2-taken, w3-seam, w4-wall,
  *                    w5-full, w6-exit.
+ *   part=first       with only=selftest: the FIRST-TIMER block alone (T-013:
+ *                    the gestures of the owner's first try, and the way
+ *                    on's ring); the full selftest runs it at its end:
+ *                      bash tools/shot.sh --timeout 180000 xr dev=hands-white only=selftest part=first
  *
  * Report (`devScene`): the selftest's checks and numbers, the module's
  * status, its reach rows (E and E - 0.10), its cost, the programs in use,
@@ -419,6 +423,111 @@ export function startDevScene(globals, frameHooks, options) {
 		return { load: sim().load, shown: round(shown, 100), lagMm: round(s.lagM * 1000, 10), tetherMm: round(s.tetherM * 1000, 10), tether: s.tetherShown, speed: round(Math.hypot(b.x - a.x, b.y - a.y) / (seconds() - ta)), expect: round(G.speed * whiteMobility(shown)) };
 	}
 	const pulsesOf = (row) => pulses[H].filter(isRow(row)).length;
+	/** `part=first`: only the first-timer block (T-013), after the set-up. */
+	const onlyFirst = query.part === 'first';
+
+	/**
+	 * FIRST-TIMER (T-013, D-063 (3); the pattern of the heart's block in
+	 * src/dev/scene-hands.js): the gestures of the owner's first try, each on
+	 * a fresh round with the cell taken where it stopped (on a seam), the
+	 * RIGHT hand alone: taken by the TRIGGER, the finger then RESTING on it at
+	 * 0.25 (a real finger rarely reads 0), a full press; the WHOLE hand (grip
+	 * and trigger in the same frame) to take and to squeeze; the GRIP alone;
+	 * the GRIP held down all along since the take and the TRIGGER squeezing.
+	 * Each must take the cell in through its seam and keep it on the glove
+	 * with no let-go in the layer (no second take, with its tick and sound, in
+	 * the middle of the work). Then the way on's ring (V5_WAY). Written
+	 * against the fixed module: on the module of 1a1c22f checks 1-5 fail (the
+	 * numbers are in the hand-back).
+	 */
+	async function firstTimer() {
+		H = 'right';
+		device('left').connected = false;
+		await until(() => !hands.status().hands.left.tracked, 3);
+		await rest('right');
+		lookDown(52);
+		const layer = () => hands.status().counts;
+		async function gesture(k, takeBy, restAt, squeezeBy) {
+			white.leave();
+			white.enter({ supply: 'typical', seed: opts.seed + 20 + k });
+			ts = 3;
+			await until(() => white.state === 'ON_LINING', 6);
+			ts = 1;
+			await tipAtCell();
+			await frames(2);
+			for (const b of takeBy) device(H).updateButtonValue(b, 1);
+			await frames(4);
+			const took = white.held === H;
+			for (const b of takeBy) device(H).updateButtonValue(b, restAt[b] || 0);
+			await frames(8);
+			const c0 = { ...layer() };
+			for (const b of squeezeBy) device(H).updateButtonValue(b, 1);
+			ts = 3;
+			const inWall = await until(() => white.state === 'IN_WALL', 6);
+			ts = 1;
+			const c1 = layer();
+			const row = { took, inWall, state: white.state, held: white.held, layer: hands.holderOf(W.ids.cell), releases: c1.releases - c0.releases, grabs: c1.grabs - c0.grabs, armed: st().armed, through: round(sim().through), seamGapMm: round(st().seamGapM * 1000, 10) };
+			row.ok = took && inWall && row.held === H && row.layer === H && row.releases === 0 && row.grabs === 0;
+			for (const b of ['trigger', 'squeeze']) device(H).updateButtonValue(b, 0);
+			await frames(4);
+			return row;
+		}
+		const f1 = await gesture(1, ['trigger'], { trigger: 0.25 }, ['trigger']);
+		check('first-timer 1: taken by a TRIGGER pull, the finger then resting on the trigger at 0.25 (never back to 0), a full press takes the cell in through its seam; it stays on the glove', f1.ok, f1);
+		const f2 = await gesture(2, ['trigger', 'squeeze'], {}, ['trigger', 'squeeze']);
+		check('first-timer 2: the WHOLE hand (grip and trigger in the same frame) takes the cell and, after opening, squeezes it in through its seam; the layer never lets it go (no second take, tick or sound, in the middle of the work)', f2.ok, f2);
+		const f3 = await gesture(3, ['squeeze'], {}, ['squeeze']);
+		check('first-timer 3: the GRIP alone takes the cell and squeezes it in; the layer never lets it go', f3.ok, f3);
+		const f4 = await gesture(4, ['squeeze'], { squeeze: 1 }, ['trigger']);
+		check('first-timer 4: taken by the GRIP and the grip held down all along (holding it "for real"): the grip squeezes nothing, the TRIGGER takes the cell in; the layer never lets it go', f4.ok, f4);
+		device(H).updateButtonValue('squeeze', 0);
+		await frames(4);
+
+		// 5 THE WAY ON (V5_WAY): the ring at the thing the lesson's hint names.
+		white.leave();
+		white.enter({ supply: 'typical', seed: opts.seed + 25 });
+		ts = 3;
+		await until(() => white.state === 'ON_LINING', 6);
+		ts = 1;
+		await rest('right');
+		const way = () => (st().way || {});
+		const ringAt = () => {
+			const r = white.group.getObjectByName('White_WayRing');
+			return r && r.visible ? r.getWorldPosition(V(0, 0, 0)) : null;
+		};
+		const cellWorld = () => face(sim().x, F.liningY - sim().y, 0);
+		const has = typeof white.hint === 'function';
+		if (has) white.hint('white-take', 1);
+		const t5 = performance.now();
+		await until(() => (way().counts || {}).ticks >= 3 || performance.now() - t5 > 5000, 6);
+		const atCell = ringAt();
+		const take5 = { shown: !!atCell, gapMm: atCell ? round(atCell.distanceTo(cellWorld()) * 1000, 10) : null, ticks: (way().counts || {}).ticks };
+		await tipAtCell();
+		await setButton(H, 'trigger', 1, 4);
+		await setButton(H, 'trigger', 0, 6);
+		const offAfterTake = !ringAt();
+		if (has) white.hint('white-in', 1);
+		await frames(10);
+		const atSeam = ringAt();
+		const seamRow = { form: way().form, gapMm: atSeam ? round(atSeam.distanceTo(face(G.seams[1], F.liningY, 0)) * 1000, 10) : null };
+		await setButton('right', 'a-button', 1);
+		await setButton('right', 'a-button', 0);
+		await until(() => getSessionState().calm, 2);
+		await frames(6);
+		const offInCalm = !ringAt();
+		leaveCalm('dev');
+		await until(() => !getSessionState().calm, 3);
+		await frames(4);
+		if (has) white.hint(null, 0);
+		await frames(3);
+		const offAtZero = !ringAt();
+		check('first-timer 5 (the way on): the lesson\'s hint draws a slow ring round the cell while it can be taken (three soft ticks), none once a hand has it; \'white-in\' rings the seam the held cell stands on; nothing in a calm state; level 0 takes it away', has && take5.shown && take5.gapMm < 2 && take5.ticks === 3 && offAfterTake && seamRow.form === 'seam1' && seamRow.gapMm < 2 && offInCalm && offAtZero, { take: take5, offAfterTake, seam: seamRow, offInCalm, offAtZero });
+		white.leave();
+		await rest('right');
+		device('left').connected = true;
+		await until(() => hands.status().hands.left.tracked, 4);
+		await rest('left');
+	}
 
 	async function run() {
 		status = 'running';
@@ -434,6 +543,10 @@ export function startDevScene(globals, frameHooks, options) {
 		await frames(4);
 		const T0 = performance.now();
 		const lap = () => round((performance.now() - T0) / 1000, 10);
+		if (onlyFirst) {
+			await firstTimer();
+			return;
+		}
 
 		// ── 0 Layout: the reach box, no text, the cost ──────────────────────
 		const lay = white.layoutReport();
@@ -545,9 +658,9 @@ export function startDevScene(globals, frameHooks, options) {
 		const s6b = st();
 		const begun6 = sim().facts.byHand;
 		await play(0.3);
-		const noSqueeze6 = sim().facts.byHand === begun6 && !st().armed;
+		const noSqueeze6 = sim().facts.byHand === begun6 && !st().armed.trigger;
 		await setButton('right', 'trigger', 0, 3);
-		check('calm: after "continue" the round is where it was (UI-22) and the cell is taken again by a press beside it; the press that takes it squeezes nothing', white.state === 'IN_WALL' && lit6 === W.ids.cell && s6b.held === 'right' && seen('cell-retaken', e6) && noSqueeze6 && st().armed, { lit: lit6, held: s6b.held, load: [load6, sim().load], armedAfterOpen: st().armed });
+		check('calm: after "continue" the round is where it was (UI-22) and the cell is taken again by a press beside it; the press that takes it squeezes nothing (the trigger squeezes once it has opened)', white.state === 'IN_WALL' && lit6 === W.ids.cell && s6b.held === 'right' && seen('cell-retaken', e6) && noSqueeze6 && st().armed.trigger, { lit: lit6, held: s6b.held, load: [load6, sim().load], armedAfterOpen: st().armed });
 		// On to four loads, the third probe, then full.
 		await until(() => sim().engulf === 0, 4);
 		if (sim().load < 4) await feed(4 - sim().load);
@@ -599,12 +712,12 @@ export function startDevScene(globals, frameHooks, options) {
 		white.enter({ supply: 'typical', seed: opts.seed + 1 });
 		const eB = events.length;
 		const tkB = await takeCell('squeeze', true);
-		// The grip squeezes: that press lets go in the layer; the cell stays on the glove.
+		// The grip squeezes; no press lets go in the layer (sticky 'keep', T-013).
 		const inB = await passIn('squeeze', 3);
 		const sB0 = st();
 		await frames(3);
 		const litB = hands.status().hands.right.lit;
-		check('either finger: with the PALM over the cell the GRIP takes it (a still hand leaves it on its seam) and the GRIP squeezes it through that seam; the press that lets go in the layer does not take the cell off the glove, and the working hand stays beside a grabbable (no ray, no UI press)', tkB.lit === W.ids.cell && tkB.held === 'right' && Math.abs(tkB.x - G.seams[1]) < 1e-6 && tkB.offset.y >= 0 && inB && sB0.held === 'right' && lastOf('cell-in').seam === 1 && (hands.heldBy('right') === W.ids.hold || litB === W.ids.hold), { take: tkB, held: sB0.held, layerHolds: hands.heldBy('right'), lit: litB });
+		check('either finger: with the PALM over the cell the GRIP takes it (a still hand leaves it on its seam) and the GRIP squeezes it through that seam; no press lets it go in the layer (the hand holds the cell there: no ray, no UI press)', tkB.lit === W.ids.cell && tkB.held === 'right' && Math.abs(tkB.x - G.seams[1]) < 1e-6 && tkB.offset.y >= 0 && inB && sB0.held === 'right' && lastOf('cell-in').seam === 1 && hands.heldBy('right') === W.ids.cell, { take: tkB, held: sB0.held, layerHolds: hands.heldBy('right'), lit: litB });
 		// From here the hand does nothing at all: the slowest possible player.
 		ts = 10;
 		const fullB = await until(() => countOf('cell-full', eB) === 1, 15);
@@ -710,6 +823,8 @@ export function startDevScene(globals, frameHooks, options) {
 		await rest('right');
 		check('skip: at once the ending of the given supply - low: the cell on the lining again, no droplet, nothing called; typical: the cell full and at rest, three called cells settled, at least 6 droplets waiting; one white-done each (skipped), a second skip changes nothing, nothing can be taken; leave() takes everything off the layer', offE && lowSkip && typSkip && countOf('white-done', eE) === 2 && litE === null, { off: offE, low: { state: sE1.sim.state, waiting: sE1.sim.waiting }, typical: { state: sE2.sim.state, load: sE2.sim.load, calledIn: sE2.sim.calledIn, waiting: sE2.sim.waiting }, dones: countOf('white-done', eE), lit: litE });
 
+		// The first-timer's gestures and the way on (T-013).
+		await firstTimer();
 		const known = ['cell-ready', 'cell-taken', 'cell-retaken', 'cell-in', 'swallow', 'handed-on', 'cell-full', 'cell-rest', 'called', 'exit-offered', 'cell-left', 'cell-let-go', 'seam-miss', 'white-done'];
 		const names = [...new Set(events.map((e) => e.slice(0, e.indexOf(':'))))];
 		check('events: every event is { type: \'hands\', what } of the module\'s list; none is a reward', names.every((n) => known.includes(n)) && !events.some((e) => / \(wrong type\)$/.test(e)), names);

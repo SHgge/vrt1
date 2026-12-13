@@ -90,9 +90,10 @@
  * both twins, then one swapped), nochip (HT: no chip until the result
  * asks for one), norerun (HT: nothing at the offer), refuse (the rescue's
  * and the lab's `enter` say no: the V4 steps are played), dawdle (T-013:
- * at the first showing of every line of H1 / HT that waits for an act the
- * student waits until the thing is pointed at and the Skip chip is out;
- * report `dawdle`). `skips=<beat>`
+ * at the first showing of every line of H1 / H5 / H6 / H7 / H8 / HT that
+ * waits for an act (H6: each reading and each turn) the student waits until
+ * the thing is pointed at and the Skip chip is out; report `dawdle`, a line
+ * the model ended first marked `ended`). `skips=<beat>`
  * with the stand-in: that beat is left by the student's Skip as on the
  * world's own surface (H8-01 / HT-01 once the tray / the lab is in).
  * Run with
@@ -1897,17 +1898,26 @@ export function startDevScene(globals, frameHooks, options) {
 			return true;
 		};
 		/**
-		 * `hs=dawdle` (T-013): at the FIRST showing of each line of H1 / HT
-		 * that waits for an act, the student does nothing until the way on is
-		 * shown (V5_WAY of hands-beats.js: the thing pointed at by the world's
-		 * hint, level 1; the Skip chip out), at most 40 s, then acts. Report
-		 * `dawdle`: per line the seconds to each. True = act now.
+		 * `hs=dawdle` (T-013): at the FIRST showing of each line of H1 / H5 /
+		 * H6 / H7 / H8 / HT that waits for an act, the student does nothing
+		 * until the way on is shown (V5_WAY of hands-beats.js: the thing
+		 * pointed at by the world's hint, level 1; the Skip chip out), at most
+		 * 40 s, then acts. Report `dawdle`: per line the seconds to each (a
+		 * line the model ended before that: `ended`, e.g. WCEL.cap.3 by the
+		 * cell's own swallow). `id` may carry a state key (H6: `@age`).
+		 * True = act now.
 		 */
 		const dawdled = (id) => {
 			if (!HS.has('dawdle')) return true;
-			const w = driver.dawdle || (driver.dawdle = { id: null, t0: 0, point: null, chip: null, done: new Set() });
+			const w = driver.dawdle || (driver.dawdle = { id: null, step: null, t0: 0, point: null, chip: null, done: new Set() });
 			if (w.done.has(id)) return true;
-			if (w.id !== id) Object.assign(w, { id, t0: t, point: null, chip: null });
+			if (w.id !== id) {
+				if (w.id !== null && !w.done.has(w.id)) {
+					w.done.add(w.id);
+					(result.dawdle = result.dawdle || []).push({ step: w.step, line: w.id, pointS: w.point, chipS: w.chip, ended: true });
+				}
+				Object.assign(w, { id, step, t0: t, point: null, chip: null });
+			}
 			const sec = (t - w.t0) / 1000;
 			if (w.point === null && handStub.hints.some((h) => h[1] === 1 && h[2] >= w.t0)) w.point = round1(sec);
 			const chipMesh = stage.bar && stage.bar.group ? stage.bar.group.getObjectByName('UI_SkipChip') : null;
@@ -1943,17 +1953,24 @@ export function startDevScene(globals, frameHooks, options) {
 				if (r.step === 'call') act('key');
 				else if (r.step === 'wire') act('wire', 'push');
 				else if (r.step === 'balloon') act('pump', 'squeeze', 'release');
-			} else if (is('RESC.fbr.6')) act('key');
-			else if (is('RESC.cap.3')) act('wire');
-			else if (is('RESC.cap.5')) act('push');
-			else if (is('RESC.cap.7')) act('pump', 'squeeze');
-			else if (is('RESC.cap.8')) {
+			} else if (is('RESC.fbr.6')) {
+				if (dawdled(`RESC.fbr.6#${r.result.saved}`)) act('key');
+			} else if (is('RESC.cap.3')) {
+				if (dawdled(`RESC.cap.3#${r.result.saved}`)) act('wire');
+			} else if (is('RESC.cap.5')) {
+				if (dawdled(`RESC.cap.5#${r.result.saved}`)) act('push');
+			} else if (is('RESC.cap.7')) {
+				if (dawdled(`RESC.cap.7#${r.result.saved}`)) act('pump', 'squeeze');
+			} else if (is('RESC.cap.8')) {
 				// One slip out of the band, then in again (the band-out path).
+				if (!dawdled(`RESC.cap.8#${r.result.saved}`)) return true;
 				if (!driver.h8Slip) {
 					driver.h8Slip = true;
 					act('slip');
 				} else act('squeeze');
-			} else if (is('HAND.cap.7')) act('release');
+			} else if (is('HAND.cap.7')) {
+				if (dawdled(`HAND.cap.7#${r.result.saved}`)) act('release');
+			}
 			return true;
 		}
 		if (step === 'H5-01') {
@@ -1961,10 +1978,13 @@ export function startDevScene(globals, frameHooks, options) {
 			// No block yet: the close-up's fade (decide()).
 			if (!w.active) return false;
 			if (!paced()) return true;
-			if (is('WCEL.cap.1')) handStub.actWhite('take');
-			else if (is('WCEL.cap.2')) handStub.actWhite('in');
+			if (is('WCEL.cap.1')) {
+				if (dawdled('WCEL.cap.1')) handStub.actWhite('take');
+			} else if (is('WCEL.cap.2')) {
+				if (dawdled('WCEL.cap.2')) handStub.actWhite('in');
+			}
 			// From WCEL.cap.3 on the hand goes on swallowing while the lines are read (the assist feeds it too).
-			else if (is('WCEL.cap.3') || driver.h5Swallow) {
+			else if (driver.h5Swallow || (is('WCEL.cap.3') && dawdled('WCEL.cap.3'))) {
 				driver.h5Swallow = true;
 				handStub.actWhite('swallow');
 			}
@@ -1973,9 +1993,14 @@ export function startDevScene(globals, frameHooks, options) {
 		if (step === 'H6-01') {
 			if (!handStub.time.active) return false;
 			if (!paced()) return true;
-			if (is('TIME.cap.2')) handStub.actTime('measure');
-			else if (is('TIME.cap.1')) handStub.actTime('turn');
-			else if (is('TIME.cap.3')) handStub.actTime('wipe');
+			const at = `@${handStub.time.status().age}`;
+			if (is('TIME.cap.2')) {
+				if (dawdled(`TIME.cap.2${at}`)) handStub.actTime('measure');
+			} else if (is('TIME.cap.1')) {
+				if (dawdled(`TIME.cap.1${at}`)) handStub.actTime('turn');
+			} else if (is('TIME.cap.3')) {
+				if (dawdled('TIME.cap.3')) handStub.actTime('wipe');
+			}
 			return true;
 		}
 		if (step === 'H7-01') {
@@ -1984,6 +2009,7 @@ export function startDevScene(globals, frameHooks, options) {
 			if (!paced()) return true;
 			if (is('PLAT.cap.2')) {
 				// One chip let go off the patch first (PLAT.fbr.1), then three on it.
+				if (!dawdled('PLAT.cap.2')) return true;
 				if (!driver.h7Stray) {
 					driver.h7Stray = true;
 					handStub.actPlates('stray');

@@ -31,6 +31,10 @@
  *                    (boot.js waits 120 s at most); `only=selftest,a` or
  *                    `only=selftest,b` does one of the two:
  *                      bash tools/shot.sh --timeout 220000 xr dev=hands-rescue only=selftest
+ *   part=first       with only=selftest: the FIRST-TIMER block alone (T-013:
+ *                    the gestures of the owner's first try on the inflator);
+ *                    the full selftest runs it after the two rescues:
+ *                      bash tools/shot.sh --timeout 180000 xr dev=hands-rescue only=selftest part=first
  *
  * Report (`devScene`): the selftest's checks, the slice's status, the reach
  * rows of every place a hand must come to (E and E - 0.10), the angular
@@ -527,7 +531,7 @@ export function startDevScene(globals, frameHooks, options) {
 				await setButton(hand, 'squeeze', 0);
 				await moveBy(hand, V(-0.05, 0, 0), 8);
 			}
-			check(`${tag} wire: a student who presses the GRIP at every stroke loses none: the torquer stays with the hand that took it whatever the buttons do (the layer's own hold went off at a press)`, near(st().wire.share - sP, (2 * 0.05) / 0.55, 0.004) && st().wire.hand === hand && layerHeld.includes(null), { fed: round(st().wire.share - sP), want: round(0.1 / 0.55), layerHeld });
+			check(`${tag} wire: a student who presses the GRIP at every stroke loses none: the torquer stays with the hand that took it whatever the buttons do (the layer's own hold stays too: sticky 'keep', T-013)`, near(st().wire.share - sP, (2 * 0.05) / 0.55, 0.004) && st().wire.hand === hand && layerHeld.every((h) => h === hand), { fed: round(st().wire.share - sP), want: round(0.1 / 0.55), layerHeld });
 			// the hand goes away from the tool: that lets go
 			await moveBy(hand, V(0, 0.3, 0), 6);
 			const gone = st().wire.hand === null && hands.holderOf(IDS.wire) === null;
@@ -792,12 +796,84 @@ export function startDevScene(globals, frameHooks, options) {
 		return { saved: r.saved, seconds: r.facts.seconds, facts: { ...r.facts }, skill: { ...r.skill }, strokes: sw.wire.strokes, bandOuts: events.slice(E0).filter((e) => e.what === 'band-out').length };
 	}
 
+	/**
+	 * FIRST-TIMER (T-013, D-063 (3); the pattern of the heart's block in
+	 * src/dev/scene-hands.js): the inflator with the RIGHT hand alone (the
+	 * left controller away), on a rescue that starts at the balloon, the way
+	 * a first-timer's hand does it: taken by a TRIGGER pull, the finger then
+	 * RESTING on it at 0.25, the trigger to the band; taken by the WHOLE hand
+	 * (grip and trigger in the same frame), opened, the whole hand to the
+	 * band and held there until the stent opens, then opened: the rescue
+	 * ends; the GRIP alone to the band; the GRIP held down all along since
+	 * the take and the TRIGGER to the band. Each time the pump stays in the
+	 * hand (no press puts it down) and the needle reaches the band. Written
+	 * against the fixed module: on the module of 1a1c22f checks 1, 2 and 3
+	 * fail (the numbers are in the hand-back).
+	 */
+	async function firstTimer() {
+		const hand = 'right';
+		// (after run b the right controller is away: bring it back first)
+		device(hand).connected = true;
+		device('left').connected = false;
+		await until(() => hands.status().hands[hand].tracked && !hands.status().hands.left.tracked, 4);
+		await rest(hand);
+		lookDown(42);
+		const layer = () => hands.status().counts;
+		async function gesture(by, restAt, squeezeBy, { pull = false, toEnd = false } = {}) {
+			rescue.leave();
+			rescue.enter({ waitMinutes: 0, start: 'balloon' });
+			const ready = await until(() => rescue.step === 'balloon' && P.pump.visible, 6);
+			const gripAt = posOf(P.inflator.grip);
+			if (pull) await aimAt(hand, V(0.14, gripAt.y + 0.02, gripAt.z + 0.26), gripAt);
+			else await palmTo(hand, gripAt.clone().add(V(0, 0.01, 0.05)));
+			for (const b of by) device(hand).updateButtonValue(b, 1);
+			const took = await until(() => hands.holderOf(IDS.inflator) === hand, 3);
+			await frames(6);
+			for (const b of by) device(hand).updateButtonValue(b, restAt[b] || 0);
+			await frames(8);
+			setDevice(hand, V(0.08, 0.93, -0.3));
+			await frames(6);
+			const c0 = { ...layer() };
+			const atRest = rescue.out.pressure;
+			for (const b of squeezeBy) device(hand).updateButtonValue(b, 0.72);
+			const inBand = await until(() => rescue.out.zoneState === 0, 4);
+			const row = { ready, took, atRest: round(atRest), inBand, pressure: round(rescue.out.pressure), held: hands.holderOf(IDS.inflator), releases: layer().releases - c0.releases, armed: st().balloon.armed };
+			if (toEnd) {
+				row.stent = await until(() => rescue.out.phase === 'STENT', 12);
+				for (const b of squeezeBy) device(hand).updateButtonValue(b, 0);
+				row.done = await until(() => rescue.done, 8);
+				row.homed = await until(() => hands.holderOf(IDS.inflator) === null && hands.getGrabbable(IDS.inflator).atDock, 4);
+			}
+			for (const b of ['trigger', 'squeeze']) device(hand).updateButtonValue(b, 0);
+			await frames(4);
+			row.ok = ready && took && atRest < 0.5 && rescue.out.facts.balloonTries <= 2 && inBand && row.held === hand && row.releases === 0 && (!toEnd || (row.stent && row.done && row.homed));
+			return row;
+		}
+		const f1 = await gesture(['trigger'], { trigger: 0.25 }, ['trigger'], { pull: true });
+		check('first-timer 1: the inflator taken by a TRIGGER pull, the finger then resting on the trigger at 0.25 (never back to 0): the press that took it squeezes nothing (the resting finger only a little: the needle under the band), the trigger then brings the needle into the band; the pump stays in the hand', f1.ok, f1);
+		const f2 = await gesture(['trigger', 'squeeze'], {}, ['trigger', 'squeeze'], { toEnd: true });
+		check('first-timer 2: the inflator taken by the WHOLE hand (grip and trigger in the same frame), opened, then the whole hand squeezes the needle into the band and holds it there: the stent opens with the pump still in the hand (no press puts it down); the hand opens, the rescue ends and the pump goes back to the tray', f2.ok, f2);
+		const f3 = await gesture(['squeeze'], {}, ['squeeze']);
+		check('first-timer 3: the GRIP alone takes the inflator and squeezes the needle into the band; the pump stays in the hand', f3.ok, f3);
+		const f4 = await gesture(['squeeze'], { squeeze: 1 }, ['trigger']);
+		check('first-timer 4: taken by the GRIP and the grip held down all along ("holding it for real"): the held grip squeezes nothing, the TRIGGER brings the needle into the band; the pump stays in the hand', f4.ok, f4);
+		rescue.leave();
+		await rest(hand);
+		device('left').connected = true;
+		await until(() => hands.status().hands.left.tracked, 4);
+		await rest('left');
+	}
+
 	async function run() {
 		status = 'running';
 		await until(() => controllers.left && controllers.right && getPlacement().placed && getPlacement().phase === 'idle', 10);
 		await frames(10);
 		stubActuators();
 		lookDown(42);
+		if (query.part === 'first') {
+			await firstTimer();
+			return;
+		}
 
 		// The tray against the L3 UI band (the pause handle, the card band).
 		rescue.enter({});
@@ -819,6 +895,8 @@ export function startDevScene(globals, frameHooks, options) {
 			b = await mission('b', 'left', { waitMinutes: 120, clumsy: true, takeBy: 'pull' });
 			check('b facts: the clumsy hand is reported in the facts (more than one try at the band, its OWN leaves only - the pause in its hold added none - and seconds above it) and costs a skill flag, never muscle', b.facts.balloonTries >= 2 && b.facts.bandLeaves >= 1 && b.facts.bandLeaves === b.bandOuts && b.facts.overSeconds > 0.8 && b.skill.needleKept === false && b.saved === 15, { facts: b.facts, skill: b.skill, bandOuts: b.bandOuts });
 		}
+		// The first-timer's gestures (T-013).
+		await firstTimer();
 		if (a && b) check('speed: the slow run took more than twice the hands\' seconds of the quick one; 50 and 15 follow the call alone', b.seconds > 2 * a.seconds && a.saved === 50 && b.saved === 15, { quickS: round(a.seconds, 10), slowS: round(b.seconds, 10), saved: [a.saved, b.saved] });
 
 		// The other two calls, at once (no run); skip; leave.

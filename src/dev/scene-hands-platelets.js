@@ -25,6 +25,10 @@
  *                    once by the eye, one carried on), run B with the LEFT
  *                    hand alone, then Calm, skip and leave. About 80 s:
  *                      bash tools/shot.sh --timeout 280000 xr dev=hands-platelets only=selftest
+ *   part=first       with only=selftest: the FIRST-TIMER block alone (T-013:
+ *                    the gestures of the owner's first try, and the way
+ *                    on's ring); the full selftest runs it after Calm:
+ *                      bash tools/shot.sh --timeout 180000 xr dev=hands-platelets only=selftest part=first
  *
  * Report (`devScene`): the selftest's checks, the beat's status, the reach
  * rows (E and E - 0.10), the section's numbers, the stand-in copy, haptic
@@ -646,14 +650,121 @@ export function startDevScene(globals, frameHooks, options) {
 		check('leave: nothing of the beat is left to take; the tray is gone; the strip clock is given back; the copy hidden', !plate.active && !plate.group.visible && !hs.grabbables.some((g) => /^Plate_/.test(g.id)) && sec.clockKey() === null && heart.state.hidden > 0, { grabbables: hs.grabbables.map((g) => g.id), clock: sec.clockKey() });
 	}
 
+	/**
+	 * FIRST-TIMER (T-013, D-063 (3); the pattern of the heart's block in
+	 * src/dev/scene-hands.js): the RIGHT hand alone (the left controller
+	 * away) places three platelets the way a first-timer's hand does it:
+	 * taken by the TRIGGER, the finger then RESTING on it at 0.25, a full
+	 * press while aimed; taken by the WHOLE hand (grip and trigger in the
+	 * same frame), opened, the whole hand again while aimed; taken by the
+	 * GRIP and the grip held down all along ("holding it for real"), the
+	 * TRIGGER while aimed. Each must let the chip go onto the patch. First
+	 * the way on's ring (a chip on the tray, then the patch while one is
+	 * carried and not aimed). Written against the fixed module: on the
+	 * module of 1a1c22f checks 3 and 4 fail (the numbers are in the
+	 * hand-back).
+	 */
+	async function firstTimer() {
+		const hand = 'right';
+		device('left').connected = false;
+		await until(() => !hands.status().hands.left.tracked, 3);
+		await rest(hand);
+		heart.reset();
+		const E0 = events.length;
+		plate.enter({ tearAfterS: 0 });
+		look(20);
+		await until(() => st().simPhase === 'PLACE', 6);
+		const has = typeof plate.hint === 'function';
+		const ringAt = () => {
+			const r = plate.group.getObjectByName('Plate_WayRing');
+			return r && r.visible ? posOf(r) : null;
+		};
+		const way = () => st().way || {};
+		// 4 THE WAY ON: a chip on the tray (the middle one), with three soft ticks.
+		if (has) plate.hint('platelet', 1);
+		const t4 = performance.now();
+		await until(() => (way().counts || {}).ticks >= 3 || performance.now() - t4 > 5000, 6);
+		const atChip = ringAt();
+		const mid = trayChip(2);
+		const way4 = { shown: !!atChip, gapMm: atChip && mid ? round(atChip.distanceTo(posOf(mid.group)) * 1000, 10) : null, ticks: (way().counts || {}).ticks };
+
+		/** Takes the chip at place `p` with `by`, leaves those buttons at `restAt`, then aims and presses `letBy`. */
+		async function gesture(p, by, restAt, letBy) {
+			const c = trayChip(p);
+			if (!c) return { ok: false, why: 'no chip' };
+			await palmTo(hand, posOf(c.group).add(V(0, 0.01, 0.025)));
+			for (const b of by) device(hand).updateButtonValue(b, 1);
+			await frames(4);
+			const took = hands.heldBy(hand) === c.id;
+			for (const b of by) device(hand).updateButtonValue(b, restAt[b] || 0);
+			await frames(6);
+			// Carried, not yet aimed: the way's ring stands at the patch.
+			await aimAt(hand, aimFrom(hand), aimFrom(hand).add(V(0, -0.3, 0.1)), 4);
+			const ringPatch = ringAt();
+			const atPatch = ringPatch ? round(ringPatch.distanceTo(patchMid()) * 1000, 10) : null;
+			const n0 = st().placed;
+			await aimAt(hand, aimFrom(hand), patchMid(), 4);
+			const aimed = st().aimed[hand];
+			const ringWhileAimed = !!ringAt();
+			for (const b of letBy) device(hand).updateButtonValue(b, 1);
+			await frames(4);
+			const onPatch = await until(() => c.state === 'onPatch' || c.state === 'toPatch', 2);
+			const row = { took, aimed, onPatch, placed: st().placed - n0, held: hands.heldBy(hand), chip: c.state, buttons: (st().buttons || {})[hand], wayAtPatchMm: atPatch, ringWhileAimed };
+			for (const b of ['trigger', 'squeeze']) device(hand).updateButtonValue(b, 0);
+			await frames(4);
+			await rest(hand);
+			row.ok = took && aimed && onPatch && row.placed === 1;
+			return row;
+		}
+		const f1 = await gesture(2, ['trigger'], { trigger: 0.25 }, ['trigger']);
+		check('first-timer 1: a chip taken by a TRIGGER pull, the finger then resting on the trigger at 0.25 (never back to 0), a full press while aimed at the tear: it glides onto the patch', f1.ok, f1);
+		const f2 = await gesture(1, ['trigger', 'squeeze'], {}, ['trigger', 'squeeze']);
+		check('first-timer 2: a chip taken by the WHOLE hand (grip and trigger in the same frame), the hand opened, the whole hand again while aimed: it glides onto the patch', f2.ok, f2);
+		const f3 = await gesture(3, ['squeeze'], { squeeze: 1 }, ['trigger']);
+		check('first-timer 3: a chip taken by the GRIP and the grip held down all along ("holding it for real"): the TRIGGER while aimed lets it go onto the patch (a grip held closed never blocks the let-go)', f3.ok, f3);
+		check('first-timer 4 (the way on): the lesson\'s hint draws a slow ring round a chip on the tray while no hand carries one (three soft ticks), round the far patch while one is carried and not aimed, none while it is aimed (the aim ring then)', has && way4.shown && way4.gapMm < 2 && way4.ticks === 3 && f1.wayAtPatchMm !== null && f1.wayAtPatchMm < 2 && !f1.ringWhileAimed, { tray: way4, patch: f1.wayAtPatchMm, ringWhileAimed: f1.ringWhileAimed });
+		// 5 nothing in Calm; level 0 takes it away.
+		await until(() => st().simPhase === 'PLACE' || st().simPhase === 'PLUG', 2);
+		plate.leave();
+		heart.reset();
+		plate.enter({ tearAfterS: 0 });
+		await until(() => st().simPhase === 'PLACE', 6);
+		if (has) plate.hint('platelet', 1);
+		await frames(6);
+		const shown5 = !!ringAt();
+		await setButton(hand, thumb(hand), 1);
+		await setButton(hand, thumb(hand), 0);
+		await until(() => getSessionState().calm, 2);
+		await frames(6);
+		const offInCalm = !ringAt();
+		leaveCalm('dev');
+		await until(() => !getSessionState().calm, 3);
+		await frames(6);
+		if (has) plate.hint(null, 0);
+		await frames(3);
+		const offAtZero = !ringAt();
+		check('first-timer 5 (the way on): nothing in a calm state; level 0 takes it away', has && shown5 && offInCalm && offAtZero, { shown5, offInCalm, offAtZero, events: since(E0).length });
+		plate.leave();
+		await rest(hand);
+		device('left').connected = true;
+		await until(() => hands.status().hands.left.tracked, 4);
+		await rest('left');
+	}
+
 	async function run() {
 		status = 'running';
 		await until(() => controllers.left && controllers.right && getPlacement().placed && getPlacement().phase === 'idle', 10);
 		await frames(10);
 		stubActuators();
+		if (query.part === 'first') {
+			await firstTimer();
+			return;
+		}
 		await runA();
 		await runB();
 		await runCalm();
+		// The first-timer's gestures and the way on (T-013).
+		await firstTimer();
 		const audit = auditPlateletCrew();
 		check('sim: the platelet logic\'s own audit rows hold (patch, plug, copy, bounds)', audit.pass, audit.numbers.rows);
 		const threads = auditPlateletThreads();

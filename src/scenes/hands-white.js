@@ -41,8 +41,15 @@
  *            to be on the hand's side of the fingertip. The cell is TAKEN
  *            the layer's way, by the palm: with the palm over it, or with
  *            the fingertip at it (a wide grab sphere).
- *   SQUEEZE  the larger of the hand's trigger and grip values, counted once
- *            the finger that took the cell has opened.
+ *   SQUEEZE  the larger of the hand's trigger and grip values; each button
+ *            counts once IT has been open (under the layer's own open value
+ *            0.35, well above a resting finger) since the take (T-013: the
+ *            first-timer's resting finger at 0.25 never came under 0.2, and
+ *            a grip held all along since the take blocked the trigger). The
+ *            layer's hold is sticky 'keep': no press lets the cell go (with
+ *            'grip' the whole-hand squeeze let go in the layer at every
+ *            second press and the next press took it again, with the take's
+ *            tick and sound in the middle of the work).
  *            On the lining, with the cell OVER A SEAM (its body touches the
  *            furrow between two lining cells): the cell is drawn onto the
  *            seam and passes BETWEEN the two cells (the sim: 3 s in all; it
@@ -104,6 +111,14 @@
  *                  shown, never a score) and, beside them, { supply,
  *                  ending: null | 'full' | 'left', load, called, waiting }:
  *                  the SAME object, rewritten every frame
+ *   white.hint(what, level)   THE WAY ON (T-013, V5_WAY of src/lesson/
+ *                  hands-beats.js): a slow ring at the thing to act on, with
+ *                  three soft ticks (the look of src/core/hands-hint.js,
+ *                  whose names do not cover this beat): 'white-take' the
+ *                  cell, 'white-in' the seam it stands nearest, 'white-
+ *                  swallow' the nearest waiting droplet; level 0 = off.
+ *                  Nothing in a calm state; a hint whose act is done shows
+ *                  nothing
  *   white.status() dev and audits (allocates); white.layoutReport() the
  *                  reach rows; white.stats() cost
  *   flags (read only): active, done (the end state is complete, or
@@ -148,6 +163,121 @@ import { hash32 } from '../sim/hash.js';
 
 const DEG = Math.PI / 180;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const smooth = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+
+/** THE WAY ON for H5-H7 (T-013, D-063 (2)): the lesson points at the thing
+ *  to act on `V5_WAY.pointS` after an asking line (src/lesson/hands-beats.js).
+ *  src/core/hands-hint.js draws that for slices A-C only, so these beats
+ *  draw the same ring themselves: its colour, its slow pulse IN onto the
+ *  thing (UI-86: <= 1 Hz; UI-84), three soft ticks with the first pulses in
+ *  the hand that should act (UI-72: with a visible twin), its material
+ *  parameters (the hint ring's program: no new program). One draw while
+ *  shown; nothing in a calm state. */
+export const WAY_POINT = Object.freeze({ color: 0x5fcfe0, periodS: 1.25, far: 1.6, opacity: 0.9, ticks: 3, tick: Object.freeze({ strength: 0.15, ms: 12 }), tickAt: 0.5, gapM: 0.006 });
+
+const _wayEye = new THREE.Vector3();
+const _wayScale = new THREE.Vector3();
+
+/**
+ * A slow ring that marks one thing (H5-H7's way on). `parent`: a still
+ * object of the beat (its root); `eye(out)` -> the world eye the ring faces.
+ *   way.set(what, level)  the lesson's hint (level 0 = off); returns true
+ *   way.draw(dt, at, radius, form, tickHand)   one frame: the ring round
+ *       world point `at` (radius in world metres), `form` names the thing
+ *       (a new one starts its pulse); `at` null = nothing to mark now
+ *   way.hide(), way.status(), way.dispose(); way.what, way.level
+ */
+export function createWayPointer({ hands, parent, name, eye }) {
+	const P = WAY_POINT;
+	const material = new THREE.MeshBasicMaterial({ color: P.color, transparent: true, opacity: 0, depthWrite: false, fog: false, toneMapped: false });
+	material.name = `${name}_WayMaterial`;
+	const geometry = new THREE.RingGeometry(0.92, 1, 48);
+	const ring = new THREE.Mesh(geometry, material);
+	ring.name = `${name}_WayRing`;
+	ring.visible = false;
+	ring.frustumCulled = false;
+	parent.add(ring);
+	let what = null;
+	let level = 0;
+	let t = 0;
+	let ticksLeft = 0;
+	let lastCycle = -1;
+	let ticked = false;
+	let form = null;
+	const counts = { sets: 0, shows: 0, ticks: 0 };
+	function hide() {
+		ring.visible = false;
+		form = null;
+	}
+	return {
+		ring,
+		set(w, l) {
+			const lv = l >= 2 ? 2 : l >= 1 ? 1 : 0;
+			if (!w || lv === 0) {
+				what = null;
+				level = 0;
+				ticksLeft = 0;
+				hide();
+				return true;
+			}
+			if (w !== what || lv !== level) {
+				// A new hint, or its next level: the ticks are offered again.
+				ticksLeft = P.ticks;
+				counts.sets++;
+			}
+			what = w;
+			level = lv;
+			return true;
+		},
+		get what() {
+			return what;
+		},
+		get level() {
+			return level;
+		},
+		draw(dt, at, radius, key, tickHand) {
+			if (!what || !at) {
+				if (ring.visible) hide();
+				return;
+			}
+			if (key !== form) {
+				// A new thing to mark: its pulse starts at its beginning.
+				form = key;
+				t = 0;
+				lastCycle = -1;
+				ticked = false;
+				counts.shows++;
+			}
+			t += dt;
+			const phase = (t / P.periodS) % 1;
+			const k = P.far - (P.far - 1) * smooth(phase);
+			parent.updateWorldMatrix(true, false);
+			parent.getWorldScale(_wayScale);
+			parent.worldToLocal(ring.position.copy(at));
+			ring.scale.setScalar(((radius + P.gapM) * k) / (_wayScale.x || 1));
+			ring.lookAt(eye(_wayEye));
+			material.opacity = P.opacity * Math.sin(Math.PI * phase);
+			ring.visible = true;
+			const cycle = Math.floor(t / P.periodS);
+			if (cycle !== lastCycle) {
+				lastCycle = cycle;
+				ticked = false;
+			}
+			if (!ticked && ticksLeft > 0 && phase >= P.tickAt) {
+				ticked = true;
+				ticksLeft--;
+				if (hands.pulse(tickHand || 'both', P.tick.strength, P.tick.ms)) counts.ticks++;
+			}
+		},
+		hide,
+		status: () => ({ what, level, shown: ring.visible, form, ticksLeft, counts: { ...counts } }),
+		dispose() {
+			ring.removeFromParent();
+			geometry.dispose();
+			material.dispose();
+		},
+	};
+}
 const r3 = (n) => Math.round(n * 1000) / 1000;
 const r4 = (n) => Math.round(n * 10000) / 10000;
 
@@ -183,9 +313,11 @@ export const HANDS_WHITE = Object.freeze({
 	 *  real wall (its own radius of 4 + half the furrow of 9): its body
 	 *  touches the furrow. Two thirds of the patch's inner lining. */
 	seamZoneUm: 8.5,
-	/** The finger that took the cell must open below this before a squeeze
-	 *  counts (the sim's own rule, kept here for every later take too). */
-	releaseBelow: 0.2,
+	/** A button squeezes only after it has been under this since the take
+	 *  (the layer's own open value; T-013: the sim's 0.2 never came back for
+	 *  a finger resting on the trigger). The sim's own first arming is fed
+	 *  by a zero squeeze in the frame after the take. */
+	releaseBelow: HANDS.openAt,
 	/** The glove lets go when the palm is this far beyond the block's edges
 	 *  (in its plane), behind its face, or `leaveFrontM` in front of it. */
 	leaveM: 0.15,
@@ -210,6 +342,7 @@ export const HANDS_WHITE = Object.freeze({
 
 const ST_ON_LINING = WHITE_STATES[1];
 const ST_ENTERING = WHITE_STATES[2];
+const ST_IN_WALL = WHITE_STATES[3];
 const ST_FILLED = WHITE_STATES[4];
 const ST_KEEPING_UP = WHITE_STATES[5];
 const ST_LEAVING = WHITE_STATES[6];
@@ -302,6 +435,9 @@ export function createHandsWhite({ hands, kit, onEvent = null }) {
 	tether.visible = false;
 	tether.frustumCulled = false;
 	group.add(tether);
+	// The way on (T-013): the ring faces the seat's eye (E in the root's frame).
+	const way = createWayPointer({ hands, parent: group, name: 'White', eye: (o) => group.localToWorld(o.set(0, EYE_Y, 0)) });
+	const _cellsScale = new THREE.Vector3();
 
 	// ── State ────────────────────────────────────────────────────────────
 	let active = false;
@@ -316,7 +452,10 @@ export function createHandsWhite({ hands, kit, onEvent = null }) {
 	let cellHand = null;
 	let offX = 0;
 	let offY = 0;
-	let armed = false;
+	/** Per button of the hand with the cell: it has been open since the
+	 *  take (it squeezes); the sim has had its zero squeeze after the take. */
+	const btn = { trigger: false, grip: false };
+	let simFed = false;
 	let wasPress = false;
 	let everTaken = false;
 	/** Where the glove asks the cell to be, and how far behind it is. */
@@ -482,7 +621,7 @@ export function createHandsWhite({ hands, kit, onEvent = null }) {
 	function letGo(why, sound) {
 		const hand = cellHand;
 		cellHand = null;
-		armed = false;
+		btn.trigger = btn.grip = false;
 		wasPress = false;
 		lagM = 0;
 		layerRelease();
@@ -500,7 +639,8 @@ export function createHandsWhite({ hands, kit, onEvent = null }) {
 		if (cellHand === hand) return;
 		if (cellHand || !(out.takeable || out.taken)) return;
 		cellHand = hand;
-		armed = false;
+		// The press that took it never squeezes: each button must open first.
+		btn.trigger = btn.grip = false;
 		wasPress = false;
 		resistT = 0;
 		// Sideways the cell keeps the place it has beside the fingertip; it is
@@ -517,9 +657,10 @@ export function createHandsWhite({ hands, kit, onEvent = null }) {
 		counts.takes++;
 	}
 	function released(hand, why) {
-		// A press that lets go in the layer (its sticky hold: the grip) does
-		// NOT end the work: the fingers are the squeeze. The hand keeps the
-		// cell until it moves away, a calm state or a lost controller.
+		// No press lets go in the layer (sticky 'keep', T-013): the fingers
+		// are the squeeze. The hand keeps the cell until it moves away, a calm
+		// state or a lost controller ('open' is kept as before, for a layer
+		// that would still send it).
 		if (hand !== cellHand || why === 'open') return;
 		letGo(why === 'lost' ? 'lost' : 'calm', false);
 	}
@@ -529,7 +670,8 @@ export function createHandsWhite({ hands, kit, onEvent = null }) {
 		object: carrier,
 		radius: W.grabM,
 		pull: false,
-		sticky: 'grip',
+		// No press lets it go (T-013): both buttons are the squeeze.
+		sticky: 'keep',
 		enabled: () => live() && !cellHand && (out.takeable || out.taken),
 		onGrab: taken,
 		onRelease: released,
@@ -539,7 +681,7 @@ export function createHandsWhite({ hands, kit, onEvent = null }) {
 		object: palmHold,
 		radius: W.holdM,
 		pull: false,
-		sticky: 'grip',
+		sticky: 'keep',
 		halo: false,
 		enabled: () => live() && !!cellHand && hands.holderOf(W.ids.cell) !== cellHand,
 		onGrab: taken,
@@ -569,6 +711,7 @@ export function createHandsWhite({ hands, kit, onEvent = null }) {
 			game.update(d, NaN, NaN, 0, true);
 			tether.visible = false;
 			tetherM = 0;
+			way.hide();
 			return;
 		}
 
@@ -592,10 +735,16 @@ export function createHandsWhite({ hands, kit, onEvent = null }) {
 					wantY = _loc.y + offY;
 					hx = wantX;
 					hy = F.liningY - wantY;
-					// The take was the same finger: it must open once.
-					if (!armed && s.max < W.releaseBelow) armed = true;
-					const press = armed && s.max >= WHITE_GAME.cell.enterAt;
-					sq = armed ? s.max : 0;
+					// The take was a press: each button squeezes once IT has opened.
+					if (!btn.trigger && s.trigger < W.releaseBelow) btn.trigger = true;
+					if (!btn.grip && s.grip < W.releaseBelow) btn.grip = true;
+					const v = Math.max(btn.trigger ? s.trigger : 0, btn.grip ? s.grip : 0);
+					// The sim arms itself on a squeeze under its own 0.2 after its
+					// take: it gets one zero squeeze in the frame after the take.
+					const fed = simFed || !out.taken ? 0 : 1;
+					if (!simFed && out.taken) simFed = true;
+					sq = fed ? 0 : v;
+					const press = !fed && v >= WHITE_GAME.cell.enterAt;
 					// A passage begins only OVER A SEAM (in or out).
 					const st = out.state;
 					if ((st === ST_ON_LINING || st === ST_KEEPING_UP) && out.taken && seamGap(out.x) > seamZoneM) {
@@ -674,7 +823,66 @@ export function createHandsWhite({ hands, kit, onEvent = null }) {
 
 		draw();
 		drawTether();
+		drawWay(d);
 		writeResult();
+	}
+
+	/** The way on (T-013): the thing the lesson's hint names, as it is now. */
+	function drawWay(d) {
+		if (!way.what) return;
+		const w = way.what;
+		const st = out.state;
+		let x = NaN;
+		let y = 0;
+		let r = out.radius;
+		let key = w;
+		if (w === 'white-take' || (w === 'white-in' && !cellHand)) {
+			// The cell, while it can be taken and no hand has it.
+			if (!cellHand && (out.takeable || (out.taken && (st === ST_ON_LINING || st === ST_IN_WALL || st === ST_KEEPING_UP)))) {
+				x = out.x;
+				y = F.liningY - out.y;
+				key = 'cell';
+			}
+		} else if (w === 'white-in') {
+			// On the lining with the cell: the seam it stands nearest.
+			if (st === ST_ON_LINING) {
+				let best = Infinity;
+				for (let i = 0; i < NS; i++) {
+					const g = Math.abs(G.seams[i] - out.x);
+					if (g < best) {
+						best = g;
+						x = G.seams[i];
+						key = `seam${i}`;
+					}
+				}
+				y = F.liningY;
+				r = G.radius;
+			}
+		} else if (w === 'white-swallow') {
+			// Inside the wall with the cell: the nearest waiting droplet.
+			if (cellHand && (st === ST_IN_WALL || st === ST_KEEPING_UP)) {
+				const drops = out.drops;
+				let best = Infinity;
+				for (let i = 0; i < ND; i++) {
+					if (drops.state[i] !== DROPLET.waiting) continue;
+					const dd = Math.hypot(drops.x[i] - out.x, drops.y[i] - out.y);
+					if (dd < best) {
+						best = dd;
+						x = drops.x[i];
+						y = F.liningY - drops.y[i];
+						key = `drop${i}`;
+					}
+				}
+				r = 0.6 * G.radius;
+			}
+		}
+		if (!Number.isFinite(x)) {
+			way.draw(d, null);
+			return;
+		}
+		cells.getWorldScale(_cellsScale);
+		cells.localToWorld(_a.set(x, y, 0));
+		way.draw(d, _a, r * _cellsScale.x, key, cellHand || 'both');
 	}
 
 	function enter(o = {}) {
@@ -687,7 +895,8 @@ export function createHandsWhite({ hands, kit, onEvent = null }) {
 		frozen = false;
 		done = false;
 		cellHand = null;
-		armed = wasPress = everTaken = swallowByHand = false;
+		btn.trigger = btn.grip = false;
+		simFed = wasPress = everTaken = swallowByHand = false;
 		offX = offY = lagM = tetherM = resistT = byHandSeen = 0;
 		shownCall = -1;
 		leadKnown.left = leadKnown.right = false;
@@ -708,6 +917,7 @@ export function createHandsWhite({ hands, kit, onEvent = null }) {
 		frozen = false;
 		group.visible = false;
 		tether.visible = false;
+		way.set(null, 0);
 		return true;
 	}
 
@@ -804,7 +1014,7 @@ export function createHandsWhite({ hands, kit, onEvent = null }) {
 			add(cell.stats());
 			add(droplets.stats());
 			for (const k of called) add(k.stats());
-			draws += 1 + (tether.visible ? 1 : 0);
+			draws += 1 + (tether.visible ? 1 : 0) + (way.ring.visible ? 1 : 0);
 			triangles += 12 + (tether.visible ? 12 : 0);
 		}
 		return { draws, triangles, calledCells: called.filter((k) => k.group.visible).length, newPrograms: 0 };
@@ -826,6 +1036,8 @@ export function createHandsWhite({ hands, kit, onEvent = null }) {
 		controlPoint,
 		stats,
 		result,
+		/** The way on (T-013): the lesson's hint for the act it waits for. */
+		hint: (what, level) => way.set(what, level),
 		get active() {
 			return active;
 		},
@@ -855,7 +1067,8 @@ export function createHandsWhite({ hands, kit, onEvent = null }) {
 				ending: done ? ending() : null,
 				held: cellHand,
 				layerHeld: registered ? hands.holderOf(W.ids.cell) || hands.holderOf(W.ids.hold) : null,
-				armed,
+				/** Each button of the hand with the cell squeezes (it has opened since the take). */
+				armed: { trigger: btn.trigger, grip: btn.grip },
 				offset: { x: r4(offX), y: r4(offY) },
 				want: { x: r4(wantX), y: r4(wantY) },
 				cell: { x: r4(out.x), y: r4(F.liningY - out.y), radius: r4(out.radius) },
@@ -868,6 +1081,7 @@ export function createHandsWhite({ hands, kit, onEvent = null }) {
 				speedMps: r4(G.speed),
 				work: { front: r3(work.front), below: r3(work.below) },
 				counts: { ...counts },
+				way: way.status(),
 				sim: game.status(),
 				log: log.slice(-30),
 			};
@@ -882,6 +1096,7 @@ export function createHandsWhite({ hands, kit, onEvent = null }) {
 			trayMaterial.dispose();
 			tetherGeometry.dispose();
 			tetherMaterial.dispose();
+			way.dispose();
 			group.removeFromParent();
 			if (hands.features && hands.features.white === api) delete hands.features.white;
 		},
