@@ -2723,11 +2723,13 @@ answered the committed design V6 b399b91 (rows marked "V6 BQ-..." in their gloss
 | FIBR.h1.1 | h1 | Нэг ялтсаас нөгөө рүү<br>гараа чирээрэй. | 21 / 15 | Hint: drag your hand from one platelet to another | - | G-007 | PROV |
 | FIBR.fbr.1 | fbr | Утаслаг тор үүсч байна. | 23 | A net of threads is forming. After the first thread | F-106, F-109 | G-090 | PROV |
 | FIBR.fbr.2 | fbr | Тор урсгалаар ирсэн улаан<br>эсийг барьж авлаа. | 25 / 18 | The net has caught red cells that the flow brought (caught, never "stuck": «наалдах» is not used for red cells) | F-106, F-107, F-100 | G-090, G-005 | PROV |
-| FIBR.fbr.3 | fbr | Тор ба улаан эс нэмэгдэх<br>тусам судас нарийсна. | 24 / 21 | The more net and red cells, the narrower the artery. After stage 2 | F-107, F-154 | G-090, G-061 | PROV |
+| FIBR.fbr.3 | fbr | Тор ба улаан эс нэмэгдэх<br>тусам дотор өргөн багасна. | 24 / 26 | The more net and red cells, the smaller the inner width. After stage 2. CHANGED 2026-12-14 (build read D-5; was «...тусам судас нарийсна.»: "the artery narrows" can be read as the wall squeezing, the same fix as CLOT.fbr.1, V6 BQ-C2) | F-107, F-154 | G-090, G-213 | PROV |
 | FIBR.fbr.4 | fbr | Утаслаг ялтсуудын дээр<br>үүснэ. | 22 / 6 | Threads form on the platelets. Once, when a drag starts or ends on whole lining, the unbroken cap or mid-stream (no thread forms; no "wrong" cue) | F-248, F-106 | G-089, G-007 | PROV |
 | FIBR.note.1 | note | Биед утаслаг өөрөө үүснэ. | 25 | Strip note while the hand draws threads: in the body the threads form by themselves (the hand marks where; it is not a force) | F-248, F-106 | G-089 | PROV |
 | FIBR.note.2 | note | Нэг утаслаг олныг төлөөлнө. | 27 | Strip note in turn: one thread stands for many (six by hand is an illustration number). NOTE.note.6 with its computed KF takes the other turns | F-109 | G-089 | PROV |
+| FIBR.note.3 | note | Өсөлтийн хурдыг бид зурсан. | 27 | NEW 2026-12-14 (build read D-1): we drew how fast it grows. The model-time note of H7+ with «Загвар» from the plug to PLAT.fbr.4, in place of NOTE.note.21, which names «бүлэн» before its term page. No term in it | F-105, F-154, F-250 | - | PROV |
 | RELS.note.2 | note | Цусанд тэд үргэлж байдаг. | 25 | H4 strip note while the dots are on the tray or the glove: they are always in the blood (a normal part of blood; the hand is a researcher's release, not a poison) | F-070, F-071 | - | PROV |
+| RELS.note.3 | note | Цэгийн тоо нь жишээ. | 20 | NEW 2026-12-14 (build read D-4): the number of dots is an example (the fixed counts 2 / 1 / 1 and 5 / 1 / 4 are authored; the direction is RELS.note.1's). With RELS.fbr.1, while the dots' fates stand; the one-line form of TWIN.fig.1 for the strip | F-246, F-250 | - | PROV |
 | RELS.cap.3 | cap | Хаана олон нь үлдэх вэ?<br>Заагаад дараарай. | 23 / 17 | The guess (unscored, no answer cue): where will many of them stay? Point and press. AFTER RELS.cap.1 (the term it refers to), before RELS.cap.2 (V6 BQ-B1). «үлдэх» = stay: the lesson is holding (F-246 D-063 clause) | F-246, F-072 | - | PROV |
 | RELS.h1.1 | h1 | Суллагчийг аваад цагираг<br>руу заагаарай. | 24 / 14 | Hint: take the releaser and point at the ring (the puff goes INTO THE BLOOD above the place; «суллагч» = the tool, teacher's read) | F-215 | - | PROV |
 | CLOT.fbr.1 | fbr | Ялтсууд хагарлыг бүрхэж,<br>дотор өргөн багаслаа. | 24 / 21 | After the first measurement in H7+ (C1): the platelets covered the crack, and the inner width became smaller (read-out about «0,6» after H6's «0,8»). Bio's fix of the draft «...судас нарийслаа» (could read as the wall squeezing) (V6 BQ-C2) | F-101, F-107 | G-007, G-213 | PROV |
@@ -2744,8 +2746,8 @@ answered the committed design V6 b399b91 (rows marked "V6 BQ-..." in their gloss
 | HB15.fbr.6 | fbr | Гэр бүлдээ хэлээрэй: том хүн<br>даралтаа хэмжүүлж болно. | 28 / 24 | Tell your family: adults can have their blood pressure measured (HAB.card.4, second line; replaces HAB.fbr.h5 on the hands route) | F-239, F-193 | G-109 | PROV |
 | HB15.fbr.5 | fbr | Зуршил бүр эрсдэл бууруулна. | 28 | Each habit lowers the risk. ONLY after a choice of HAB.card.1-3 (not after HAB.card.4) | F-232 | G-106 | PROV |
 | HB15.note.1 | note | Том хүмүүсийн судалгаанаас. | 27 | Strip note with HB15.fbr.1-3: from studies of adults | F-231, F-232 | - | PROV |
-| HB15.pan.1 | pan | Зүрхээ хамгаалах нэг зуршил<br>сонгоорой. | 27 / 10 | HAB.pan.1 re-broken for 28 (same words): choose one habit that protects your heart. Optional; the "next" is always visible | F-193 | - | PROV |
-| HB15.fbr.7 | fbr | Зүрхээ хамгаалах зуршил<br>одооноос эхэлдэг. | 23 / 17 | HAB.fbr.1 re-broken for 28 (same words): habits that protect your heart start now. The closing line after every choice | F-077, F-134 | - | PROV |
+| HB15.pan.1 | pan | Эрсдэл бууруулах нэг зуршил<br>сонгоорой. | 27 / 10 | Choose one habit that lowers the risk. Optional; the "next" is always visible. CHANGED 2026-12-14 (build read D-6; was HAB.pan.1 re-broken, «Зүрхээ хамгаалах ...»: "protects" reads as a certainty, F-251 "lowers the risk") | F-193, F-232 | G-106 | PROV |
+| HB15.fbr.7 | fbr | Эрсдэл бууруулах зуршил<br>одооноос эхэлдэг. | 23 / 17 | Habits that lower the risk start now. The closing line after every choice. CHANGED 2026-12-14 (build read D-6; was «Зүрхээ хамгаалах зуршил ...») | F-077, F-134, F-232 | G-106 | PROV |
 | HB15.fbr.8 | fbr | Давс бага, хөдөлгөөн их.<br>Даралтыг хэмжиж л мэднэ. | 24 / 24 | Back of the bench token «Цусны даралт ихсэх» (V6 Part C): little salt, much movement. Blood pressure is known only by measuring (replaces the designer's adult-addressed «Томчууд ... шалгуулаарай») | F-239, F-133 | G-109 | PROV |
 | HB15.fbr.9 | fbr | Гэр бүлдээ хэлээрэй: томчууд<br>холестеринээ шалгуулна. | 28 / 23 | Back of the token «Цусан дахь холестерин ихсэх»: tell your family: adults have their cholesterol checked (the student's own act is sharing, HAB.card.4; no claim that food lowers it - no row) | F-193, F-134 | G-064 | PROV |
 | HB15.fbr.10 | fbr | Өдөр бүр хөдлөх нь эрүүл<br>мэндэд тустай. | 24 / 14 | Back of the token «Илүүдэл жин» (V6 BQ-D2, in place of the designer's HABT.fbr.8; the move pictogram only, the neutral "turned" mark, never "reduced"): moving every day is good for health. NO weight word, no body, no food advice to 13-15-year-olds on weight (G-206; body-image risk at this age) | F-222 | - | PROV |
@@ -2783,4 +2785,10 @@ Biology teacher's read: every row; in particular «Чамаас түрүүлэх
 (RIDE.fbr.7), «тааралдсангүй» (RIDE.fbr.5), «эгнээ» (RIDE.fbr.8), «утаслаг татаарай» (FIBR.cap.2), «өөрөө үүснэ»
 (FIBR.note.1), «эрсдэл буурна» (HB15.fbr.1-3), «мэдэрдэггүй» (HB15.fbr.4). Physician's read: RIDE.fbr.2, .4, FIBR.cap.1,
 FIBR.fbr.2, .4, HB15.fbr.4, .5. The main session adds `RIDE`, `FIBR`, `HB15` to the u02 pack and regenerates.
+
+### 48.6 Build read, 2026-12-14 (`docs/reviews/bio-2026-12-14-owner-try-1-build-read.md`)
+
+Two rows new (FIBR.note.3, RELS.note.3), three rows changed (FIBR.fbr.3, HB15.pan.1, HB15.fbr.7); all PROV, counted by
+hand, each line <= 28. Live total 925. The main session regenerates `src/lesson/strings-hands.js` (groups FIBR, RELS,
+HB15). Teacher's read added: «Өсөлтийн хурдыг» (FIBR.note.3), «Эрсдэл бууруулах зуршил» (HB15.pan.1, .fbr.7).
 
