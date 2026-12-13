@@ -76,10 +76,12 @@
  * points, no count on screen, no cue at the shut (bio 1.5, 3.2): `haptic`
  * is ONE tick of fixed strength for a platelet that holds.
  */
-import { CLOT_T, MAX_STEP_SECONDS, MODEL_ENLARGEMENT, MODEL_MAGNIFICATION, MODEL_M_PER_MM, PLATELET_DIAMETER_UM } from './params.js';
+import { CLOT_D_SIZEABLE, CLOT_T, MAX_STEP_SECONDS, MODEL_ENLARGEMENT, MODEL_MAGNIFICATION, MODEL_M_PER_MM, PLATELET_DIAMETER_UM, RED_DIAMETER_UM } from './params.js';
 import { HEART_SQUEEZE, squeezeMotion } from './heart-squeeze.js';
 import { SECTION_HOLDS, SECTION_SCALE } from './params-v31.js';
-import { clotCurves } from './clot.js';
+import { clotCurves, openDiameter } from './clot.js';
+import { formatMm, measureChannel } from './channel-measure.js';
+import { smooth01 } from './flow.js';
 
 /**
  * Every constant of the beat. "bio" = the value of the review's tables 3.2
@@ -136,6 +138,49 @@ export const PLATELET_CREW = Object.freeze({
 	/** ONE tick of fixed strength for a platelet that holds; none for one
 	 *  that is carried on, none at the shut (bio 1.5, 3.2). Strength: design. */
 	haptic: Object.freeze({ tick: 0.3 }),
+	/** H7+ (T-013, D-063; createPlateletCrew({ threads: true }) only - the
+	 *  beat as built is untouched without it): after the three, the clump,
+	 *  then the student draws fibrin threads in stages, the flow brings red
+	 *  cells into the net, and the channel shuts by itself. "bio" = owner-
+	 *  try review 2.2 and the answer BQ-C1 (copied; F-250); "design" = a
+	 *  feel value that claims nothing. See createPlateletCrew's notes. */
+	threads: Object.freeze({
+		/** Stages and hand threads per stage: 3 x 2 = 6, an illustration
+		 *  number (FIBR.note.2) (bio). */
+		stages: 3,
+		perStage: 2,
+		/** No thread started for this long: one forms by itself between the
+		 *  two nearest anchors; every player ends the same (bio). */
+		assistS: 4,
+		/** The DRAWN closed share of the channel: after the platelet plug,
+		 *  then after each stage (bio 2.2, V6 b399b91; authored). */
+		closed: Object.freeze([0.3, 0.5, 0.7, 0.85]),
+		/** Red cells held in the net after each stage, IN ALL (3, then 5,
+		 *  then 8; mostly on the up- and downstream faces, the part over the
+		 *  tear stays pale) (bio; authored). */
+		caught: Object.freeze([3, 5, 8]),
+		/** From 0.85 to shut by itself (PLAT.fbr.3) (bio: about 4 s). */
+		toShutS: 4,
+		/** A stage's play once its two threads have formed: the model's finer
+		 *  net round them, its red cells brought by the flow, the narrowing
+		 *  (design). The plug grows to 0.3 over bio's pale window (1-6 s). */
+		stagePlayS: 3,
+		/** A thread forms along the drag in this long; the next one starts
+		 *  forming no sooner than this after the last (a faster hand is not
+		 *  followed faster; nothing is scored by speed) (design). */
+		formS: 0.6,
+		minGapS: 1.0,
+		/** A red cell is carried in by the flow over this long, from this far
+		 *  upstream of the clot (real mm) (design). */
+		arriveS: 1.5,
+		fromMm: 3,
+		/** The generous snap: the clot and this many platelet widths round it
+		 *  are anchors (design). */
+		snapWidths: 1,
+		/** H6's inner width at 65, real mm (the sim's value, 0.75): the
+		 *  read-out is W = this x sqrt(1 - drawn closed share) (bio BQ-C1). */
+		width65Mm: measureChannel(SECTION_HOLDS.age.stops[SECTION_HOLDS.age.stops.length - 1]).channelMm,
+	}),
 });
 
 export const PLATELET_PHASES = Object.freeze(['WAIT', 'PLACE', 'PLUG', 'BLOCKED']);
@@ -178,7 +223,37 @@ export const PLATELET_EVENT = Object.freeze({
 	motionFell: 1024,
 	/** A press on the copy's artery: nothing changes (PLAT.fbr.7, once). */
 	pressed: 2048,
+	/** H7+ only (`threads: true`). The clump covers the crack: drawn closed
+	 *  share 0.3, the first measurement (C1, CLOT.fbr.1). In this mode
+	 *  `threads` = the first thread has formed (FIBR.fbr.1) and `red` = the
+	 *  first red cell is held (FIBR.fbr.2). */
+	plugged: 4096,
+	/** A thread has formed (one neutral tick for a hand's; FIBR.note.2 in
+	 *  turn); `assisted` with it when it formed by itself. */
+	formed: 8192,
+	assisted: 16384,
+	/** A drag that started or ended off the clot: no thread (FIBR.fbr.4,
+	 *  the lesson shows it once; no "wrong" cue). */
+	refused: 32768,
+	/** A stage's net, red cells and narrowing have played (after stage 2:
+	 *  FIBR.fbr.3). `out.stagesPlayed` says which. */
+	stage: 65536,
 });
+
+/** What a drawn thread did (the return of `thread`; H7+ only). */
+export const THREAD_RESULT = Object.freeze({
+	/** Nothing: not open, Calm, the six are drawn, the channel is shut, or a
+	 *  drag from an anchor to itself (the trace fades). */
+	none: 0,
+	/** A thread forms along the drag. */
+	formed: 1,
+	/** Started or ended off the clot (whole lining, the unbroken cap,
+	 *  mid-stream): no thread forms (FIBR.fbr.4). */
+	refused: 2,
+});
+
+/** Kinds of anchor a thread may start and end on (H7+). */
+export const THREAD_ANCHOR = Object.freeze({ platelet: 0, mass: 1, rim: 2, thread: 3 });
 
 const P = PLATELET_CREW;
 const TEAR = SECTION_HOLDS.tear;
@@ -191,6 +266,33 @@ export const PLATELET_REPLAY = (T_END * 60) / P.plug.shutSeconds;
 function ramp(win, t) {
 	const v = (t - win[0]) / (win[1] - win[0]);
 	return v > 0 ? (v < 1 ? v : 1) : 0;
+}
+
+/** H7+: the story's fill (clot time / 17 min) at which the laboratory
+ *  curve's closed share 1 - d^2 is `o` (the inverse of clot.js
+ *  openDiameter), so the far model shows the DRAWN closed share. */
+export function fillOfClosedShare(o) {
+	if (!(o > 0)) return 0;
+	const d = Math.sqrt(Math.max(0, 1 - Math.min(1, o)));
+	const T = d >= CLOT_D_SIZEABLE ? CLOT_T.firstBuild + ((1 - d) / (1 - CLOT_D_SIZEABLE)) * (CLOT_T.sizeable - CLOT_T.firstBuild) : CLOT_T.sizeable + (1 - d / CLOT_D_SIZEABLE) * (CLOT_T.closed - CLOT_T.sizeable);
+	return T / CLOT_T.closed;
+}
+
+/** H7+: the read-out of H6's caliper for a drawn closed share (bio BQ-C1):
+ *  W = 0.75 mm x sqrt(1 - share) - the round channel of equal open area is
+ *  the sim's working only, never a word on screen. */
+export function threadWidthMm(closed) {
+	return P.threads.width65Mm * Math.sqrt(Math.max(0, 1 - Math.min(1, closed)));
+}
+
+/** H7+: NOTE.note.6's {KF} for a thread drawn `drawnM` wide in a frame of
+ *  magnification M (fibrin 0.1-0.2 um, F-109): computed, never typed; at M
+ *  145 a 2 mm strand is about 90 (bio 2.2). Two significant figures. */
+export function fibrinThreadFactor(drawnM, magnification) {
+	const kf = drawnM / (0.15e-6 * magnification);
+	if (!(kf > 0)) return 0;
+	const e = Math.pow(10, Math.floor(Math.log10(kf)) - 1);
+	return Math.round(kf / e) * e;
 }
 
 /** The story's tear value that shows the far model's first platelets in
@@ -235,10 +337,24 @@ export function createPlateletCrew(options = {}) {
 	const k = want < H.minTimeScale ? H.minTimeScale : want > 1 ? 1 : want;
 	const beatFloor = options.main === false ? H.beatSide : H.beatMain;
 	const curve = {};
+	// H7+ (`threads: true`): threads, anchors, the net's red cells.
+	const THR = options.threads === true;
+	const TH = P.threads;
+	const NT = TH.stages * TH.perStage;
+	const NC = TH.caught[TH.caught.length - 1];
+	/** Anchors: the three platelets, the mass, the two torn rims, the six threads. */
+	const A_MASS = NR;
+	const A_RIM = NR + 1;
+	const A_THR = NR + 3;
+	const NA = A_THR + NT;
+	const SNAP = TH.snapWidths * W;
+	/** One red cell as drawn in this frame (as plateletWidth). */
+	const RW = ((RED_DIAMETER_UM.mode * 1e-6 * MODEL_MAGNIFICATION * MODEL_ENLARGEMENT) / SECTION_SCALE) * (K / P.scale);
 
-	const s = { ph: PH.WAIT, placed: 0, plugT: 0, tearV: tearForPlaced(0), pending: 0, hap: 0, shown: false, hT: 0, level: 0, on: false, fell: false, carryNext: 0, t: 0, crackT: -1 };
+	const s = { ph: PH.WAIT, placed: 0, plugT: 0, tearV: tearForPlaced(0), pending: 0, hap: 0, shown: false, hT: 0, level: 0, on: false, fell: false, carryNext: 0, t: 0, crackT: -1, thrOpen: false, plugged: false, formed: 0, idle: 0, drag: false, lastStart: -1e9, played: 0, playT: -1, closeT: -1, closed: 0, firstRed: false, tenths: -1 };
 	const cfx = new Float64Array(NCARRY);
 	const cq = new Float64Array(NCARRY);
+	const tStart = new Float64Array(NT);
 
 	const out = {
 		phase: PLATELET_PHASES[0],
@@ -289,17 +405,234 @@ export function createPlateletCrew(options = {}) {
 		 *  motion), 'fast' = «{R}× хурдан» with this file's R, 'still' =
 		 *  «Зогссон» (the model's timeMode words). */
 		timeMode: null,
+		/** The DRAWN closed share of the channel the plaque left (H7+: 0.3
+		 *  after the plug, 0.5 / 0.7 / 0.85 after the stages, 1 at the shut;
+		 *  else the laboratory curve's 1 - d^2). */
+		closed: 0,
+		/** H7+: the read-out of H6's caliper for the drawn share (bio BQ-C1):
+		 *  mm = 0.75 x sqrt(1 - closed); shown «{W}» digits, null at the shut
+		 *  (the marks meet, CLOT.fbr.4) and after a skip (no width after a
+		 *  skip: available false, mm NaN). */
+		width: { mm: P.threads.width65Mm, shown: formatMm(P.threads.width65Mm), available: true },
+		/** H7+: the threads are open (the lesson's cue); the stage whose
+		 *  threads are drawn now (1..3; 4 = all six drawn; 0 = not open);
+		 *  stages played (0..3); the last closure runs. */
+		threadsOpen: false,
+		stage: 0,
+		stagesPlayed: 0,
+		closing: false,
+		/** H7+: the threads (`formed` of 6): anchor ids at either end, their x
+		 *  (and `a`) in the hand's frame, who made them (0 the hand, 1 by
+		 *  itself, 2 the skip) and how far each has formed along its drag. */
+		strands: { count: NT, formed: 0, a: new Int8Array(NT), b: new Int8Array(NT), x0: new Float32Array(NT), x1: new Float32Array(NT), a0: new Float32Array(NT), a1: new Float32Array(NT), by: new Uint8Array(NT), level: new Float32Array(NT) },
+		/** H7+: the model's finer net round each stage's two threads, 0..1. */
+		net: new Float32Array(TH.stages),
+		/** H7+: red cells brought by the FLOW and held in the net (`held` of
+		 *  8): where each is held (x; `side` -1 the upstream face, +1 the
+		 *  downstream face - never over the tear), where the flow brings it
+		 *  from (fromX, upstream) and how far it has come (level 0..1). The
+		 *  hand never places, pushes or holds one. */
+		caught: { count: NC, held: 0, x: new Float32Array(NC), a: new Float32Array(NC), side: new Int8Array(NC), fromX: new Float32Array(NC), level: new Float32Array(NC) },
+		/** H7+: where a thread may start and end: the three platelets, the
+		 *  mass, the two torn rims, each formed thread (x, a; kind
+		 *  THREAD_ANCHOR; on = available now). */
+		anchors: { count: NA, x: new Float32Array(NA), a: new Float32Array(NA), kind: new Uint8Array(NA), on: new Uint8Array(NA) },
 		/** The fixed tick on the frame after a platelet has held, else 0. */
 		haptic: 0,
 		events: 0,
 		calm: false,
 		/** Plain counts for the lesson log - never shown, never a score. */
-		facts: { placed: 0, carried: 0, beforeCrack: 0, joined: 0, presses: 0, seconds: 0, placeSeconds: -1, shutAt: -1, skipped: false },
+		facts: { placed: 0, carried: 0, beforeCrack: 0, joined: 0, presses: 0, seconds: 0, placeSeconds: -1, shutAt: -1, skipped: false, threadsHand: 0, threadsAssist: 0, refused: 0, widthCount: 0, widths: new Float32Array(4) },
 	};
 	const F = out.facts;
 	const holds = out.holds;
 	const carried = out.carried;
 	const heart = out.heart;
+	const strands = out.strands;
+	const caught = out.caught;
+	const anchors = out.anchors;
+	const net = out.net;
+
+	// The anchors' fixed parts and the red cells' places (H7+): the mass in
+	// the middle of the patch, the torn rim at its two ends; red cells on the
+	// up- and downstream faces in turn, a row further out every two.
+	for (let i = 0; i < NA; i++) anchors.kind[i] = i < NR ? THREAD_ANCHOR.platelet : i === A_MASS ? THREAD_ANCHOR.mass : i < A_THR ? THREAD_ANCHOR.rim : THREAD_ANCHOR.thread;
+	anchors.x[A_MASS] = (X0 + X1) / 2;
+	anchors.x[A_RIM] = X0;
+	anchors.x[A_RIM + 1] = X1;
+	if (A) for (const i of [A_MASS, A_RIM, A_RIM + 1]) anchors.a[i] = (A[0] + A[1]) / 2;
+	for (let j = 0; j < NC; j++) {
+		const side = j & 1 ? 1 : -1;
+		const row = j >> 1;
+		caught.side[j] = side;
+		caught.x[j] = side < 0 ? X0 - (row + 0.5) * 0.6 * RW : X1 + (row + 0.5) * 0.6 * RW;
+		caught.a[j] = A ? A[0] + (((j * 0.618034) % 1) * (A[1] - A[0])) : 0;
+		caught.fromX[j] = XC - TH.fromMm * K;
+	}
+
+	function anchorOk(id) {
+		return Number.isInteger(id) && id >= 0 && id < NA && anchors.on[id] === 1;
+	}
+
+	/** Is there a thread between anchors i and j already? */
+	function joined(i, j) {
+		for (let n = 0; n < s.formed; n++) if ((strands.a[n] === i && strands.b[n] === j) || (strands.a[n] === j && strands.b[n] === i)) return true;
+		return false;
+	}
+
+	/** A thread from anchor a to anchor b (by 0 the hand, 1 by itself, 2
+	 *  the skip). It starts to form no sooner than minGapS after the last. */
+	function formThread(a, b, by) {
+		const i = s.formed;
+		strands.a[i] = a;
+		strands.b[i] = b;
+		strands.x0[i] = anchors.x[a];
+		strands.x1[i] = anchors.x[b];
+		strands.a0[i] = anchors.a[a];
+		strands.a1[i] = anchors.a[b];
+		strands.by[i] = by;
+		strands.level[i] = by === 2 ? 1 : 0;
+		tStart[i] = by === 2 ? s.t : Math.max(s.t, s.lastStart + TH.minGapS);
+		s.lastStart = tStart[i];
+		const k = A_THR + i;
+		anchors.x[k] = (strands.x0[i] + strands.x1[i]) / 2;
+		anchors.a[k] = (strands.a0[i] + strands.a1[i]) / 2;
+		anchors.on[k] = 1;
+		s.formed++;
+		strands.formed = s.formed;
+		s.idle = 0;
+		if (by === 0) F.threadsHand++;
+		else if (by === 1) F.threadsAssist++;
+		return i;
+	}
+
+	/** The assist's pair: the two nearest available anchors not yet joined
+	 *  (ties: the lower ids), never two at the same place. */
+	function assistThread(by) {
+		let best = Infinity;
+		let bi = A_MASS;
+		let bj = A_RIM;
+		for (let i = 0; i < NA; i++) {
+			if (!anchors.on[i]) continue;
+			for (let j = i + 1; j < NA; j++) {
+				if (!anchors.on[j] || joined(i, j)) continue;
+				const d = Math.abs(anchors.x[i] - anchors.x[j]) + Math.abs(anchors.a[i] - anchors.a[j]);
+				if (d < 0.25 * W) continue;
+				if (d < best - 1e-12) {
+					best = d;
+					bi = i;
+					bj = j;
+				}
+			}
+		}
+		return formThread(bi, bj, by);
+	}
+
+	/** First and one-past-last red cell of stage k. */
+	const caughtFrom = (k) => (k > 0 ? TH.caught[k - 1] : 0);
+
+	/** One frame of the H7+ growth (inside the plug phase); returns ev. */
+	function threadStep(h, ev) {
+		const G = P.plug;
+		const was = s.plugT;
+		s.plugT += h;
+		if (was < G.pale[0] && s.plugT >= G.pale[0]) ev |= E.pale;
+		// The clump grows by itself to the plug's share over bio's pale window.
+		if (!s.plugged) {
+			s.closed = TH.closed[0] * ramp(G.pale, s.plugT);
+			if (s.plugT >= G.pale[1]) {
+				s.plugged = true;
+				s.closed = TH.closed[0];
+				ev |= E.plugged;
+			}
+		}
+		// The threads form along their drags.
+		for (let i = 0; i < s.formed; i++) {
+			if (strands.level[i] >= 1) continue;
+			const v = (s.t - tStart[i]) / TH.formS;
+			strands.level[i] = v > 0 ? (v < 1 ? v : 1) : 0;
+		}
+		// No thread started for assistS: one forms by itself.
+		if (s.thrOpen && s.plugged && s.formed < NT && !s.drag) {
+			s.idle += h;
+			if (s.idle >= TH.assistS) {
+				if (s.formed === 0) ev |= E.threads;
+				assistThread(1);
+				ev |= E.formed | E.assisted;
+			}
+		}
+		// Each stage plays once its two threads have formed, in order.
+		if (s.plugged && s.played < TH.stages) {
+			const k = s.played;
+			const need = (k + 1) * TH.perStage;
+			if (s.playT < 0 && s.formed >= need && strands.level[need - 1] >= 1 && strands.level[need - 2] >= 1) s.playT = 0;
+			if (s.playT >= 0) {
+				s.playT += h;
+				const u = s.playT < TH.stagePlayS ? s.playT / TH.stagePlayS : 1;
+				s.closed = TH.closed[k] + (TH.closed[k + 1] - TH.closed[k]) * smooth01(u);
+				net[k] = u;
+				const c0 = caughtFrom(k);
+				const c1 = TH.caught[k];
+				const n = c1 - c0;
+				for (let j = c0; j < c1; j++) {
+					const start = n > 1 ? ((j - c0) * (TH.stagePlayS - TH.arriveS)) / (n - 1) : 0;
+					const v = (s.playT - start) / TH.arriveS;
+					caught.level[j] = v > 0 ? (v < 1 ? v : 1) : 0;
+					if (caught.level[j] >= 1 && j >= caught.held) {
+						caught.held = j + 1;
+						if (!s.firstRed) {
+							s.firstRed = true;
+							ev |= E.red;
+						}
+					}
+				}
+				if (u >= 1) {
+					s.played++;
+					s.playT = -1;
+					ev |= E.stage;
+				}
+			}
+		}
+		// The last closure, by itself (PLAT.fbr.3).
+		if (s.played >= TH.stages) {
+			if (s.closeT < 0) s.closeT = 0;
+			else s.closeT += h;
+			const u = s.closeT < TH.toShutS ? s.closeT / TH.toShutS : 1;
+			const c = TH.closed[TH.stages];
+			s.closed = c + (1 - c) * smooth01(u);
+			if (u >= 1) {
+				s.closed = 1;
+				s.ph = PH.BLOCKED;
+				F.shutAt = s.t;
+				ev |= E.shut;
+			}
+		}
+		return ev;
+	}
+
+	/** The width read-out for the drawn share (no allocation unless the
+	 *  shown tenths change). */
+	function writeWidth(closed) {
+		const w = out.width;
+		w.available = !F.skipped;
+		if (F.skipped) {
+			w.mm = NaN;
+			w.shown = null;
+			s.tenths = -2;
+			return;
+		}
+		w.mm = threadWidthMm(closed);
+		if (closed >= 1 - 1e-9) {
+			w.shown = null;
+			s.tenths = -1;
+			return;
+		}
+		const tenths = Math.floor((w.mm + 1e-6) * 10 + 0.5);
+		if (tenths !== s.tenths) {
+			s.tenths = tenths;
+			w.shown = formatMm(w.mm);
+		}
+	}
 
 	/** On the patch: inside it or within one platelet width of its outline
 	 *  (F-101 B-1; bio 3.2). */
@@ -385,18 +718,49 @@ export function createPlateletCrew(options = {}) {
 		const growing = s.ph >= PH.PLUG;
 		out.cling = growing ? ramp(G.cling, t) : 0;
 		out.pale = growing ? ramp(G.pale, t) : 0;
-		out.threads = growing ? ramp(G.threads, t) : 0;
-		out.red = growing ? ramp(G.red, t) : 0;
-		const fill = growing ? (t < G.shutSeconds ? t / G.shutSeconds : 1) : 0;
-		out.clotFill = fill;
-		out.clotT = fill * T_END;
-		out.clotLive = s.ph === PH.PLUG;
-		clotCurves(out.clotT, curve);
-		out.open = curve.d;
+		if (THR) {
+			// H7+: the drawn closed share drives everything; «Загвар» with the
+			// cells moving on the section's flow (never «{R}× хурдан» over
+			// moving cells: clotLive stays false, F-154 (11)).
+			let lv = 0;
+			for (let i = 0; i < s.formed; i++) lv += strands.level[i];
+			out.threads = lv / NT;
+			let cl = 0;
+			for (let j = 0; j < NC; j++) cl += caught.level[j];
+			out.red = cl / NC;
+			out.closed = s.closed;
+			out.clotFill = fillOfClosedShare(s.closed);
+			out.clotT = out.clotFill * T_END;
+			out.clotLive = false;
+			clotCurves(out.clotT, curve);
+			out.open = Math.sqrt(1 - s.closed);
+			out.timeMode = s.ph === PH.PLUG ? 'model' : s.ph === PH.BLOCKED ? 'still' : null;
+			for (let i = 0; i < NR; i++) {
+				anchors.on[i] = growing && i < s.placed ? 1 : 0;
+				anchors.x[i] = holds.x[i];
+				anchors.a[i] = holds.a[i];
+			}
+			anchors.on[A_MASS] = anchors.on[A_RIM] = anchors.on[A_RIM + 1] = growing ? 1 : 0;
+			out.threadsOpen = s.thrOpen;
+			out.stage = !s.thrOpen ? 0 : s.formed < NT ? Math.floor(s.formed / TH.perStage) + 1 : TH.stages + 1;
+			out.stagesPlayed = s.played;
+			out.closing = s.closeT >= 0 && s.ph === PH.PLUG;
+		} else {
+			out.threads = growing ? ramp(G.threads, t) : 0;
+			out.red = growing ? ramp(G.red, t) : 0;
+			const fill = growing ? (t < G.shutSeconds ? t / G.shutSeconds : 1) : 0;
+			out.clotFill = fill;
+			out.clotT = fill * T_END;
+			out.clotLive = s.ph === PH.PLUG;
+			clotCurves(out.clotT, curve);
+			out.open = curve.d;
+			out.closed = curve.o;
+			out.timeMode = s.ph === PH.PLUG ? 'fast' : s.ph === PH.BLOCKED ? 'still' : null;
+		}
 		out.flow = s.ph === PH.BLOCKED ? 0 : curve.q;
 		out.blocked = s.ph === PH.BLOCKED;
 		out.tearV = s.tearV;
-		out.timeMode = s.ph === PH.PLUG ? 'fast' : s.ph === PH.BLOCKED ? 'still' : null;
+		writeWidth(out.closed);
 		// The copy: shut at the model's block from the cue on; the times of
 		// the pinch (F-224), but it follows no finger and never opens.
 		heart.shown = s.shown;
@@ -457,7 +821,11 @@ export function createPlateletCrew(options = {}) {
 			s.tearV = Math.min(target, s.tearV + (s.ph >= PH.PLUG ? P.tearPerSecondAtThird : P.tearPerSecond) * h);
 			out.tearVChanged = true;
 		}
-		if (s.ph === PH.PLUG) {
+		if (s.ph === PH.PLUG && THR) {
+			// H7+: the clump, the stages, the last closure.
+			out.clotFillChanged = s.tearV >= 1;
+			ev = threadStep(h, ev);
+		} else if (s.ph === PH.PLUG) {
 			// By itself: the 14 s run whatever the hands do.
 			const G = P.plug;
 			const was = s.plugT;
@@ -506,7 +874,22 @@ export function createPlateletCrew(options = {}) {
 		carried.level.fill(0);
 		cfx.fill(0);
 		cq.fill(0);
+		s.thrOpen = s.plugged = s.drag = s.firstRed = false;
+		s.formed = s.idle = s.played = s.closed = 0;
+		s.lastStart = -1e9;
+		s.playT = s.closeT = s.tenths = -1;
+		tStart.fill(0);
+		for (const key of ['a', 'b', 'x0', 'x1', 'a0', 'a1', 'by', 'level']) strands[key].fill(0);
+		strands.formed = 0;
+		net.fill(0);
+		caught.level.fill(0);
+		caught.held = 0;
+		for (let i = 0; i < NR; i++) anchors.x[i] = anchors.a[i] = 0;
+		for (let i = A_THR; i < NA; i++) anchors.x[i] = anchors.a[i] = 0;
+		anchors.on.fill(0);
 		F.placed = F.carried = F.beforeCrack = F.joined = F.presses = 0;
+		F.threadsHand = F.threadsAssist = F.refused = F.widthCount = 0;
+		F.widths.fill(0);
 		F.placeSeconds = F.shutAt = -1;
 		F.skipped = false;
 		out.events = 0;
@@ -577,14 +960,106 @@ export function createPlateletCrew(options = {}) {
 				s.plugT = P.plug.shutSeconds;
 				s.tearV = 1;
 				F.shutAt = s.t;
+				if (THR) {
+					// H7+: the end state - six threads, the net, eight red cells
+					// held, the channel shut; no width after a skip.
+					s.plugged = true;
+					write();
+					while (s.formed < NT) assistThread(2);
+					strands.level.fill(1);
+					net.fill(1);
+					caught.level.fill(1);
+					caught.held = NC;
+					s.firstRed = true;
+					s.played = TH.stages;
+					s.playT = -1;
+					s.closeT = TH.toShutS;
+					s.closed = 1;
+				}
 			}
 			s.pending = 0;
 			s.hap = 0;
+			s.drag = false;
 			F.skipped = true;
 			out.events = 0;
 			out.haptic = 0;
 			write();
 			out.clotFillChanged = out.tearVChanged = true;
+		},
+		/** H7+ (`threads: true`): the lesson's cue that the threads may be
+		 *  drawn (after C1's measurement and FIBR.cap.1, FIBR.cap.2). Only
+		 *  once the three hold (the plug phase). The assist's clock runs from
+		 *  the plug's end. False otherwise. */
+		openThreads() {
+			if (!THR || s.ph !== PH.PLUG || out.calm) return false;
+			if (!s.thrOpen) {
+				s.thrOpen = true;
+				s.idle = 0;
+				write();
+			}
+			return true;
+		},
+		/** H7+: the anchor at a point the hand's ray hit ON THE CLOT (x along
+		 *  the vessel, a across if the scene has it): the nearest available
+		 *  anchor when the point lies on the clot or within the generous snap
+		 *  round it; -1 elsewhere. The scene passes only hits on the clot
+		 *  model or its anchor marks (whole lining, the unbroken cap and
+		 *  mid-stream are -1 by the scene's own hit test). */
+		anchorAt(x, a) {
+			if (!THR || s.ph < PH.PLUG || !Number.isFinite(x) || x < X0 - SNAP || x > X1 + SNAP) return -1;
+			if (A && Number.isFinite(a) && (a < A[0] - SNAP || a > A[1] + SNAP)) return -1;
+			let best = -1;
+			let bd = Infinity;
+			for (let i = 0; i < NA; i++) {
+				if (!anchors.on[i]) continue;
+				const d = Math.abs(anchors.x[i] - x) + (A && Number.isFinite(a) ? Math.abs(anchors.a[i] - a) : 0);
+				if (d < bd - 1e-12) {
+					bd = d;
+					best = i;
+				}
+			}
+			return best;
+		},
+		/** H7+: a drag starts at anchor `id`: true if it is one (the assist's
+		 *  clock stands while the hand drags). A drag that starts off the clot
+		 *  returns false and still ends with thread(-1, ...). */
+		beginThread(id) {
+			if (!THR || !s.thrOpen || out.calm || s.ph !== PH.PLUG || s.formed >= NT || !anchorOk(id)) return false;
+			s.drag = true;
+			s.idle = 0;
+			return true;
+		},
+		/** H7+: the drag ended; `a` and `b` are the anchors at its two ends
+		 *  (-1: off the clot). A thread forms only from anchor to anchor
+		 *  (F-248); a drag off the clot forms nothing (`refused`, FIBR.fbr.4;
+		 *  no "wrong"). One tick of fixed strength for a formed thread. */
+		thread(a, b) {
+			s.drag = false;
+			if (!THR || !s.thrOpen || out.calm || s.ph !== PH.PLUG || s.formed >= NT) return THREAD_RESULT.none;
+			if (!anchorOk(a) || !anchorOk(b)) {
+				F.refused++;
+				s.pending |= E.refused;
+				return THREAD_RESULT.refused;
+			}
+			if (a === b) return THREAD_RESULT.none;
+			if (s.formed === 0) s.pending |= E.threads;
+			formThread(a, b, 0);
+			s.pending |= E.formed;
+			s.hap = P.haptic.tick;
+			write();
+			return THREAD_RESULT.formed;
+		},
+		/** H7+: a drag let go without an end (the trace fades). */
+		cancelThread() {
+			s.drag = false;
+		},
+		/** H7+: the caliper's reading (C1 at the plug, C6 at the shut): the
+		 *  width record of `out.width`, kept in facts.widths for the log. Null
+		 *  in Calm. After a skip `available` is false: show no width. */
+		measure() {
+			if (out.calm) return null;
+			if (F.widthCount < F.widths.length) F.widths[F.widthCount++] = out.width.mm;
+			return out.width;
 		},
 		/** A copy of the outputs (audits, dev read-outs; allocates). */
 		status() {
@@ -592,7 +1067,12 @@ export function createPlateletCrew(options = {}) {
 				holds: { count: NR, x: holds.x.slice(), a: holds.a.slice(), level: holds.level.slice() },
 				carried: { count: NCARRY, x: carried.x.slice(), a: carried.a.slice(), level: carried.level.slice() },
 				heart: Object.assign({}, heart),
-				facts: Object.assign({}, F),
+				width: Object.assign({}, out.width),
+				strands: Object.assign({}, strands, { a: strands.a.slice(), b: strands.b.slice(), x0: strands.x0.slice(), x1: strands.x1.slice(), a0: strands.a0.slice(), a1: strands.a1.slice(), by: strands.by.slice(), level: strands.level.slice() }),
+				net: net.slice(),
+				caught: Object.assign({}, caught, { x: caught.x.slice(), a: caught.a.slice(), side: caught.side.slice(), fromX: caught.fromX.slice(), level: caught.level.slice() }),
+				anchors: Object.assign({}, anchors, { x: anchors.x.slice(), a: anchors.a.slice(), kind: anchors.kind.slice(), on: anchors.on.slice() }),
+				facts: Object.assign({}, F, { widths: F.widths.slice() }),
 			});
 		},
 	};
@@ -981,4 +1461,262 @@ export function auditPlateletCrew() {
 
 	const list = Object.values(rows);
 	return { pass: list.every((r) => r.pass), rows, numbers: { table: PLATELET_CREW, R: PLATELET_REPLAY, rows: list.map((r) => ({ key: r.key, pass: r.pass })) } };
+}
+
+/**
+ * Self-test of H7+ (`threads: true`; T-013, D-063; bio owner-try 2.2 and
+ * BQ-C1; FACTS F-250, F-248). Event time, allocates; no GPU, no three.js:
+ * runs in the browser in `?dev=t013-sim` (and the H7 dev scene) and under
+ * node. auditPlateletCrew stays the beat as built.
+ * @returns {{ pass: boolean, rows: Record<string, { key: string, pass:
+ *   boolean, value: object, line: string }>, numbers: object }}
+ */
+export function auditPlateletThreads() {
+	const E = PLATELET_EVENT;
+	const TR = THREAD_RESULT;
+	const TH = P.threads;
+	const hz = 90;
+	const eps = 1e-9;
+	const r3 = (v) => Math.round(v * 1000) / 1000;
+	const rows = {};
+	const add = (key, pass, value, line) => (rows[key] = { key, pass: !!pass, value, line });
+	const names = (bits) => Object.keys(E).filter((n) => bits & E[n]);
+	/** A thread-mode crew with the three placed (the plug starts). */
+	const plugCrew = (options = {}) => {
+		const crew = createPlateletCrew(Object.assign({ threads: true }, options));
+		crew.update(1 / hz, true, false);
+		const g = crew.geometry;
+		for (let i = 0; i < 3; i++) crew.release(g.patch[0] + ((i + 0.5) * (g.patch[1] - g.patch[0])) / 3);
+		return crew;
+	};
+	/**
+	 * Play a crew to the shut. `hand`: null = an idle hand (the assist
+	 * forms every thread); else a function(crew, t) called every frame that
+	 * may draw. Records the frame times of events, widths at the stops, the
+	 * first frame each thread starts forming, and the end status.
+	 */
+	const play = (hand, options) => {
+		const crew = plugCrew(options);
+		const at = {};
+		const stops = [];
+		const startAt = [];
+		const bad = { fast: 0, live: 0, order: 0, flow: 0, fill: 0, redEarly: 0 };
+		let lastClosed = 0;
+		let t = 0;
+		for (let i = 0; i < 120 * hz && !crew.out.blocked; i++) {
+			t += 1 / hz;
+			if (crew.out.plugSeconds >= 6 && !crew.out.threadsOpen) crew.openThreads();
+			if (hand) hand(crew, t);
+			const o = crew.update(1 / hz, true, false);
+			for (const n of names(o.events)) {
+				if (!(n in at)) at[n] = r3(t);
+				if (n === 'plugged' || n === 'stage') stops.push({ at: n, t: r3(t), closed: r3(o.closed), mm: r3(o.width.mm), shown: o.width.shown, caught: o.caught.held, net: Array.from(o.net, r3).join() });
+			}
+			for (let k = 0; k < o.strands.formed; k++) if (startAt[k] === undefined && o.strands.level[k] > 0) startAt[k] = t;
+			if (o.timeMode === 'fast') bad.fast++;
+			if (o.clotLive) bad.live++;
+			if (o.closed < lastClosed - eps) bad.order++;
+			lastClosed = o.closed;
+			// The flow passes until the last closure, the story's fill shows the
+			// drawn share (1 - d^2 of the laboratory curve at its clot time).
+			if (!o.closing && !o.blocked && !(o.flow === 1)) bad.flow++;
+			if (o.blocked && o.flow !== 0) bad.flow++;
+			const d = openDiameter(o.clotT);
+			if (Math.abs(1 - d * d - o.closed) > 1e-6) bad.fill++;
+			// Red cells only in a stage's play or after it, never more than the
+			// stage's total.
+			const allowed = TH.caught[Math.min(TH.stages - 1, o.stagesPlayed)];
+			let shown = 0;
+			for (let j = 0; j < 8; j++) if (o.caught.level[j] > 0) shown++;
+			if (shown > allowed || (o.stagesPlayed === 0 && o.closed <= TH.closed[0] + eps && shown > 0)) bad.redEarly++;
+		}
+		return { crew, at, stops, startAt, bad, end: crew.status(), t };
+	};
+
+	/* ---- the order: plug 0.3, three stages, the shut; the widths computed ---- */
+	{
+		const bad = { plug: 0, wait: 0, stops: 0, widths: 0, shut: 0, events: 0, w65: 0, kf: 0, order: 0 };
+		// The plug: 0.3 by itself over the pale window; without the cue it
+		// waits there for a minute - no thread, no assist, no red cell.
+		{
+			const crew = plugCrew();
+			let plugged = -1;
+			for (let i = 1; i <= 66 * hz; i++) {
+				const o = crew.update(1 / hz, true, false);
+				if (o.events & E.plugged) plugged = i / hz;
+			}
+			const o = crew.out;
+			if (Math.abs(plugged - P.plug.pale[1]) > 2 / hz || Math.abs(o.closed - 0.3) > eps || o.width.shown !== '0,6' || o.timeMode !== 'model') bad.plug++;
+			if (o.strands.formed !== 0 || o.caught.held !== 0 || o.blocked || o.facts.threadsAssist !== 0 || o.stage !== 0) bad.wait++;
+		}
+		const idle = play(null);
+		Object.values(idle.bad).forEach((v) => (bad.order += v));
+		const want = [
+			['plugged', 0.3, '0,6', 0],
+			['stage', 0.5, '0,5', 3],
+			['stage', 0.7, '0,4', 5],
+			['stage', 0.85, '0,3', 8],
+		];
+		if (idle.stops.length !== 4) bad.stops++;
+		for (let k = 0; k < want.length; k++) {
+			const st = idle.stops[k];
+			if (!st || st.at !== want[k][0] || Math.abs(st.closed - want[k][1]) > 1e-3 || st.shown !== want[k][2] || st.caught !== want[k][3]) bad.stops++;
+		}
+		// W = 0.75 x sqrt(1 - share): 0.627 / 0.530 / 0.411 / 0.290 (BQ-C1).
+		const w = [0.3, 0.5, 0.7, 0.85].map((c) => r3(threadWidthMm(c)));
+		if (Math.abs(TH.width65Mm - 0.75) > 1e-6) bad.w65++;
+		if (w.join() !== '0.628,0.53,0.411,0.29' && w.join() !== '0.627,0.53,0.411,0.29') bad.widths++;
+		// The shut: by itself about 4 s after the last stage, no digits, flow 0,
+		// «Зогссон».
+		const e = idle.end;
+		if (!e.blocked || e.closed !== 1 || e.width.shown !== null || e.width.available !== true || e.width.mm !== 0 || e.timeMode !== 'still' || e.flow !== 0 || e.caught.held !== 8 || Array.from(e.net).join() !== '1,1,1' || e.strands.formed !== 6 || e.clotFill !== 1) bad.shut++;
+		if (Math.abs(idle.at.shut - idle.stops[idle.stops.length - 1].t - TH.toShutS) > 0.05 || !(idle.at.threads > idle.at.plugged) || !(idle.at.red > idle.at.threads) || !(idle.at.shut > idle.at.red)) bad.events++;
+		// NOTE.note.6's KF is computed: 2 mm drawn at M 145 -> 92 (bio: about 90).
+		if (fibrinThreadFactor(0.002, 145) !== 92) bad.kf++;
+		add('threads-order', Object.values(bad).every((v) => v === 0), { bad, stops: idle.stops, eventsAtSeconds: idle.at, widthsMm: w, kfAt145: fibrinThreadFactor(0.002, 145) }, 'H7+ order (bio 2.2, BQ-C1; F-250): after the three, the clump covers the crack BY ITSELF over bio\'s pale window to a drawn closed share of 0.3 (read-out «0,6») and waits there - no thread, no assist, no red cell - until the lesson opens the threads; then three stages of two threads, each followed by the model\'s net and red cells brought by the flow: closed 0.5 / 0.7 / 0.85 with «0,5» / «0,4» / «0,3» and 3 / 5 / 8 red cells held in all; then the shut by itself about 4 s later, the marks meeting with NO digits, the flow 0 and «Зогссон»; the read-out W = 0.75 mm (H6\'s width at 65, the sim\'s) x sqrt(1 - share), computed; the far model\'s fill always shows the drawn share; the closed share never falls; the flow passes in full until the last closure; «Загвар» for the whole hand phase, never «{R}× хурдан» and never a live clot hold over moving cells (F-154 (11)); NOTE.note.6\'s KF computed (2 mm at M 145: 92)');
+	}
+
+	/* ---- threads only from anchor to anchor on the clot ---- */
+	{
+		const bad = { before: 0, off: 0, on: 0, same: 0, where: 0, cue: 0, six: 0 };
+		const crew = plugCrew();
+		const g = crew.geometry;
+		const W = g.plateletWidth;
+		const snap = TH.snapWidths * W;
+		// Before the cue nothing forms.
+		if (crew.thread(3, 4) !== TR.none || crew.beginThread(3)) bad.before++;
+		for (let i = 0; i < 6 * hz + 2; i++) crew.update(1 / hz, true, false);
+		crew.openThreads();
+		// 401 drags from a point along the piece to the mass: a thread forms
+		// exactly when the point lies on the clot or within the snap round it.
+		let formed = 0;
+		let refused = 0;
+		for (let i = 0; i <= 400; i++) {
+			const x = g.patch[0] - 0.08 + (i / 400) * (g.patch[1] - g.patch[0] + 0.2);
+			const test = plugCrew();
+			for (let n = 0; n < 6 * hz + 2; n++) test.update(1 / hz, true, false);
+			test.openThreads();
+			const a = test.anchorAt(x);
+			const res = test.thread(a, 3);
+			const onClot = x >= g.patch[0] - snap && x <= g.patch[1] + snap;
+			const o = test.update(1 / hz, true, false);
+			if (onClot) {
+				if (a < 0) bad.on++;
+				// The mass itself (a drag from the mass to the mass) forms nothing.
+				if (a === 3 ? res !== TR.none : res !== TR.formed) bad.on++;
+				if (res === TR.formed) {
+					formed++;
+					if (o.haptic !== P.haptic.tick || !(o.events & E.formed) || o.events & E.assisted) bad.cue++;
+					const sx = o.strands.x0[0];
+					if (sx < g.patch[0] - snap - eps || sx > g.patch[1] + snap + eps) bad.where++;
+				}
+			} else {
+				refused++;
+				if (a !== -1 || res !== TR.refused || o.strands.formed !== 0 || o.haptic !== 0 || names(o.events).join() !== 'refused' || o.facts.refused !== 1) bad.off++;
+			}
+		}
+		// A drag from an anchor to itself: nothing; begin off the clot: false.
+		if (crew.thread(4, 4) !== TR.none || crew.beginThread(-1) || crew.thread(-1, -1) !== TR.refused) bad.same++;
+		// After six, nothing more forms.
+		const full = plugCrew();
+		for (let n = 0; n < 6 * hz + 2; n++) full.update(1 / hz, true, false);
+		full.openThreads();
+		const pairs = [[0, 1], [1, 2], [3, 4], [4, 5], [0, 5], [2, 3]];
+		for (const [p, q] of pairs) if (full.thread(p, q) !== TR.formed) bad.six++;
+		if (full.thread(0, 2) !== TR.none || full.out.strands.formed !== 6) bad.six++;
+		add('threads-anchor', Object.values(bad).every((v) => v === 0) && formed > 0 && refused > 0, { bad, drags: 401, formed, refused, snapModelMm: r3(snap * 1000) }, 'H7+ threads form only on the clot (F-248; bio 2.2): before the lesson\'s cue nothing forms; of 401 drags from points along the piece to the mass, a thread forms exactly when the start lies on the clot or within the generous snap round it, and then its end is on the clot; a drag that starts or ends on whole lining, the unbroken cap or mid-stream forms nothing - only the `refused` event (FIBR.fbr.4), no tick, no other cue, never a "wrong"; a hand thread gets ONE tick of the one strength; a drag from an anchor to itself forms nothing; after the six nothing more forms (no counter, nothing rises)');
+	}
+
+	/* ---- an idle hand ends exactly like a busy one; the hand never moves a red cell ---- */
+	{
+		const bad = { end: 0, red: 0, rate: 0, assist: 0, hand: 0 };
+		const idle = play(null);
+		// A busy hand: a thread every 0.3 s from anchor to anchor, drags off the
+		// clot in between, more after the six.
+		let k = 0;
+		const busy = play((crew, t) => {
+			if (!crew.out.threadsOpen || Math.round(t * hz) % 27 !== 0) return;
+			k++;
+			if (k % 3 === 0) crew.thread(-1, 3);
+			else crew.thread(k % 3 === 1 ? 0 : 2, k % 2 ? 4 : 5);
+		});
+		const key = (e) => JSON.stringify([e.phase, e.blocked, e.closed, e.flow, e.clotFill, e.width.shown, e.width.available, e.caught.held, Array.from(e.caught.x), Array.from(e.caught.level), Array.from(e.net), e.strands.formed, Array.from(e.strands.level), e.done]);
+		if (key(idle.end) !== key(busy.end)) bad.end++;
+		// The red cells' places are the model's, the same in both.
+		if (JSON.stringify(Array.from(idle.end.caught.x)) !== JSON.stringify(Array.from(busy.end.caught.x)) || JSON.stringify(Array.from(idle.end.caught.fromX)) !== JSON.stringify(Array.from(busy.end.caught.fromX))) bad.red++;
+		for (let j = 0; j < 8; j++) {
+			const x = idle.end.caught.x[j];
+			const g = idle.crew.geometry;
+			// On the up- or downstream face, never over the tear.
+			if (x > g.patch[0] - 1e-9 && x < g.patch[1] + 1e-9) bad.red++;
+		}
+		// The idle hand: every thread by itself, the first 4 s after the plug.
+		if (idle.end.facts.threadsAssist !== 6 || idle.end.facts.threadsHand !== 0 || Math.abs(idle.at.threads - idle.at.plugged - TH.assistS) > 2 / hz) bad.assist++;
+		if (busy.end.facts.threadsHand !== 6 || busy.end.facts.refused < 1 || busy.end.facts.threadsAssist !== 0) bad.hand++;
+		// A faster hand is not followed faster: the threads start forming at
+		// least minGapS apart.
+		for (let i = 1; i < busy.startAt.length; i++) if (busy.startAt[i] - busy.startAt[i - 1] < TH.minGapS - 1.5 / hz) bad.rate++;
+		add('threads-idle', Object.values(bad).every((v) => v === 0), { bad, idleShutAtS: idle.at.shut, busyShutAtS: busy.at.shut, busyThreadStartsS: busy.startAt.map(r3), refused: busy.end.facts.refused }, 'H7+ the hand is never needed and never decides the ending (D-060 (3), bio 2.2): an idle hand (every thread formed by itself, the first 4 s after the plug) ends EXACTLY like a busy one - the same shut, closed share, flow, fill, net, the same eight red cells at the same places, the same width record; the red cells are brought by the flow to the model\'s places on the up- and downstream faces, never over the tear, and nothing the hand does moves one; a hand drawing every 0.3 s is not followed faster (threads start forming at least 1 s apart); drags off the clot meanwhile form nothing');
+	}
+
+	/* ---- Calm, skip, reset, the beat as built without threads ---- */
+	{
+		const bad = { calm: 0, skip: 0, reset: 0, plain: 0, twin: 0, words: 0 };
+		// Calm in every part: nothing moves, no act counts.
+		for (const at of [2, 7, 12, 20, 30]) {
+			const crew = plugCrew();
+			for (let i = 0; i < at * hz; i++) {
+				if (crew.out.plugSeconds >= 6) crew.openThreads();
+				crew.update(1 / hz, true, false);
+			}
+			const was = crew.status();
+			for (let i = 0; i < 10 * hz; i++) {
+				crew.update(1 / hz, true, true);
+				if (crew.thread(0, 4) !== TR.none || crew.beginThread(0) || crew.openThreads() || crew.measure() !== null) bad.calm++;
+			}
+			const now = crew.status();
+			for (const s of [was, now]) {
+				s.calm = false;
+				s.events = s.haptic = 0;
+				s.clotFillChanged = s.tearVChanged = false;
+			}
+			if (JSON.stringify(was) !== JSON.stringify(now)) bad.calm++;
+		}
+		// Skip from every part: shut, six threads, the net, eight red cells, no
+		// width; the copy then works as after a played beat.
+		for (const at of [0, 3, 8, 15, 25]) {
+			const crew = plugCrew();
+			for (let i = 0; i < at * hz; i++) {
+				if (crew.out.plugSeconds >= 6) crew.openThreads();
+				crew.update(1 / hz, true, false);
+			}
+			crew.skip();
+			const o = crew.status();
+			const m = crew.measure();
+			if (!o.blocked || o.closed !== 1 || o.strands.formed !== 6 || o.caught.held !== 8 || Array.from(o.net).join() !== '1,1,1' || o.width.available || o.width.shown !== null || !Number.isNaN(o.width.mm) || !m || m.available || o.timeMode !== 'still' || !o.clotFillChanged || o.clotFill !== 1) bad.skip++;
+			if (!crew.showCopy()) bad.skip++;
+			crew.reset();
+			if (JSON.stringify(crew.status()) !== JSON.stringify(createPlateletCrew({ threads: true }).status())) bad.reset++;
+		}
+		// Without `threads` the H7+ calls do nothing and nothing of it is drawn.
+		{
+			const crew = createPlateletCrew();
+			crew.update(1 / hz, true, false);
+			for (let i = 0; i < 3; i++) crew.release(crew.geometry.patch[0] + ((i + 0.5) * (crew.geometry.patch[1] - crew.geometry.patch[0])) / 3);
+			crew.update(1 / hz, true, false);
+			if (crew.openThreads() || crew.thread(0, 3) !== TR.none || crew.anchorAt(crew.geometry.patch[0]) !== -1 || crew.out.anchors.on.some((v) => v) || crew.out.strands.formed !== 0 || crew.out.timeMode !== 'fast') bad.plain++;
+		}
+		// The same acts give the same beat.
+		const k1 = JSON.stringify(play(null).end);
+		const k2 = JSON.stringify(play(null).end);
+		if (k1 !== k2) bad.twin++;
+		const crew = createPlateletCrew({ threads: true });
+		const words = [...Object.keys(crew.out), ...Object.keys(crew.out.facts), ...Object.keys(crew.out.strands), ...Object.keys(crew.out.caught), ...Object.keys(TR), ...Object.keys(THREAD_ANCHOR), ...Object.keys(TH)].flatMap((w) => w.split(/(?=[A-Z])/).map((p) => p.toLowerCase()));
+		const hit = words.filter((w) => /^(score|points?|reward|bonus|stars?|win|won|lose|lost|fail|failed|miss|missed|wrong|right|good|bad|best|worst|stick|sticky|built|blocked\w+)$/.test(w));
+		if (hit.length) bad.words++;
+		add('threads-bounds', Object.values(bad).every((v) => v === 0), { bad, judging: hit }, 'H7+ bounds: Calm in every part keeps everything standing and counts no thread, cue or measurement; skip() from every part gives the shut channel with the six threads, the net and the eight red cells and NO width (no width after a skip), and the heart copy then works as after a played beat; reset() is a fresh beat; without `threads: true` the beat is the one as built (no anchor, no thread, «{R}× хурдан» as before); the same acts give the same beat; no key is a word of a score, of "sticking" or of the student building the clot');
+	}
+
+	const list = Object.values(rows);
+	return { pass: list.every((r) => r.pass), rows, numbers: { table: TH, rows: list.map((r) => ({ key: r.key, pass: r.pass })) } };
 }

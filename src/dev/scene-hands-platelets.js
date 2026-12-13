@@ -38,7 +38,7 @@ import { CUTAWAY, CUTAWAY_LAYOUT, STATES as CUT_STATES, SECTION_PIECE, createCut
 import { LEVEL_ENVIRONMENT, applyEnvironment } from '../render/environment.js';
 import { PLATELETS_SLICE, createHandsPlatelets } from '../scenes/hands-platelets.js';
 import { applyRoomStockLights, setBioLightPreset, setRoomMood } from '../bio/lighting.js';
-import { auditPlateletCrew, tearForPlaced } from '../sim/platelet-crew.js';
+import { auditPlateletCrew, auditPlateletThreads, tearForPlaced } from '../sim/platelet-crew.js';
 import { createSceneFog, setCalmMix, setWorldMix } from '../render/fog.js';
 import { getSessionState, leaveCalm, subscribeSessionState } from '../core/session-state.js';
 import { reachCheck, standDock, startHands } from '../core/hands.js';
@@ -656,6 +656,8 @@ export function startDevScene(globals, frameHooks, options) {
 		await runCalm();
 		const audit = auditPlateletCrew();
 		check('sim: the platelet logic\'s own audit rows hold (patch, plug, copy, bounds)', audit.pass, audit.numbers.rows);
+		const threads = auditPlateletThreads();
+		check('sim: H7+ (threads: true, T-013) audit rows hold (order, anchor, idle, bounds); the beat above runs without threads', threads.pass, threads.numbers.rows);
 		check('reach: at every take the PALM was inside the UI-70 box for the eye at E and at E - 0.10', reachRows.length >= 8 && reachRows.every((r) => r.ok), reachRows.filter((r) => !r.ok));
 		// The end frame for the capture: the tray as the student finds it, the tear open.
 		heart.reset();
