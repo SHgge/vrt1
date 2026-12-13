@@ -12,12 +12,9 @@ MODEL ROUTING (D-061, binding): docs/agent/MODEL_ROUTING.md + CLAUDE.md. Main se
 RELEASE TODAY (D-062): scope freeze, gates (audits, perf --prod, bio read), release/2026-12-13, owner's push OK.
 ACTIVE: T-012 (D-060): docs/agent/tasks/T-012-hands-phase2.md - hands beats H5 white cell, H6 time wheel / measure / wipe,
   H7 platelets, behind `hands=1` (hands=0 = V4, untouched). Direction D-057 «Чиний гарт»: docs/lesson/V5-HANDS-ON-STUDY.md.
-BUILT and committed behind `hands=1` (T-011; nothing felt on a headset yet): hands layer src/core/hands.js; H0-01
-  onboarding; H1-01 heart in your hands; H8-01 you are the doctor; HT-01 twin experiment; `route=hands`. Route audits at
-  e2feab5: hands=1 route=hands 30/30, hands=1 main 30/30, hands=0 main 27/27. Bio binds: D-058, D-059.
+BUILT behind `hands=1` (not felt on a headset): H0, H1 heart, H8 rescue, HT twins (T-011); H5, H6, H7 (T-012). Bio: D-058/059.
 HEADSET TEST: port 8082 serves the main working tree (the old headset-test worktree was deleted with the old scratchpad).
-  Restart: DEV_PORT=8082 bash tools/dev.sh start (in the repo). The LAN address changes.
-  `?preview=1&u02=1&hands=1`; free play ?dev=hands, ?dev=hands&slice=heart, ?dev=hands-rescue, ?dev=twin-lab.
+  Restart: DEV_PORT=8082 bash tools/dev.sh start (repo). Links: `?preview=1&u02=1&hands=1&route=hands`, `...&hands=1`.
 
 ## Next (ordered)
 
