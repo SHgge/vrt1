@@ -161,7 +161,7 @@ export const V4_HABITS = Object.freeze([
 /** The five questions (W11; bio part 4, the teacher's key 1 б, 2 а, 3 в,
  *  4 а, 5 в): answer ids a / b / c / d in the order а / б / в / г (a key
  *  may be 'd' only where the question has a fourth option). */
-export const V4_QUIZ = Object.freeze({ count: 5, key: Object.freeze({ 1: 'b', 2: 'a', 3: 'c', 4: 'a', 5: 'c' }) });
+export const V4_QUIZ = Object.freeze({ count: 5, key: Object.freeze({ 1: 'b', 2: 'c', 3: 'c', 4: 'd', 5: 'd' }) });
 
 /** The answer ids of question `n` (T-014, D-064): a-c, and d exactly when
  *  SCRIPT has the row QUIZ.<n>.d (read when asked: the u02 pack adds it). */

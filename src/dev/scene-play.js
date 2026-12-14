@@ -1704,7 +1704,7 @@ export function startDevScene(globals, frameHooks, options) {
 	 * `quizwrong=<n>:<n>` a wrong first answer on those questions, then the
 	 * key; `quizwrong=2x` two wrong answers on question 2: the key is shown).
 	 */
-	const QUIZ_KEY = { 1: 'b', 2: 'a', 3: 'c', 4: 'a', 5: 'c' };
+	const QUIZ_KEY = { 1: 'b', 2: 'c', 3: 'c', 4: 'd', 5: 'd' };
 	const CANNOT = () => [lines('RISK.card.9').join(' '), lines('RISK.card.10').join(' ')];
 	function v4EndJob(c, ids) {
 		if (c.form === 'sort' && c.card && ids.includes('risk-can')) {
