@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-14 12:42 +0800 | HEAD at update: 8954500 (+ this commit) | Branch: dev
+Updated: 2026-12-14 13:20 +0800 | HEAD at update: a4e69f1 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#7): https://shgge.github.io/vrt1/ (Scenes 0-1). Route V with hands, live since PR #5/#6:
@@ -13,11 +13,13 @@ DONE: T-013 (D-063, owner's first try), released by PR #7 (merge f9f4fbc, deploy
   Gates at release: route=hands 42/42, hands=1 main 42/42, route=main 27/27, perf --prod 502,286 <= 505,000.
   audit.sh play timeout is AUDIT_TIMEOUT_MS (default 1500 s): route=hands with H4 + H7+ played takes ~15 min.
 ACTIVE: T-014 (D-064) the teacher's five questions replace the W11 quiz: docs/agent/tasks/T-014-teacher-quiz.md.
-  RUNNING: bio review (SCRIPT QUIZ rows, hand-back T-014-bio.md) and lesson 4-option page (v4-panels.js,
-  u02-lesson.js, plan-u02.js; hand-back T-014-lesson.md). If the session died: re-launch from the task file.
+  Built: 4-option page c6735e8; bio rows + key (1 b, 2 c, 3 c, 4 d, 5 d) 75d46b6; worksheet + teacher guide 01edd3f.
+  Gates: route=main 27/27, hands=1 main 42/42, route=hands 42/42, perf --prod 502,339. release/2026-12-14-quiz cut,
+  waiting for the owner's push OK.
 
 ## Next (ordered)
 
+0. Push release/2026-12-14-quiz after the owner's OK, open the PR, check the deploy after the merge.
 1. The owner's headset report (DC-100..107): read .claude/state/device-reports/, fix what it finds.
 2. Open, not blocking: pointer ~3 s / Skip chip ~11 s at H2/H4/H9 asks not proven headless (u02-hands-way is
    report-only; device check or an hs=dawdle driver for H2/H4/H9); V4 W5-01 shows NOTE.note.21 before its term page

@@ -37,8 +37,8 @@ Title «11. МЭДЛЭГЭЭ ШАЛГАЯ»; instruction «Асуулт бүрт
 - [x] 2 bio review PASS WITH FIXES, key 1 b 2 c 3 c 4 d 5 d; strings + key — commit: 75d46b6
 - [x] 3 4-option quiz page (lesson; key set after bio) — commit: c6735e8
 - [x] 4 worksheet, teacher guide; shots .shots/t014q4*, t014q5* looked at — commit: 01edd3f
-- [~] 5 qa rows, gates (running in wt-g3) (three audits, perf) — commit:
-- [ ] 6 release branch; owner's push OK — commit:
+- [x] 5 gates at a4e69f1 content (75d46b6+): route=main 27/27 (W11-01..06 played, score = first-try right), hands=1 main 42/42, route=hands 42/42, perf --prod 502,339 — commit: (no qa row change needed)
+- [~] 6 release/2026-12-14-quiz cut; owner push OK pending — commit:
 
 ## Evidence
 
