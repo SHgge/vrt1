@@ -658,24 +658,32 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 	/** H7-01: the EARLIER picture of the embolus (bio 3.4: W6-02's drawing
 	 *  «Загвар», the glass closed), each row on it in turn as a watched figure
 	 *  page; the moment stands at least `minS`. At the section (L3) the
-	 *  section's blood is hidden under one cover while the drawing stands
-	 *  (its flowing white cell crosses between the eye and the centre page:
-	 *  u02-body-clear) and shown again under one cover after it. (The heart
-	 *  view L2, where W6-02 stands, puts the centre page over the heart.) */
+	 *  section itself (`U02_SectionScale`, with its blood) is hidden under
+	 *  one cover while the drawing stands and shown again under one cover
+	 *  after it: the section hangs NEARER than the 1.70 m UI layer (1.3 m,
+	 *  elevation -1.9..+20) and the full figure page reaches up to +8.8, so
+	 *  under the closed glass the section stood as a dark slab over the
+	 *  upper two thirds of the drawing (owner headset 2026-12-14, T-015);
+	 *  its flowing white cell also crossed the page (u02-body-clear). (The
+	 *  heart view L2, where W6-02 stands, puts the centre page over the heart.) */
 	async function embolusRows(ctx, ids, minS) {
-		// The section's blood (the sim's group, found by name; the world has
-		// no flow-hidden call for the lesson yet: xr hand-back T-012).
-		const flow = world.place === 'L3' ? scene.getObjectByName('Model_Cutaway_Flow') : null;
-		const was = !!(flow && flow.visible);
-		const hidden = () => !!(flow && was && !flow.visible);
-		const hideFlow = (on) => {
-			if (flow && was) flow.visible = !on;
+		// The section and its blood (found by name; the world has no
+		// section-hidden call for the lesson yet: xr hand-back T-012).
+		const atL3 = world.place === 'L3';
+		const section = atL3 ? scene.getObjectByName('U02_SectionScale') : null;
+		const flow = atL3 ? scene.getObjectByName('Model_Cutaway_Flow') : null;
+		const was = !!(section && section.visible);
+		const flowWas = !!(flow && flow.visible);
+		const hidden = () => !!(section && was && !section.visible);
+		const hideSection = (on) => {
+			if (section && was) section.visible = !on;
+			if (flow && flowWas) flow.visible = !on;
 		};
 		try {
-			if (flow && was) {
+			if (section && was) {
 				stage.show(null);
-				await covered(() => hideFlow(true));
-				if (!hidden()) hideFlow(true);
+				await covered(() => hideSection(true));
+				if (!hidden()) hideSection(true);
 			}
 			setGlassClosed('embolus', true);
 			// bio 2026-12-13 R-4 (ruling 3.4): the drawing enlarges the receiving vessel in the muscle.
@@ -688,13 +696,13 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 			}
 		} finally {
 			setGlassClosed('embolus', false);
-			// An abort (Back, Skip, stop) shows the blood at once; else one cover.
-			if (ctx.aborted) hideFlow(false);
+			// An abort (Back, Skip, stop) shows the section at once; else one cover.
+			if (ctx.aborted) hideSection(false);
 		}
 		stage.show(null);
 		if (hidden()) {
-			await covered(() => hideFlow(false));
-			if (hidden()) hideFlow(false);
+			await covered(() => hideSection(false));
+			if (hidden()) hideSection(false);
 		}
 	}
 	/** HT-01: nothing of the lesson stands in the twin lab's way (the lab
