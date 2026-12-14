@@ -1,6 +1,6 @@
 # T-015 Embolus theory page hidden behind a black surface (owner headset report)
 
-Status: in-progress   Owner: xr-interaction-engineer   Priority: P0   Gate: device (owner headset)
+Status: done   Owner: xr-interaction-engineer   Priority: P0   Gate: device (owner headset)
 
 ## Goal / acceptance criteria
 
@@ -20,7 +20,9 @@ must be fully visible with nothing dark in front of it. Shots before/after for r
   Cause: at L3 the section (U02_SectionScale, 1.3 m, elev -1.9..+20) stands nearer than the 1.70 m UI layer and over
   the figure page (elev -11.6..+8.8); the closed glass darkens it to #313e4c = the dark slab. Fix: hide the section too.
 - [x] 2 gates at 426f130: route=hands 42/42, hands=1 main 42/42, route=main 27/27, perf --prod 502,376 <= 505,000 — commit: this
-- [~] 3 release with T-014 (release/2026-12-14b; owner push OK 2026-12-14) (release branch re-cut from dev) — commit:
+- [x] 3 release with T-014: PR #8 (release/2026-12-14b), merged 32d5e38; push deploy failed twice on a GitHub
+  artifact race (attempt 1: artifact not found; re-run: 2 artifacts); fresh workflow_dispatch run 49233859333 success.
+  Live v/boot-u02.chunk.js 450,911 B = local prod build; three live links load headless with 0 errors (release branch re-cut from dev) — commit:
 
 ## Evidence
 
