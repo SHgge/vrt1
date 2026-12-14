@@ -85,6 +85,7 @@ import * as THREE from 'three';
 import { AGE_MARKS, AGE_RUN_SECONDS } from '../core/time-dials.js';
 import { BODY_UI, FAR_UI, SECTION_UI, WALL_CU } from '../core/u02-layout.js';
 import { CRACK, DEPOSIT, depositSurface } from '../bio/deposit-shape.js';
+import { LDL_FATE, LDL_RELEASE } from '../sim/ldl-release.js';
 import {
 	MAGNIFICATION,
 	STRIP_K_MAX_PLAIN,
@@ -1902,6 +1903,11 @@ export function startAuditRun(globals, frameHooks) {
 				wall.handFrames++;
 				wall.handSteps.add(ctx.step);
 				wall.lastStatus = wallApi.status();
+				// H4-01 stands for W4-02: its strip notes (V.note.21 ...) are the hold's.
+				if (ctx.step === 'H4-01' && quiet(ctx)) {
+					const c4 = stage.stripContent;
+					if (c4 && c4.note) wall.notes.add(c4.note);
+				}
 			} else if (place === 'L3W') {
 				wall.frames++;
 				wall.steps.add(ctx.step);
@@ -1968,8 +1974,11 @@ export function startAuditRun(globals, frameHooks) {
 			const backExit = [...ex].reverse().find((x) => x.to === 'L3');
 			if (en.length && !backExit) probs.push(`never faded back to the section (exits ${JSON.stringify(ex)})`);
 			if (backExit && (backExit.age === null || Math.abs(backExit.age - plan.to) > 1e-6)) probs.push(`left at age ${backExit.age} (want ${plan.to})`);
-			if (en.length && !(wall.crossingFrames > 0)) probs.push('no frame with a particle crossing the lining');
-			if (backExit && !(backExit.crossed > 0)) probs.push('no crossing completed inside the close-up');
+			// T-013: with hands=1 H4-01 stands for W4-02 (the 15 -> 25 hold with its
+			// crossings): the hold and its crossings are H4's (judged by u02-hands-release).
+			const h4Stands = P.has('H4-01') && !P.has('W4-02');
+			if (en.length && !h4Stands && !(wall.crossingFrames > 0)) probs.push('no frame with a particle crossing the lining');
+			if (backExit && !h4Stands && !(backExit.crossed > 0)) probs.push('no crossing completed inside the close-up');
 			const crossS = WALL_LDL.crossYears / WALL_LDL.holdYearsPerSecond;
 			if (crossS < 1.5) probs.push(`one crossing ${r3(crossS)} s on screen (want >= 1.5)`);
 			for (let i = 0; i < plan.seconds.length; i++) if (plan.seconds[i] > WALL_CU.maxStretchS + 1e-6) probs.push(`stretch ${i} ${plan.seconds[i]} s held (UI-67 <= ${WALL_CU.maxStretchS})`);
@@ -2181,6 +2190,13 @@ export function startAuditRun(globals, frameHooks) {
 			const handStep = /^H\d/.test(String(ctx.step));
 			if (place === 'L3W' && handStep) {
 				if (!v4.targets && quiet(ctx)) v4.targets = measureTargets(cuApi);
+				// T-013: H4-01's dial is the 15 -> 25 hold of W4-02 (the lining state
+				// the hold ran with is read here).
+				if (ctx.step === 'H4-01' && v4.lining.atHold === null) {
+					const st4 = cuApi.status();
+					if (st4.age !== null && st4.age > wallPlan.from + 1e-6) v4.lining.atHold = { target: st4.lining.target, sim: st4.lining.sim, step: ctx.step };
+				}
+				if (ctx.step === 'H4-01') v4.lining.last = cuApi.status().lining;
 			} else if (place === 'L3W') {
 				const st = cuApi.status();
 				if (!v4.targets && quiet(ctx)) {
@@ -2425,7 +2441,7 @@ export function startAuditRun(globals, frameHooks) {
 		const TWIN_RESULT_ROWS = new Set(['TWIN.tmpl.1', 'TWIN.fig.1', 'TWIN.cap.2', 'TWIN.fbr.1', 'TWIN.fbr.2', 'TWIN.fbr.4', 'TWIN.fbr.5', 'TWIN.fbr.6', 'TWIN.btn.1']);
 		const hw =
 			new URLSearchParams(location.search).get('hands') === '1'
-				? { step: null, prevT: null, rows: null, pages: [], after: {}, sq: null, squeezes: [], dry: null, dries: [], pullAt: null, twinRuns: 0, results: [], rewards: [], heard: {}, err: null }
+				? { step: null, prevT: null, rows: null, pages: [], after: {}, sq: null, squeezes: [], dry: null, dries: [], pullAt: null, twinRuns: 0, results: [], rewards: [], heard: {}, err: null, x: {} }
 				: null;
 		const nbsp = (x) => x.replace(/\u00A0/g, ' ');
 		/** First line -> SCRIPT row of the hand beats' rows. */
@@ -2433,8 +2449,8 @@ export function startAuditRun(globals, frameHooks) {
 			if (hw.rows) return hw.rows;
 			hw.rows = new Map();
 			const ids = Object.keys(META)
-				.filter((k) => /^(HAND|RESC|TWIN|WCEL|TIME|PLAT)\.(cap|pan|fbr|fig|tmpl|btn)\./.test(k))
-				.concat(['HAB.card.1', 'HAB.card.2', 'HAB.card.3', 'RISK.card.9', 'RISK.card.10', 'RISK.fbw.4', 'S5-05.pan.1']);
+				.filter((k) => /^(HAND|RESC|TWIN|WCEL|TIME|PLAT|RIDE|RELS|FIBR|RND2|HB15|HABT|CLOT)\.(cap|pan|fbr|fig|tmpl|btn|go)\./.test(k))
+				.concat(['V4-02.cap.3', 'EFRT.fbr.3', 'HAB.card.1', 'HAB.card.2', 'HAB.card.3', 'RISK.card.9', 'RISK.card.10', 'RISK.fbw.4', 'S5-05.pan.1']);
 			for (const id of ids) {
 				const m = META[id];
 				if (!m) continue;
@@ -2480,7 +2496,11 @@ export function startAuditRun(globals, frameHooks) {
 				const hit = hw.tmplRx.find((t) => t.rx.test(first));
 				if (hit) id = hit.id;
 			}
+			// A line packed with more text (RIDE.cap.1 with the names still to find): the row whose first line it starts with.
+			if (id === null && first !== null) for (const [k, v] of handRows()) if (k.length >= 12 && first.startsWith(k)) id = v;
 			const rec = { step, frame, id: id || (first !== null ? `«${first.slice(0, 40)}»` : '-') };
+			rec.bul = /бүлэн/i.test(l.join(' '));
+			rec.fibrin = /фибрин/i.test(l.join(' '));
 			const val = id ? handValue(id, l) : null;
 			if (val) {
 				rec.value = val.value;
@@ -2547,8 +2567,176 @@ export function startAuditRun(globals, frameHooks) {
 				if (n > hw.twinRuns && hw.results.length < 20) hw.results.push({ frame, hA: res.hA, hB: res.hB, kA: res.kA, kB: res.kB, bySurface: res.skipped === true });
 				hw.twinRuns = n;
 			} else if (lab) hw.twinRuns = 0;
+			sampleHands3(step, now, H);
+		}
+		// ── T-013 (D-063): H2 / H4 / H7+ / H9 and the way on at every ask ──
+		const HX_PARTS = ['white', 'time', 'platelets', 'release', 'bench', 'ride'];
+		const HX_BEAT = { white: 'H5-01', time: 'H6-01', platelets: 'H7-01', release: 'H4-01', bench: 'H9-01', ride: 'H2-01' };
+		const RIDE_MOVING = ['cue', 'motion', 'calm-stop', 'skip-stop'];
+		const SKIP_CHIP = 'UI_SkipChip';
+		const WTRACE = new URLSearchParams(location.search).get('wtrace') === '1';
+		/** The world's drawn hint, or the beat's own way ring, shows for this ask. */
+		function pointedAt(name) {
+			const st = w.hands.status();
+			const p = st[name];
+			if (p && p.way && p.way.shown === true) return true;
+			const h = st.hint;
+			return !!(h && h.level >= 1 && (h.ring || h.ghost));
+		}
+		function sampleHands3(step, now, H) {
+			if (!H) return;
+			const X = hw.x;
+			const strip = stage.stripContent;
+			if (H.twin && H.twin.active === true) {
+				const tb = (X.twinBy = X.twinBy || {});
+				tb[step] = (tb[step] || 0) + 1;
+			}
+			if (strip && strip.values && /^H(2|4|7|9)-01$/.test(step)) {
+				const m = (X.strip = X.strip || {});
+				(m[step] = m[step] || new Set()).add(strip.values.join(' | '));
+			}
+			// Strip notes in order (bio D-1, D-3, D-4): NOTE.note.21 / NOTE.note.6 / FIBR.note.3 in H7+, RELS.note.3 on RELS.fbr.1.
+			const nt = strip && strip.note ? strip.note : null;
+			if (nt && step === 'H7-01') {
+				if (nt === STRINGS['NOTE.note.21'] && X.n21 === undefined) X.n21 = frame;
+				if (nt === STRINGS['FIBR.note.3']) X.f3 = true;
+				if (!X.n6rx) {
+					const src = nbsp(TEMPLATES['NOTE.note.6'] || '').split(/\{\w+\}/).map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+					X.n6rx = new RegExp(`^${src.join('(.+?)')}$`);
+				}
+				const m6 = X.n6rx.exec(nbsp(nt));
+				if (m6 && X.n6 === undefined) X.n6 = { frame, kf: m6[1] };
+			}
+			if (nt && step === 'H4-01' && STRINGS['RELS.note.3'] && nt === STRINGS['RELS.note.3']) {
+				const lp3 = hw.pages.length ? hw.pages[hw.pages.length - 1] : null;
+				if (lp3 && lp3.step === step && lp3.id === 'RELS.fbr.1') X.rels3 = true;
+			}
+			// The way on: one episode per ask of a hand beat (the part's `way`).
+			if (frame % 3 === 0) {
+				let key = null;
+				let part = null;
+				const lp = hw.pages.length ? hw.pages[hw.pages.length - 1] : null;
+				for (const n of HX_PARTS) {
+					const p = H[n];
+					// Only the beat's own part, and one episode per page of it (the ask is
+					// timed from the line that shows it, as V5_WAY is).
+					if (p && p.active === true && typeof p.way === 'string' && p.way && HX_BEAT[n] === step) {
+						key = `${step}:${n}:${p.way}${lp && lp.step === step ? `@${lp.id}` : ''}`;
+						part = n;
+					}
+				}
+				const W = (X.way = X.way || { cur: null, eps: [] });
+				if (W.cur && W.cur.key !== key) {
+					W.cur.dur = (now - W.cur.t0) / 1000;
+					W.cur = null;
+				}
+				if (key && !W.cur) {
+					W.cur = { key, step, part, t0: now, dur: null, pointS: null, chipS: null };
+					if (W.eps.length < 200) W.eps.push(W.cur);
+				}
+				if (W.cur) {
+					const sec = (now - W.cur.t0) / 1000;
+					W.cur.dur = sec;
+					if (W.cur.pointS === null && frame % 6 === 0 && pointedAt(W.cur.part)) W.cur.pointS = r3(sec);
+					if (WTRACE && frame % 60 === 0) {
+						const st = H.status();
+						console.log(`[WTRACE] ${W.cur.key} ${r3(sec)} s point ${W.cur.pointS} chip ${W.cur.chipS} way ${JSON.stringify(st[W.cur.part] && st[W.cur.part].way)} hint ${JSON.stringify(st.hint && { what: st.hint.what, level: st.hint.level, ring: !!st.hint.ring })}`);
+					}
+					const chip = stage.bar && stage.bar.group ? stage.bar.group.getObjectByName(SKIP_CHIP) : null;
+					if (W.cur.chipS === null && chip && chip.visible) W.cur.chipS = r3(sec);
+				}
+			}
+			// H2: the ride while it moves (UI-150), the log, the answer.
+			if (step === 'H2-01' && H.ride && H.ride.active === true && frame % 2 === 0) {
+				const R = (X.ride = X.ride || { samples: 0, moving: 0, handsOn: 0, stillFlag: 0, layerOn: 0, live: [], p0: null, p1: null, states: new Set(), phases: new Set(), option: null, logFrame: null, answerFrame: null, ticked: null, predicted: null });
+				const st = H.ride.status();
+				R.samples++;
+				R.states.add(st.ride);
+				R.phases.add(st.phase);
+				R.option = st.option || R.option;
+				R.predicted = st.predicted !== undefined && st.predicted !== null ? st.predicted : R.predicted;
+				R.ticked = st.ticked;
+				if (st.phase === 'log' && R.logFrame === null) R.logFrame = frame;
+				if (st.answerShown && R.answerFrame === null) R.answerFrame = frame;
+				if (RIDE_MOVING.includes(st.ride)) {
+					R.moving++;
+					if (st.handsOn) R.handsOn++;
+					if (st.still) R.stillFlag++;
+					if (H.layer && H.layer.enabled === true) R.layerOn++;
+					const t = H.ride.targets();
+					const live = ['token', 'slot', 'cell', 'red', 'platelet', 'white', 'lining', 'next'].filter((k) => t[k]);
+					if (live.length && R.live.length < 10) R.live.push({ frame, state: st.ride, live });
+					const pl = H.layer && H.layer.status ? H.layer.status().counts.pulses : null;
+					if (pl !== null) {
+						if (R.p0 === null) R.p0 = pl;
+						R.p1 = pl;
+					}
+				}
+			}
+			// H4: the fates the dots are shown with, the dial's age, the clock.
+			if (step === 'H4-01' && H.release && H.release.active === true && frame % 2 === 0) {
+				const Q = (X.rel = X.rel || { samples: 0, fates: [new Map(), new Map()], ages: [], backward: 0, outside: 0, ageLast: null, clocks: new Set(), done: null, result: null });
+				const st = H.release.status();
+				Q.samples++;
+				for (const d of st.dots) Q.fates[d.place === 1 ? 1 : 0].set(d.i, d.fate);
+				if (Q.ageLast !== null && st.age < Q.ageLast - 1e-6) Q.backward++;
+				if (st.age < 15 - 1e-6 || st.age > 25 + 1e-6) Q.outside++;
+				Q.ageLast = st.age;
+				if (!Q.ages.length || Q.ages[Q.ages.length - 1] !== st.age) if (Q.ages.length < 400) Q.ages.push(st.age);
+				if (st.stripClock !== null && st.stripClock !== undefined) Q.clocks.add(String(st.stripClock));
+				Q.result = st.result;
+				Q.done = st.done;
+			}
+			// H7+: the width plate, the strip clock, the stages.
+			if (step === 'H7-01' && H.platelets && H.platelets.active === true && frame % 3 === 0) {
+				const T = (X.thr = X.thr || { samples: 0, on: 0, shown: [], plateAfterSkip: 0, skipFrame: null, stages: 0, fast: [], openFrame: null, avail: [] });
+				const st0 = H.platelets.status();
+				// The module's status nests the threads part (`threads`).
+				const st = st0.threads ? { ...st0.threads, skipped: !!(st0.skipped || st0.threads.skipped) } : { on: false, skipped: !!st0.skipped };
+				T.samples++;
+				if (st.on) {
+					T.on++;
+					if (T.openFrame === null && st.open) T.openFrame = frame;
+				}
+				T.stages = Math.max(T.stages, st.stagesPlayed || 0);
+				if (st.formed > 0 && T.formedFirst === undefined) T.formedFirst = frame;
+				if (st.skipped && T.skipFrame === null) T.skipFrame = frame;
+				const txt = st.marks && st.marks.plate ? st.marks.text : null;
+				if (txt) {
+					const last = T.shown[T.shown.length - 1];
+					if (!last || last.text !== txt) T.shown.push({ frame, text: txt, stages: st.stagesPlayed, plugged: st.plugged, skipped: !!st.skipped, closed: st.closed });
+					if (st.skipped) T.plateAfterSkip++;
+				}
+				if (st.skipped && st.width && st.width.available) T.avail.push(frame);
+				const v = strip && strip.values ? strip.values.join(' | ') : '';
+				if (st.on && /×\s*хурдан/.test(v) && T.fast.length < 5) T.fast.push({ frame, v });
+			}
+			// H9: the bench's board, the counts, the way on.
+			if (step === 'H9-01' && H.bench && H.bench.active === true && frame % 3 === 0) {
+				const B = (X.bench = X.bench || { samples: 0, board: null, putBack: 0, tokens: null, alcohol: false, nextNotReady: 0, nextChecked: 0, ask: new Set(), pocketMax: 0, kept: null, result: null, twinAlso: 0 });
+				const st = H.bench.status();
+				B.samples++;
+				if (!B.tokens) {
+					const board = st.tokens.filter((t) => t.kind === 'board');
+					B.tokens = board.map((t) => `${t.token}`);
+					B.alcohol = st.tokens.some((t) => /alcohol|архи/i.test(`${t.token} ${t.id}`));
+				}
+				if (B.board) for (let i = 0; i < st.board.length; i++) if (B.board[i] === 0 && st.board[i] === 1) B.putBack++;
+				B.board = st.board.slice();
+				if (st.ask) B.ask.add(st.ask);
+				B.pocketMax = Math.max(B.pocketMax, st.pocket || 0);
+				B.kept = st.kept;
+				// NEXT reachable at every wait: a world point to poke while the bench stands.
+				if (st.phase !== 'off') {
+					B.nextChecked++;
+					if (!H.bench.targets().next) B.nextNotReady++;
+				}
+				if (H.twin && H.twin.active === true) B.twinAlso++;
+				if (st.sim && st.sim.pulled) B.result = { facts: st.sim.facts, board: st.board.slice() };
+			}
 		}
 		function sampleV4Lesson(ctx) {
+
 			const step = ctx.step;
 			const now = performance.now();
 			if (!ls.firstAt[step]) ls.firstAt[step] = frame;
@@ -2876,7 +3064,7 @@ export function startAuditRun(globals, frameHooks) {
 			// H5-01 / H6-01 / H7-01 (T-012): the beat reached and completed in plan
 			// order (above), its required lines, no reward cue inside it.
 			const REW_IN = (id) => hw.rewards.filter((c) => c.step === id);
-			const beatRow = (id, rowId, what, judge) => {
+			const beatRow = (id, rowId, what, judge, judgeAny) => {
 				if (!P.has(id)) {
 					list.push({ id: rowId, pass: true, detail: `not on this route (reported, not judged): ${id} (${P.why(id)})`, data: { planned: false } });
 					return;
@@ -2894,6 +3082,7 @@ export function startAuditRun(globals, frameHooks) {
 				const said2 = [];
 				if (done) judge(bp, pg, ids, said2);
 				else said2.push(`${id} ${SKIP}: required lines are those of a played beat only; lines seen ${ids.join(' ') || 'none'}`);
+				if (judgeAny && (done || st === 'skipped')) judgeAny(bp, pg, ids, said2, done);
 				list.push({
 					id: rowId,
 					pass: !bp.length,
@@ -2940,6 +3129,232 @@ export function startAuditRun(globals, frameHooks) {
 				if (!noteSeen('H7-01', 'V.note.16')) bp.push('V.note.16 not on the strip in H7-01');
 				said2.push(`PLAT lines seen ${ids.filter((x) => /^PLAT\./.test(x)).join(' ')}; V.note.16 ${noteSeen('H7-01', 'V.note.16') ? 'on the strip' : 'MISSING'}`);
 			});
+			// ── T-013 (D-063; V6-OWNER-TRY-1 section 5): H2-01, H4-01, H7+ and H9-01 ──
+			const X3 = hw.x;
+			const iof = (ids, id) => ids.indexOf(id);
+			beatRow(
+				'H2-01',
+				'u02-hands-ride',
+				'the scout ride (stands for W3-01)',
+				(bp, pg, ids, said2) => {
+					const R = X3.ride || null;
+					const iLog = iof(ids, 'RIDE.cap.1');
+					const i9 = iof(ids, 'RIDE.fbr.9');
+					if (iLog < 0) bp.push('RIDE.cap.1 (the log) never shown');
+					if (i9 < 0) bp.push('RIDE.fbr.9 (the answer) never shown');
+					if (iLog >= 0 && i9 >= 0 && i9 < iLog) bp.push('the answer RIDE.fbr.9 stands before the log RIDE.cap.1');
+					const f9 = pg.find((p) => p.id === 'RIDE.fbr.9');
+					if (R && R.logFrame !== null && f9 && f9.frame < R.logFrame) bp.push(`RIDE.fbr.9 at frame ${f9.frame} before the log phase (frame ${R.logFrame})`);
+					const opt = R ? R.option : null;
+					if (opt === 'A') {
+						if (!ids.includes('RIDE.fbr.5')) bp.push('option A (no white cell) but RIDE.fbr.5 never shown');
+						else if (i9 >= 0 && iof(ids, 'RIDE.fbr.5') < i9) bp.push('RIDE.fbr.5 stands before the answer RIDE.fbr.9 (it belongs in the log sentences after it)');
+						if (ids.includes('RIDE.fbr.4')) bp.push('option A but RIDE.fbr.4 (the white cell met) shown');
+						if (noteSeen('H2-01', 'RIDE.note.1')) bp.push('option A but RIDE.note.1 (a white cell added) on the strip');
+					} else if (opt === 'B') {
+						if (!noteSeen('H2-01', 'RIDE.note.1')) bp.push('option B (a white cell added) but RIDE.note.1 never on the strip');
+						if (ids.includes('RIDE.fbr.5')) bp.push('option B but RIDE.fbr.5 (none met) shown');
+					} else bp.push(`ride option unknown (${opt})`);
+					said2.push(`option ${opt}; lines ${ids.filter((x) => /^RIDE\./.test(x)).join(' ')}; log phase at frame ${R ? R.logFrame : '-'}, answer at frame ${R ? R.answerFrame : '-'}; ticked ${R ? R.ticked : '-'}`);
+				},
+				(bp, pg, ids, said2) => {
+					const i6 = iof(ids, 'RIDE.fbr.6');
+					const speed = ids.map((x, i) => (/^RIDE\.fbr\.(7|9|10)$/.test(x) ? i : -1)).filter((i) => i >= 0);
+					if (i6 < 0) bp.push('RIDE.fbr.6 (the wall does not move) never shown');
+					else if (speed.length && Math.min(...speed) < i6) bp.push(`a speed line (${ids[Math.min(...speed)]}) stands before RIDE.fbr.6`);
+					if (!ids.includes('RIDE.fbr.9')) bp.push('RIDE.fbr.9 never shown (owed under Skip too)');
+					said2.push(`RIDE.fbr.6 at page ${i6 + 1} before the first speed line at page ${speed.length ? Math.min(...speed) + 1 : '-'}`);
+				},
+			);
+			if (P.has('H2-01')) {
+				const R = X3.ride || null;
+				const pb = [];
+				let det;
+				if (!R || !R.moving) det = `NOT PROVEN IN THIS RUN: the ride never moved while the beat was watched (${R ? R.samples : 0} samples; states ${R ? [...R.states].join('/') : 'none'}): the beat was left before the motion. The dev row ride-hands-still (xr dev=hands-ride) judges it`;
+				else {
+					if (R.handsOn) pb.push(`the hands layer was ON in ${R.handsOn} moving samples`);
+					if (R.stillFlag) pb.push(`the ride said "still" in ${R.stillFlag} moving samples`);
+					if (R.layerOn) pb.push(`layer.enabled in ${R.layerOn} moving samples`);
+					if (R.live.length) pb.push(`aimable world targets live while moving: ${JSON.stringify(R.live.slice(0, 3))}`);
+					if (R.p0 !== null && R.p1 > R.p0) pb.push(`${R.p1 - R.p0} haptic pulse(s) during the motion`);
+					if (R.p0 === null) pb.push('the layer gave no pulse count');
+					det = `${R.moving} moving samples (${[...R.states].join('/')}): 0 aimable targets ${R.live.length ? 'NO' : 'yes'}, hands layer on ${R.handsOn}, pulses ${R.p0 === null ? '?' : R.p1 - R.p0}`;
+				}
+				list.push({ id: 'ride-hands-still', pass: !pb.length, detail: det + (pb.length ? `; PROBLEMS: ${pb.join('; ')}` : ''), data: { ride: R ? { ...R, states: [...R.states], phases: [...R.phases] } : null } });
+			}
+			beatRow(
+				'H4-01',
+				'u02-hands-release',
+				'the release test (stands for W4-02)',
+				(bp, pg, ids, said2) => {
+					const Q = X3.rel || null;
+					const i1 = iof(ids, 'RELS.cap.1');
+					const i3 = iof(ids, 'RELS.cap.3');
+					if (i1 < 0) bp.push('RELS.cap.1 never shown');
+					if (i3 < 0) bp.push('RELS.cap.3 never shown');
+					if (i1 >= 0 && i3 >= 0 && i3 < i1) bp.push('RELS.cap.3 stands before RELS.cap.1');
+					const i2 = iof(ids, 'RELS.fbr.2');
+					const j3 = iof(ids, 'RELS.fbr.3');
+					if (i2 < 0 || j3 < 0) bp.push(`RELS.fbr.2 / .3 not both shown (${i2 + 1} / ${j3 + 1})`);
+					else if (j3 < i2) bp.push('RELS.fbr.3 before RELS.fbr.2');
+					// bio D-2: on route=hands the step opens with V4-02.cap.3 before EFRT.fbr.3.
+					if (rep.route === 'hands') {
+						const iv = iof(ids, 'V4-02.cap.3');
+						const ie = iof(ids, 'EFRT.fbr.3');
+						if (iv < 0) bp.push('V4-02.cap.3 never shown (route hands opens H4-01 with it)');
+						else if (ie >= 0 && iv > ie) bp.push('EFRT.fbr.3 stands before V4-02.cap.3');
+					}
+					// bio D-4: RELS.note.3 on RELS.fbr.1.
+					if (!STRINGS['RELS.note.3']) bp.push('RELS.note.3 not in the strings');
+					else if (ids.includes('RELS.fbr.1') && !X3.rels3) bp.push('RELS.note.3 not on the strip with RELS.fbr.1');
+					if (!Q) bp.push('the release surface was never sampled active in H4-01');
+					else {
+						if (Q.backward) bp.push(`the dial went backward ${Q.backward} time(s)`);
+						if (Q.outside) bp.push(`the age left 15..25 in ${Q.outside} sample(s)`);
+						if (Q.ages.length && Math.abs(Q.ages[0] - 15) > 1e-6) bp.push(`the age began at ${Q.ages[0]} (want 15)`);
+						if (Q.ageLast === null || Math.abs(Q.ageLast - 25) > 1e-6) bp.push(`the age ended at ${Q.ageLast} (want 25)`);
+						const played = Q.result ? Q.result.played : [false, false];
+						const tally = (p) => {
+							let cross = 0;
+							let leaves = 0;
+							let stays = 0;
+							for (const f of Q.fates[p].values()) {
+								if (f !== LDL_FATE.pass) cross++;
+								if (f === LDL_FATE.leaves) leaves++;
+								if (f === LDL_FATE.stays) stays++;
+							}
+							return { n: Q.fates[p].size, cross, leaves, stays };
+						};
+						const told = [];
+						for (const p of [0, 1]) {
+							const t = tally(p);
+							const e = LDL_RELEASE.fates[p];
+							told.push(`${p ? 'patch' : 'beside'} ${t.cross}/${t.leaves}/${t.stays} of ${t.n} seen`);
+							if (t.cross > e.cross || t.leaves > e.leaves || t.stays > e.stays) bp.push(`${p ? 'patch' : 'beside'}: fates ${t.cross}/${t.leaves}/${t.stays} exceed the fixed ${e.cross}/${e.leaves}/${e.stays}`);
+							if (played[p] && t.n >= LDL_RELEASE.dots && (t.cross !== e.cross || t.leaves !== e.leaves || t.stays !== e.stays)) bp.push(`${p ? 'patch' : 'beside'}: all ${t.n} dots seen with fates ${t.cross}/${t.leaves}/${t.stays} (want ${e.cross}/${e.leaves}/${e.stays})`);
+							if (played[p] && t.n < LDL_RELEASE.dots) told.push(`(only ${t.n} of ${LDL_RELEASE.dots} dots sampled: exact counts unproven here)`);
+						}
+						const clockOk = [...Q.clocks].includes('model') || [...(X3.strip && X3.strip['H4-01'] ? X3.strip['H4-01'] : [])].some((v) => v.includes(STRINGS['STRIP.fld.time.8']));
+						if (!clockOk && (played[0] || played[1]) && !(Q.result && Q.result.skipped)) bp.push(`the clock label «${STRINGS['STRIP.fld.time.8']}» never on the strip in H4-01 (clocks ${[...Q.clocks].join('/')})`);
+						said2.push(`fates cross/leaves/stays: ${told.join(', ')}; dial ${Q.ages[0]} -> ${Q.ageLast}, ${Q.backward} backward; clocks ${[...Q.clocks].join('/')}`);
+					}
+				},
+			);
+			beatRow(
+				'H7-01',
+				'u02-hands-threads',
+				'the clot built in threads (H7+)',
+				(bp, pg, ids, said2) => {
+					const T = X3.thr || null;
+					const opened = !!(T && T.openFrame !== null);
+					const expectW = (c) => (Math.round(0.75 * Math.sqrt(Math.max(0, 1 - c)) * 10) / 10).toFixed(1).replace('.', ',');
+					const ALLOWED = ['0,6', '0,5', '0,4', '0,3'];
+					if (T) {
+						for (const s of T.shown) {
+							if (!ALLOWED.includes(s.text)) bp.push(`width plate «${s.text}» at frame ${s.frame} (allowed ${ALLOWED.join(' ')})`);
+							else if (s.text !== expectW(s.closed)) bp.push(`width plate «${s.text}» at frame ${s.frame} with the clot ${s.closed} closed (computed «${expectW(s.closed)}»)`);
+							if (s.skipped) bp.push(`width plate «${s.text}» after a skip (frame ${s.frame})`);
+						}
+						const seq = T.shown.map((s) => ALLOWED.indexOf(s.text));
+						for (let i = 1; i < seq.length; i++) if (seq[i] >= 0 && seq[i - 1] >= 0 && seq[i] < seq[i - 1]) bp.push(`the widths run back up: ${T.shown.map((s) => s.text).join(' ')}`);
+						if (T.plateAfterSkip) bp.push(`${T.plateAfterSkip} sample(s) with a width plate after the skip`);
+						if (T.avail.length) bp.push(`width.available stayed true after the skip (${T.avail.length} samples)`);
+						if (T.fast.length) bp.push(`a «{R}× хурдан» strip value while the threads stood: ${JSON.stringify(T.fast.slice(0, 2))}`);
+						if (T.skipFrame !== null) {
+							const late = pg.filter((p) => p.id === 'TIME.tmpl.1' && p.frame > T.skipFrame);
+							if (late.length) bp.push(`TIME.tmpl.1 shown after the skip (${late.map((p) => p.raw).join(', ')})`);
+						}
+						if (T.on) {
+							const sv = X3.strip && X3.strip['H7-01'] ? [...X3.strip['H7-01']] : [];
+							if (!sv.some((v) => v.includes(STRINGS['STRIP.fld.time.8']))) bp.push(`the clock «${STRINGS['STRIP.fld.time.8']}» never on the strip while the threads were on`);
+							// bio D-1: FIBR.note.3 under the model clock; NOTE.note.21 only after PLAT.fbr.4.
+							if (!X3.f3) bp.push('FIBR.note.3 never on the strip while the threads were on');
+							const pf4 = pg.find((p) => p.id === 'PLAT.fbr.4');
+							if (X3.n21 !== undefined && (!pf4 || X3.n21 < pf4.frame)) bp.push(`NOTE.note.21 (names «бүлэн») on the strip at frame ${X3.n21}, before PLAT.fbr.4 (${pf4 ? `frame ${pf4.frame}` : 'never shown'})`);
+							// bio D-3: NOTE.note.6 with a computed KF after the first thread.
+							if (T.formedFirst !== undefined) {
+								if (!X3.n6) bp.push(`NOTE.note.6 never on the strip after the first thread (notes seen in H7-01: ${JSON.stringify([...(ls.notes['H7-01'] || [])])})`);
+								else if (X3.n6.frame < T.formedFirst) bp.push(`NOTE.note.6 at frame ${X3.n6.frame} before the first thread (frame ${T.formedFirst})`);
+								else if (!(Number(String(X3.n6.kf).replace(/[\s\u00A0]/g, '').replace(',', '.')) > 1)) bp.push(`NOTE.note.6 KF «${X3.n6.kf}» is not a computed number above 1`);
+							}
+						}
+					} else bp.push('the platelets surface was never sampled active in H7-01');
+					// The widths the lesson shows (TIME.tmpl.1 lines) are the same four numbers.
+					const vals = pg.filter((p) => p.id === 'TIME.tmpl.1').map((p) => String(p.raw).replace('.', ','));
+					for (const v of vals) if (!ALLOWED.includes(v) && v !== '0,8' && v !== '3,0') bp.push(`TIME.tmpl.1 with «${v}»`);
+					if (opened) {
+						for (const id of ['FIBR.cap.1', 'FIBR.cap.2', 'CLOT.fbr.1']) if (!ids.includes(id)) bp.push(`${id} not shown though the threads opened`);
+					}
+					const iF = iof(ids, 'FIBR.cap.1');
+					const firstBul = pg.findIndex((p) => p.bul);
+					const firstFib = pg.findIndex((p) => p.fibrin);
+					const pF = pg.findIndex((p) => p.id === 'FIBR.cap.1');
+					if (pF >= 0 && firstBul >= 0 && firstBul < pF) bp.push(`«бүлэн» used (${pg[firstBul].id}) before FIBR.cap.1`);
+					if (pF >= 0 && firstFib >= 0 && firstFib < pF) bp.push(`«фибрин» used (${pg[firstFib].id}) before FIBR.cap.1 introduces it`);
+					if (iF < 0 && !opened) said2.push('the threads never opened in this run (the beat was left by the surface skip before them): FIBR lines, plate and strip are judged only where they appeared');
+					said2.push(`widths shown ${T ? T.shown.map((s) => s.text).join(' ') || 'none' : '-'}; lines ${ids.filter((x) => /^(FIBR|CLOT|TIME)\./.test(x)).join(' ') || 'none'}; stages ${T ? T.stages : '-'}, threads on in ${T ? T.on : 0} of ${T ? T.samples : 0} samples`);
+				},
+			);
+			beatRow(
+				'H9-01',
+				'u02-hands-bench',
+				'the habit bench (stands for HT-01)',
+				(bp, pg, ids, said2) => {
+					const B = X3.bench || null;
+					if (path['HT-01'] !== undefined || ls.firstAt['HT-01'] !== undefined) bp.push('HT-01 was reached on the same route as H9-01');
+					const labBy = X3.twinBy || {};
+					if (Object.keys(labBy).length) bp.push(`the world's twin lab was active in ${JSON.stringify(labBy)} (the bench never stands with it)`);
+					for (const id of ['TWIN.pan.2', 'RND2.fbr.3', 'RND2.fbr.4']) if (!ids.includes(id)) bp.push(`${id} not shown`);
+					if (!B) {
+						bp.push('the bench was never sampled active in H9-01');
+						return;
+					}
+					if (B.putBack) bp.push(`${B.putBack} token(s) went back ON the board (tokens only come off)`);
+					if (B.alcohol) bp.push(`an alcohol token on the board: ${B.tokens.join(' ')}`);
+					if (B.tokens && B.tokens.length !== 9) bp.push(`${B.tokens.length} tokens (want 9)`);
+					if (B.nextChecked && B.nextNotReady) bp.push(`NEXT has no target in ${B.nextNotReady} of ${B.nextChecked} samples (NEXT must be reachable at every wait)`);
+					if (B.pocketMax > 1) bp.push(`pocket holds ${B.pocketMax} (keep ONE)`);
+					const HABITS = [0, 2, 5];
+					const TWIN_SET3 = [11, 9, 7, 5];
+					if (!B.result) bp.push('the bench never gave a result (no pull seen)');
+					else {
+						const f = B.result.facts;
+						const hOff = HABITS.filter((i) => B.result.board[i] === 0).length;
+						if (f.habits !== hOff) bp.push(`counts from habits ${f.habits} but the habit tokens off are ${hOff}`);
+						if (f.kA !== 11) bp.push(`twin A count ${f.kA} (want 11)`);
+						if (f.kB !== TWIN_SET3[hOff]) bp.push(`twin B count ${f.kB} with ${hOff} habit token(s) off (want ${TWIN_SET3[hOff]})`);
+						const L9 = L.h9 || null;
+						if (!L9) bp.push('no v4.h9 in the log');
+						else if (L9.kB !== f.kB || L9.habits !== f.habits) bp.push(`the log ${JSON.stringify(L9)} differs from the bench's facts ${JSON.stringify(f)}`);
+						said2.push(`tokens off ${f.off} (habits ${hOff}), counts ${f.kA} / ${f.kB}, kept ${B.kept === null || B.kept === 0 ? 'none (optional)' : B.kept}, log ${JSON.stringify(L9)}`);
+					}
+					said2.push(`board samples ${B.samples}; asks seen ${[...B.ask].join(' ') || 'none'}; NEXT targetable in ${B.nextChecked - B.nextNotReady} of ${B.nextChecked}`);
+				},
+			);
+			// The way on at every ask (V5_WAY): pointed at in ~3 s, the Skip chip in ~11 s.
+			{
+				const eps = X3.way ? X3.way.eps : [];
+				const dawdle = String(new URLSearchParams(location.search).get('hs') || '').split(/[:,]/).includes('dawdle');
+				const wb = [];
+				const long = eps.filter((e) => e.dur !== null && e.dur >= 3.5);
+				const chipLong = eps.filter((e) => e.dur !== null && e.dur >= 11.5);
+				for (const e of long) if (e.pointS === null || e.pointS > 3.5) wb.push(`${e.key}: pointed at ${e.pointS === null ? 'never' : `${e.pointS} s`} of ${r3(e.dur)} s`);
+				for (const e of chipLong) if (e.chipS === null || e.chipS > 11.5) wb.push(`${e.key}: Skip chip ${e.chipS === null ? 'never' : `${e.chipS} s`} of ${r3(e.dur)} s`);
+				const newBeats = ['H2-01', 'H4-01', 'H9-01'].filter((id) => P.has(id));
+				if (dawdle) for (const id of newBeats) if (!eps.some((e) => e.step === id && e.dur >= 3.5)) wb.push(`hs=dawdle but no ask of ${id} lasted 3.5 s (the stand-in did not wait there)`);
+				// REPORT-ONLY (QA 2026-12-14): the driver acts after reading (about 5 s) and an
+				// episode starts when the module's ask is set, which can be a page before the line
+				// that asks (RELS.cap.1 before RELS.cap.3), so a late pointer cannot be told from an
+				// early page here. The observations are listed; the ~3 s / ~11 s limits of H2 / H4 /
+				// H9 need a student stand-in that waits at the asking line (hs=dawdle covers H1 / H5-H7 /
+				// H8 / HT only): a device check or a follow-up driver.
+				list.push({
+					id: 'u02-hands-way',
+					pass: true,
+					detail: `REPORT-ONLY, NOT PROVEN: ${eps.length} ask episode(s) of the new beats' world parts and H5-H7 (${[...new Set(eps.map((e) => e.key.split(':').slice(0, 2).join(':')))].join(', ') || 'none'}); ${long.length} lasted >= 3.5 s (judged for the pointing), ${chipLong.length} >= 11.5 s (judged for the Skip chip); ${dawdle ? 'hs=dawdle on' : 'NO hs=dawdle: the driver acts at once, so few asks last long; run with hs=world:dawdle for the judged case'}` + (wb.length ? `; OBSERVED (not judged): ${wb.length} episode(s) with no pointer / chip by the limit: ${wb.slice(0, 6).join('; ')}` : ''),
+					data: { episodes: eps.map((e) => ({ key: e.key, dur: e.dur === null ? null : r3(e.dur), pointS: e.pointS, chipS: e.chipS })).slice(0, 80) },
+				});
+			}
 			const windows = `${hw.squeezes.length} squeeze(s) of H1-01, ${hw.dries.length} stretch(es) of H8-01 with the flow not back`;
 			list.push({
 				id: 'u02-hands-lesson',

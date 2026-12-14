@@ -190,9 +190,9 @@ const CHOICE = {
 /** Steps with a ride page (the `ridewin=1` swap). */
 const RIDE_STEPS = new Set(['V3-02', 'V5-02', 'V6-03', 'W3-01', 'W8-01']);
 /** Route V5 hand beats (src/lesson/hands-beats.js, `hands=1`). */
-const HANDS_STEPS = new Set(['H0-01', 'H1-01', 'H5-01', 'H6-01', 'H7-01', 'H8-01', 'HT-01']);
+const HANDS_STEPS = new Set(['H0-01', 'H1-01', 'H4-01', 'H5-01', 'H6-01', 'H7-01', 'H8-01', 'HT-01']);
 /** The world part of each beat that has one (`world.hands.<part>`). */
-const HANDS_PART = { 'H5-01': 'white', 'H6-01': 'time', 'H7-01': 'platelets', 'H8-01': 'rescue', 'HT-01': 'twin' };
+const HANDS_PART = { 'H4-01': 'release', 'H5-01': 'white', 'H6-01': 'time', 'H7-01': 'platelets', 'H8-01': 'rescue', 'HT-01': 'twin' };
 /** The line of each beat at which `hs=world` does the hands' work by the surface's own `skip()`. */
 const HANDS_WORLD_AT = { 'H5-01': 'WCEL.cap.1', 'H6-01': 'TIME.cap.2', 'H7-01': 'PLAT.cap.2', 'H8-01': 'RESC.fbr.6', 'HT-01': 'TWIN.cap.1' };
 /** The first line of a row as it stands on screen (a template's first line
@@ -2071,6 +2071,47 @@ export function startDevScene(globals, frameHooks, options) {
 			const ok = call();
 			(result.handsByWorld = result.handsByWorld || []).push(`${step} ${ok === false ? 'refused' : 'done'}`);
 		};
+		// T-013 (QA step 3): H4 and H7+ are PLAYED, not skipped, on the world's own
+		// surface (`hs=world`; `hs=world:fast` keeps the old skip at the first line):
+		// H4 - the guess at the patch by the world's own ray target (`guessAt`), the
+		// releases and the «Дараах» presses by the ordinary driver (the dial's turn
+		// needs a hand: the surface's skip finishes it); H7 - the three platelets
+		// placed through the sim's own patch slots 2..4 (`crew.place`, the hand's let-go has no
+		// stand-in here), the lesson cues the threads, the assist forms the six
+		// (4 s idle each), the stages play to the shut, the «Дараах» presses pass the
+		// two measures. Both return false: the ordinary driver presses the rest.
+		if (!HS.has('fast')) {
+			if (step === 'H4-01') {
+				const st = part.status();
+				if (st.step === 'guess' && is('RELS.cap.3') && !driver.h4Guess) {
+					driver.h4Guess = true;
+					(result.handsByWorld = result.handsByWorld || []).push(`H4-01 guessAt(1) ${part.guessAt(1) === false ? 'refused' : 'done'}`);
+				}
+				return false;
+			}
+			if (step === 'H7-01') {
+				const mod = part.module;
+				driver.h7Since = driver.h7Since || performance.now();
+				if (HS.has('trace') && performance.now() - (driver.h7Trace || 0) > 4000) {
+					driver.h7Trace = performance.now();
+					const ps = part.status();
+					console.log(`[H7TRACE] phase ${part.phase} done ${part.done} placed ${ps.formed !== undefined ? '' : ''}${JSON.stringify({ on: ps.on, open: ps.open, plugged: ps.plugged, formed: ps.formed, stage: ps.stagesPlayed, closed: ps.closed, skipped: ps.skipped, ask: part.way })} line ${stage.shown && stage.shown.content ? JSON.stringify((stage.shown.content.lines || stage.shown.content.body || []).slice(0, 1)) : '-'}`);
+				}
+				if (part.phase === 'place' && mod && mod.crew && !driver.h7Placed) {
+					driver.h7Placed = performance.now();
+					driver.h7N = 0;
+				}
+				if (driver.h7Placed && driver.h7N < 3 && performance.now() - driver.h7Placed >= 400 * (driver.h7N + 1)) {
+					const ok = mod.crew.place(2 + driver.h7N);
+					driver.h7N++;
+					(result.handsByWorld = result.handsByWorld || []).push(`H7-01 crew.place(${2 + driver.h7N - 1}) -> ${ok}`);
+				}
+				// Never reached the placing phase within 90 s: the old skip, noted.
+				if (!driver.h7Placed && performance.now() - driver.h7Since > 90000 && part.done !== true) once(() => part.skip());
+				return false;
+			}
+		}
+		if (step === 'H4-01') return false;
 		if (step === 'HT-01') {
 			if (is('TWIN.cap.1') && part.phase === 'setup') once(() => part.skip());
 		} else if (is(HANDS_WORLD_AT[step]) && part.done !== true) once(() => part.skip());
