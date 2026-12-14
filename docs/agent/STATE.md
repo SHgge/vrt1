@@ -1,28 +1,23 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-14 09:25 +0800 | HEAD at update: 8143405 (+ this commit) | Branch: dev
+Updated: 2026-12-14 09:29 +0800 | HEAD at update: bb79f48 (+ this commit) | Branch: dev
 
 ## Now
-LIVE on GitHub Pages (PR #1-#6): https://shgge.github.io/vrt1/ (Scenes 0-1). Route V with hands, live since PR #5/#6:
+LIVE on GitHub Pages (PR #1-#7): https://shgge.github.io/vrt1/ (Scenes 0-1). Route V with hands, live since PR #5/#6:
   `?preview=1&u02=1&hands=1&route=hands` (short), `?preview=1&u02=1&hands=1` (full), `?preview=1&u02=1` (V4).
 MODEL ROUTING (D-061, binding): docs/agent/MODEL_ROUTING.md. Main on Opus; at most 3 agents; hand-backs in
   .claude/state/handbacks/. Owner's standing rule: take the better choice, record it, keep going (memory).
 
-ACTIVE: T-013 (D-063, owner's first try): docs/agent/tasks/T-013-owner-try-1.md. All built and committed on dev, NOT
-  released: H2-01 scout ride, H4-01 release test, H7+ fibrin threads by hand, H9-01 habit bench.
-  - Since the last state: qa rows + driver 5f48bd8 (H4 guess and H7+ placing really played); D-3 fix 11f1756
-    (PLAT.fbr.3 pins NOTE.note.6 with computed KF: lesson pins stand over the world's note list); hands-ride cites
-    DC-102 4d9ef80; bio confirm D-3 PASS, D-8 lower-case fix f61cf47 (docs/reviews/bio-2026-12-14-owner-try-1-build-read.md).
-  - audit.sh play timeout now AUDIT_TIMEOUT_MS (default 1500 s): route=hands with H4 + H7+ played takes ~15 min.
-  - Gates: route=hands hs=world 42/42 at 11f1756 (threads row passes, H7+ played end to end for the first time).
-  Gates at f61cf47: hands=1 main 42/42, route=main 27/27, perf --prod 502,286. release/2026-12-14 (8143405) pushed;
-    PR #7 https://github.com/SHgge/vrt1/pull/7 open, waiting for the owner's merge.
+DONE: T-013 (D-063, owner's first try), released by PR #7 (merge f9f4fbc, deploy success, live links load):
+  H2-01 scout ride, H4-01 release test, H7+ fibrin threads by hand, H9-01 habit bench (all behind hands=1).
+  Gates at release: route=hands 42/42, hands=1 main 42/42, route=main 27/27, perf --prod 502,286 <= 505,000.
+  audit.sh play timeout is AUDIT_TIMEOUT_MS (default 1500 s): route=hands with H4 + H7+ played takes ~15 min.
+No active task. Next work waits on the owner's headset try of the new beats or a new request.
 
 ## Next (ordered)
 
-1. After the owner merges PR #7: check the deploy (Pages run success, bundles match, three links load headless).
-2. Mark T-013 done (step 4), journal entry; then the open items below or the owner's next request.
-3. Open, not blocking: pointer ~3 s / Skip chip ~11 s at H2/H4/H9 asks not proven headless (u02-hands-way is
+1. The owner's headset report (DC-100..107): read .claude/state/device-reports/, fix what it finds.
+2. Open, not blocking: pointer ~3 s / Skip chip ~11 s at H2/H4/H9 asks not proven headless (u02-hands-way is
    report-only; device check or an hs=dawdle driver for H2/H4/H9); V4 W5-01 shows NOTE.note.21 before its term page
    (bio: outside the gate); hands-hint.js duplicate way rings; render review of the extra ring draw.
 
@@ -30,7 +25,7 @@ ACTIVE: T-013 (D-063, owner's first try): docs/agent/tasks/T-013-owner-try-1.md.
 
 - None of ours. Not ours, leave alone: MASTER_PROMPT.md, st1.txt, st2.txt, src/lesson/emergency.js (final newline).
 
-## Open risks the owner accepts by releasing
+## Open risks the owner accepted by releasing PR #7
 
 - SCRIPT 45-48 rows are PROV (no biology teacher / physician read yet, D-025 item 6).
 - No adult headset check of hands=1 (D-047; DC-092..DC-107); frame time on the Quest not measured.
@@ -38,8 +33,7 @@ ACTIVE: T-013 (D-063, owner's first try): docs/agent/tasks/T-013-owner-try-1.md.
 
 ## Waiting on user
 
-- Headset try of the hotfix (DC-100/101) and new beats (DC-102, DC-104..107); merge of PR #7;
-  review of D-056..D-063; narration.
+- Headset try of the hotfix (DC-100/101) and new beats (DC-102, DC-104..107); review of D-056..D-063; narration.
 
 ## Do not
 
