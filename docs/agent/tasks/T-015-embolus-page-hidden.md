@@ -19,8 +19,8 @@ must be fully visible with nothing dark in front of it. Shots before/after for r
 - [x] 1 cause + fix (xr agent, hand-back .claude/state/handbacks/T-015-xr-embolus.md) — commit: 9f60cce
   Cause: at L3 the section (U02_SectionScale, 1.3 m, elev -1.9..+20) stands nearer than the 1.70 m UI layer and over
   the figure page (elev -11.6..+8.8); the closed glass darkens it to #313e4c = the dark slab. Fix: hide the section too.
-- [~] 2 gates (three audits, perf) — commit:
-- [ ] 3 release with T-014 (release branch re-cut from dev) — commit:
+- [x] 2 gates at 426f130: route=hands 42/42, hands=1 main 42/42, route=main 27/27, perf --prod 502,376 <= 505,000 — commit: this
+- [~] 3 release with T-014 (release/2026-12-14b; owner push OK 2026-12-14) (release branch re-cut from dev) — commit:
 
 ## Evidence
 
