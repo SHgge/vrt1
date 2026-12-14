@@ -37,6 +37,7 @@
  *   w.offer(ids)              level targets offered (select -> stage event)
  *   w.setHeart(state)         'rest' | 'today' | 'stairs' | 'blocked' | 'reopened'
  *   w.setInfarctShown()       after V5-05.fbr.4: V.note.16 may join the strip
+ *   w.setClotNamed()          hands=1: after PLAT.fbr.4, NOTE.note.21 may join H7's strip
  *   w.cut.*                   the cutaway's states and dials
  *   w.approachTo('body'|'heart'|'lad', { seconds })   T-009 (D-047): the
  *                             eased glide of the body world (both ways)
@@ -57,7 +58,9 @@
  *                             Promise (the ball and the ring), onboarded,
  *                             clearOnboard(), status(), rescue, twin, and
  *                             (T-012) white (H5 at L3W), time (H6 at L3),
- *                             platelets (H7 at L3): see the contracts in
+ *                             platelets (H7 at L3), (T-013) bench (H9 at
+ *                             L3), release (H4 at L3W), ride (H2 at L4):
+ *                             see the contracts in
  *                             src/core/hands-world.js }; events { type:
  *                             'hands', what, ... }. Else { on: false }
  *   w.update(delta), w.report()
@@ -666,7 +669,8 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			id,
 			mesh: plane,
 			throughPanels: true,
-			enabled: () => plane.visible && levels && levels.ready && levels.level === level && !getSessionState().calm && (!usable || usable()),
+			// hands=1, T-013: none of the close-up's own targets while H4 stands there.
+			enabled: () => plane.visible && levels && levels.ready && levels.level === level && !getSessionState().calm && (!usable || usable()) && !(level === 'L3W' && handsApi.on && handsApi.wallBusy),
 			onHover: (on) => {
 				v4Hover[id] = !!on;
 				v4Ring(id);
@@ -1159,6 +1163,9 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 	let handsApi = { on: false };
 	let heartState = 'rest';
 	let infarctShown = false;
+	/** hands=1 (bio build read 2026-12-14 D-1): «цусны бүлэн (тромб)» had its
+	 *  first use (PLAT.fbr.4); until then NOTE.note.21 stays off while H7 is on. */
+	let clotNamed = false;
 	let whatIf = false;
 	let calm = false;
 	const bodyLevel = (id) => ({
@@ -1259,6 +1266,8 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 					ride.enter(rideN);
 				},
 				exit: () => {
+					// hands=1, T-013: H2 away first (its white cell out of the sim's cells).
+					if (handsApi.on) handsApi.away('L4');
 					pod.group.visible = false;
 					showPodParts(false);
 					uiAt(FAR_UI.scale);
@@ -1289,6 +1298,8 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 					pendingSwap = null;
 					fn();
 				}
+				// hands=1, T-013: a beat the lesson asked for comes in this covered frame (H2 at L4).
+				if (handsApi.on) handsApi.arrive(e.to);
 				// D-052: the close-up's strip under the fade (its values are not
 				// the section's; nothing else pushes it in this swap).
 				if (e.to === 'L3W') pushStrip();
@@ -1300,7 +1311,7 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 				if (e.to === 'L3' && handsApi.on && handsApi.sectionBusy) {
 					cutSound = cutName;
 					storySound();
-				} else if (e.to === 'L3' && !(handTwin && handTwin.active)) {
+				} else if (e.to === 'L3' && !(handsApi.on && handsApi.labOn)) {
 					// V3.1: from the tear on the story's numbers stand (no seek).
 					if (storyDriven()) {
 						cutSound = cutName;
@@ -1389,15 +1400,15 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			return [fill('STRIP.fld.mag', { MAG: num(M) })[0], '', time, thinValue(0)];
 		}
 		if (L === 'L3') {
-			// hands=1, slice C: the lab's own magnification, scale and clock.
-			if (handTwin && handTwin.active) return handTwin.strip();
+			// hands=1, slice C (or H9's bench): the lab's own magnification, scale and clock.
+			if (handsApi.on && handsApi.labOn) return handsApi.labStrip();
 			// hands=1, T-012: H7's clock («{R}× хурдан» while the clot grows,
 			// «Зогссон» from the shut) and H6's («Хурдасгасан» while the age
 			// runs, the played stretch at a stop, else «Зогссон»).
 			const pc = handPlate ? handPlate.clock : null;
 			const ht = handTime ? handTime.stripTime() : null;
 			if (pc || ht) {
-				const t = pc === 'fast' ? fill('STRIP.fld.time.5', { R: num(story.labels.Rlabel) })[0] : pc === 'still' ? STRINGS['STRIP.fld.time.1'] : ht;
+				const t = pc === 'fast' ? fill('STRIP.fld.time.5', { R: num(story.labels.Rlabel) })[0] : pc === 'still' ? STRINGS['STRIP.fld.time.1'] : pc === 'model' ? STRINGS['STRIP.fld.time.8'] : ht;
 				return [magValue(SECTION_MAGNIFICATION), scaleValue(SECTION_MAGNIFICATION), t, thinValue(0)];
 			}
 			// V3.1 (bio 2026-12-09 V3.1 defects 1-2, F-154 rounds 9-11): ONE
@@ -1425,7 +1436,8 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			// labelKey: rolling «Бодит хурд», from its stop on «Товчилсон»).
 			// hands=1, H5: the hand's cell's own key (the sim's: the same two rows).
 			const wl = handWhiteOn() ? handWhite.labelKey : white.state.name !== 'IDLE' ? white.state.labelKey : null;
-			const time = runLapse ? lapseValue({ MO: runLapse.MO, Y: null }) : wl === 'realSpeed' ? STRINGS['STRIP.fld.time.2'] : wl === 'shortened' ? STRINGS['STRIP.fld.time.7'] : STRINGS['STRIP.fld.time.1'];
+			// hands=1, T-013: H4's own clock while it stands.
+			const time = (handsApi.on && handsApi.stripTime(L)) || (runLapse ? lapseValue({ MO: runLapse.MO, Y: null }) : wl === 'realSpeed' ? STRINGS['STRIP.fld.time.2'] : wl === 'shortened' ? STRINGS['STRIP.fld.time.7'] : STRINGS['STRIP.fld.time.1']);
 			return [magValue(WALL_MAGNIFICATION), '', time, thinValue(0)];
 		}
 		// L4: «{M}×», no scale value, «{F}× удаан» while moving, «1/{N}».
@@ -1437,11 +1449,18 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 		const time = lab.trueDensity && lab.timeMode !== 'slow' ? STRINGS['STRIP.fld.time.1'] : fill('STRIP.fld.time.3', { F: num(lab.Klabel) })[0];
 		return [magValue(lab.magnificationLabel), '', time, thinValue(lab.Nlabel)];
 	}
+	/** hands=1 H7+ (bio D-3): NOTE.note.6 filled with the KF computed from the
+	 *  drawn thread (the kit's factorAt at the section's M, two figures) once
+	 *  the first thread is drawn; else null. */
+	function threadKfNote() {
+		const kf = handPlate && handPlate.active && handPlate.threadFactorAt ? sig2(handPlate.threadFactorAt(SECTION_MAGNIFICATION)) : 0;
+		return kf > 0 ? fill('NOTE.note.6', { KF: num(kf) })[0] : null;
+	}
 	function noteList() {
 		const n = [];
 		const L = place;
 		// (hands=1, slice C: none of the hidden section's notes; the lesson pins its own.)
-		if (L === 'room' || (handTwin && handTwin.active)) return n;
+		if (L === 'room' || (handsApi.on && handsApi.labOn)) return n;
 		if (BODY_LEVEL_IDS.has(L)) {
 			// V3.1 W6 (bio E-6, Q3): V.note.16 and V.note.14 with the blocked
 			// heart; W8 (c) reopened: V.note.18 (the trace panel is absent).
@@ -1472,6 +1491,8 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			// enters (no page turn takes it away).
 			// hands=1, H5 replaces W4-03: the same note stands while it is on.
 			if (handWhiteOn() || WHITE_PINNED.has(white.state.name)) return [STRINGS['V.note.4']];
+			// hands=1, T-013: RELS.note.2 while H4's dots are on the tray or the glove.
+			if (handsApi.on) n.push(...handsApi.notes(L));
 			if (wallLdl.labels.inView) n.push(fill('NOTE.note.5', { K: num(wallLdl.labels.Klabel) })[0]);
 			n.push(STRINGS['V.note.21'], STRINGS['NOTE.note.7']);
 			if (wallLdl.labels.inView) n.push(STRINGS['NOTE.note.14']);
@@ -1487,7 +1508,19 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			const ldlNotes = ldl.labels.inView ? [fill('NOTE.note.5', { K: num(ldl.labels.Klabel) })[0], STRINGS['NOTE.note.14']] : [];
 			// hands=1, H6: the channel is drawn empty for the whole beat (bio 2.3, 2.4).
 			if (runLapse || (handTime && handTime.active)) return [STRINGS['NOTE.note.7'], ...ldlNotes];
-			if (tm === 'fast') n.push(fill('NOTE.note.26', { R: num(story.labels.Rlabel) })[0], STRINGS['NOTE.note.7'], STRINGS['NOTE.note.21']);
+			// hands=1 (bio build read 2026-12-14 D-1): while H7 is on, NOTE.note.21
+			// («...бүлэнг...») only after PLAT.fbr.4 gave the term its first use.
+			// Without hands (handPlate null) always, as before.
+			const clotNote = !(handPlate && handPlate.active) || clotNamed;
+			// D-3: NOTE.note.6 with KF computed from the drawn thread (the kit's
+			// factorAt at the strip's M) once the first thread is drawn.
+			const kfNote = threadKfNote();
+			// hands=1, T-013 H7+: the threads' hand phase («Загвар»): the growth
+			// rate is drawn (FIBR.note.3, D-1), the threads enlarged (D-3).
+			if (handPlate && handPlate.clock === 'model') {
+				n.push(STRINGS['FIBR.note.3']);
+				if (kfNote) n.push(kfNote);
+			} else if (tm === 'fast') n.push(fill('NOTE.note.26', { R: num(story.labels.Rlabel) })[0], STRINGS['NOTE.note.7'], ...(clotNote ? [STRINGS['NOTE.note.21']] : []));
 			else if (tm === 'model') n.push(STRINGS['NOTE.note.19']);
 			else {
 				const age = story.age.value;
@@ -1502,7 +1535,9 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 				}
 				// V4 W4-04: the compare shows 15 while the hold stands at 65.
 				if (!storyDriven() && !story.comparing && age >= 45) n.push(STRINGS['V.note.19']);
-				if (story.fill > 0 && !flowBackSeen) n.push(STRINGS['NOTE.note.21']);
+				if (story.fill > 0 && !flowBackSeen && clotNote) n.push(STRINGS['NOTE.note.21']);
+				// D-3: the threads stay in view after the shut while H7 stands.
+				if (kfNote) n.push(kfNote);
 				if (storyDriven() && story.tear >= 1 && story.fill <= 0) n.push(STRINGS['NOTE.note.19']);
 				if (balloonDone) n.push(STRINGS['V.note.17']);
 				if (cutFlow.labels.cellsDrawn) n.push(fill('NOTE.note.30', { CN: String(cutFlow.labels.CN) })[0], STRINGS['NOTE.note.35']);
@@ -1517,6 +1552,8 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			trueBloodShown = true;
 			return [STRINGS['V.note.9']];
 		}
+		// hands=1, T-013: RIDE.note.1 while H2's added white cell is drawn (option B).
+		if (handsApi.on) n.push(...handsApi.notes(L));
 		n.push(STRINGS['V.note.9']);
 		if (META['NOTE.note.23']) n.push(fill('NOTE.note.23', { F: groupDigits(simRide.labels.Klabel) })[0]);
 		n.push(STRINGS['V.note.5'], STRINGS['NOTE.note.25']);
@@ -1730,6 +1767,34 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 					}
 					pushStrip();
 				},
+				pushStrip,
+				// T-013 H7+: the held red cells' material (the story's recipe, no flow hook).
+				redCellMaterial: createCutawayCellMaterials({ ruffle }).rbc,
+			},
+			// T-013 H4 at the wall close-up (L3W): the world's close-up and its
+			// timeline follow the wheel's age; the close-up's V4 targets away.
+			release: {
+				closeUp: wallCu,
+				canEnter: () => place === 'L3W' && wallOn,
+				setAge(a) {
+					if (wallHold) wallHold.seek(a);
+					wallCu.setAge(a);
+					wallLdl.update(a);
+				},
+				prepare(on) {
+					if (!on) return;
+					wallLdl.setLiningState(1);
+					v4Show('Closeup_Lining_Site', false);
+					v4Show('Cell_White_Closeup', false);
+					lever.show(false);
+				},
+				pushStrip,
+			},
+			// T-013 H2 at L4 (the ride's own start and skip; no end fade).
+			ride: {
+				ride: { controller: ride, sim: simRide, start: (s, o) => world.ride.start(s, o), skip: () => world.ride.skip() },
+				canEnter: () => place === 'L4',
+				route,
 				pushStrip,
 			},
 		});
@@ -2054,6 +2119,17 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			infarctShown = !!on;
 			pushStrip();
 		},
+		/** hands=1 (bio build read 2026-12-14 D-1): NOTE.note.21 («бүлэн»)
+		 *  joins H7's strip only once PLAT.fbr.4 has been shown (the lesson
+		 *  calls this right after that page). No effect without hands. */
+		setClotNamed(on = true) {
+			clotNamed = !!on;
+			pushStrip();
+		},
+		/** hands=1 H7+ (bio D-3): the filled NOTE.note.6 once a thread is
+		 *  drawn, else null. The lesson pins it (its pins stand over the
+		 *  world's own list, so the list alone never showed it). */
+		threadKfNote: () => threadKfNote(),
 		/** V.note.11 (the trace) on the strip from V1-02 on (SCENES V.4). */
 		setEcgNote(on) {
 			ecgNoteOn = !!on;
@@ -2343,10 +2419,11 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			driver.update(delta, reading);
 			HEART_PHASE.value.copy(driver.uniforms.uHeartPhase.value);
 			// Nothing is taken while the world glides or rides (UI-150, J.23 ruling 4).
-			if (handsApi.on) handsApi.update(delta, !gliding && place !== 'L4');
+			// hands=1, T-013: at L4 only while H2 stands still (UI-150 as amended, J.33).
+			if (handsApi.on) handsApi.update(delta, !gliding && (place !== 'L4' || handsApi.rideHandsOn));
 			// The W7 lever never stands beside the rescue's own tools; H6 / H7
 			// (hands=1, T-012): the beat is the one writer of the section.
-			if (handsApi.on && ((handRescue && handRescue.active) || handsApi.sectionBusy)) {
+			if (handsApi.on && ((handRescue && handRescue.active) || handsApi.sectionBusy || handsApi.wallBusy)) {
 				lever.show(false);
 				if (ageDial.group.visible) ageDial.show(false);
 				if (replayDial.group.visible) replayDial.show(false);
@@ -2383,7 +2460,7 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			if (wallOn && wallHold) {
 				// D-052: the close-up's particles at its age (writes on a change
 				// only; nothing while calm).
-				wallLdl.update(wallHold.value);
+				if (!(handsApi.on && handsApi.wallBusy)) wallLdl.update(wallHold.value);
 				wallSeen.frames++;
 				const c = wallLdl.state.crossing;
 				if (c > 0) wallSeen.crossingFrames++;

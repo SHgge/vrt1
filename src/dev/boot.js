@@ -40,7 +40,7 @@ const SWEEP_MARGIN_MS = 20000;
 /** The `hello` report is one small POST to the server the page came from. */
 const HELLO_TIMEOUT_MS = 3000;
 /** A dev scene's own scripted run (`done`, src/dev/scene-blank.js) may take this long. */
-const DEV_SCENE_DONE_TIMEOUT_MS = 120000;
+const DEV_SCENE_DONE_TIMEOUT_MS = 180000; // T-013: the H7+ platelets selftest runs about 116 s
 
 /** Reference-space types the session granted, in order (measured by
  *  wrapping `XRSession.requestReferenceSpace`, not assumed). */

@@ -1,37 +1,31 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-13 21:55 +0800 | HEAD at update: 1701016 | Branch: dev
+Updated: 2026-12-14 09:03 +0800 | HEAD at update: f61cf47 (+ this commit) | Branch: dev
 
 ## Now
-LIVE on GitHub Pages (PR #1-#5): https://shgge.github.io/vrt1/ (Scenes 0-1); PR #5 merged 2026-12-13 (5a17ab3), deploy OK.
-Route V LIVE: ?preview=1&u02=1&hands=1&route=hands (short), ?preview=1&u02=1&hands=1 (full), ?preview=1&u02=1 (V4).
-  Live check: all three links load headless (canvas up, overlay gone, no page error); live v/ bundles = local prod bytes.
+LIVE on GitHub Pages (PR #1-#6): https://shgge.github.io/vrt1/ (Scenes 0-1). Route V with hands, live since PR #5/#6:
+  `?preview=1&u02=1&hands=1&route=hands` (short), `?preview=1&u02=1&hands=1` (full), `?preview=1&u02=1` (V4).
+MODEL ROUTING (D-061, binding): docs/agent/MODEL_ROUTING.md. Main on Opus; at most 3 agents; hand-backs in
+  .claude/state/handbacks/. Owner's standing rule: take the better choice, record it, keep going (memory).
 
-MODEL ROUTING (D-061, binding): docs/agent/MODEL_ROUTING.md + CLAUDE.md. Main session on Opus, fast mode off; agents have
-  a `model:`; Fable only by explicit override; at most 3 agents at once; hand-backs in .claude/state/handbacks/.
-RELEASE TODAY (D-062): ALL GATES GREEN at 0bee9fa:
-  - check.sh GREEN; route audits: hands=1 route=hands hs=world 36/36, hands=1 route=main hs=world 36/36, route=main 27/27.
-  - perf.sh --prod --state shell: GREEN, student JS gzip 501,086 <= 505,000; headset path 2,303,769 <= 2,400,000.
-  - bio release read docs/reviews/bio-2026-12-13-hands-phase2-release-read.md: H5 PASS, H6 PASS, H7 PASS WITH FIX (fixed 4682e24).
-  - release/2026-12-13 pushed and merged by the owner (PR #5).
-T-012 (D-060) done except the headset check. ACTIVE: T-013 (D-063, owner's first try): docs/agent/tasks/T-013-owner-try-1.md
-  - H1 pinch failed, HT stall, blockage by hand needs more to do, habits fuller, the ride needs a purpose.
-  DONE: design b399b91; bio + SCRIPT 48 63f9081; strings 8a59603; H1 pinch + H1/HT stall fix af6309d (DC-100/101);
-  art hands-kit3 fce99ad; sims habit-model / platelet threads / ldl-release / ride-log 1a1c22f.
-  H9 bench 78e289f (28/28); H4 release 1701016 (38/38).
-  RUNNING (marker set): xr fix2 (grip/stall fix in H5-H8 + W12 Finish: hands-white/time/platelets/rescue, hands-beats,
-  u02-lesson); xr H2 ride (new src/scenes/hands-ride.js; world hooks as a patch). Hand-backs T-013-xr-{fix2,ride}.md.
-  NEXT: commit fix2 -> gates -> offer the owner a hotfix release; xr H7+ in hands-platelets.js; one xr wiring agent
-  (world.hands.bench / .release / .ride, H7+ threads:true; patches in the bench/release/ride hand-backs); lesson
-  scripts; qa rows; gates; bio read in place. Sim patch owed: ldl-release puff height 14 um (release hand-back).
-  Sim open points for bio: caught red cells 3/5/8 as running totals; diabetes mark 'turned'; family token lines.
-HEADSET TEST: DEV_PORT=8082 bash tools/dev.sh start (main tree), `?preview=1&u02=1&hands=1&route=hands`.
+ACTIVE: T-013 (D-063, owner's first try): docs/agent/tasks/T-013-owner-try-1.md. All built and committed on dev, NOT
+  released: H2-01 scout ride, H4-01 release test, H7+ fibrin threads by hand, H9-01 habit bench.
+  - Since the last state: qa rows + driver 5f48bd8 (H4 guess and H7+ placing really played); D-3 fix 11f1756
+    (PLAT.fbr.3 pins NOTE.note.6 with computed KF: lesson pins stand over the world's note list); hands-ride cites
+    DC-102 4d9ef80; bio confirm D-3 PASS, D-8 lower-case fix f61cf47 (docs/reviews/bio-2026-12-14-owner-try-1-build-read.md).
+  - audit.sh play timeout now AUDIT_TIMEOUT_MS (default 1500 s): route=hands with H4 + H7+ played takes ~15 min.
+  - Gates: route=hands hs=world 42/42 at 11f1756 (threads row passes, H7+ played end to end for the first time).
+  RUNNING when written (worktree scratchpad/wt-g2, DEV_PORT 8172, at f61cf47): hands=1 main audit, route=main (V4)
+    audit, perf --prod. Outputs scratchpad/aud-hmain.txt, aud-v4.txt, perf.txt. If the session died: rerun them.
 
 ## Next (ordered)
 
-1. T-013 (see Now). Headset (adult first, D-047): DC-092..DC-101.
-2. Open from T-012: H6 wipe path needs a `handstub=1` run; world.cut.setFlowHidden(on) to replace the by-name hide;
-   V4 W6-02 lacks NOTE.note.34. Later: H3, H10, H11; narration; the teacher's read of SCRIPT 45-48 (PROV).
+1. Read the three gate results; fix anything red (route=main has flaked once at W6-02/W6-01: rerun before fixing).
+2. Release branch release/2026-12-14 from dev; ask the owner's push OK (name the open risks below); owner merges;
+   then check the deploy (three links load headless).
+3. Open, not blocking: pointer ~3 s / Skip chip ~11 s at H2/H4/H9 asks not proven headless (u02-hands-way is
+   report-only; device check or an hs=dawdle driver for H2/H4/H9); V4 W5-01 shows NOTE.note.21 before its term page
+   (bio: outside the gate); hands-hint.js duplicate way rings; render review of the extra ring draw.
 
 ## Uncommitted work expected
 
@@ -39,12 +33,14 @@ HEADSET TEST: DEV_PORT=8082 bash tools/dev.sh start (main tree), `?preview=1&u02
 
 ## Open risks the owner accepts by releasing
 
-- SCRIPT 45-47 rows are PROV (no biology teacher / physician read yet, D-025 item 6).
-- No adult headset check of hands=1 (D-047); frame time on the Quest is not measured (perf counts bytes only).
+- SCRIPT 45-48 rows are PROV (no biology teacher / physician read yet, D-025 item 6).
+- No adult headset check of hands=1 (D-047; DC-092..DC-107); frame time on the Quest not measured.
+- Dial turn, bench pull, thread drags and platelet placing by a real hand are unverified (driver finishes them).
 
 ## Waiting on user
 
-- The headset try of `hands=1`; review of D-056..D-062; narration; the teacher's read.
+- Headset try of the hotfix (DC-100/101) and new beats (DC-102, DC-104..107); push OK for the next release;
+  review of D-056..D-063; narration.
 
 ## Do not
 
@@ -55,6 +51,6 @@ HEADSET TEST: DEV_PORT=8082 bash tools/dev.sh start (main tree), `?preview=1&u02
 ## Environment notes
 
 - Node: ~/.local/opt/node-v20.20.2-darwin-arm64 (source tools/env.sh). Dev server: bash tools/dev.sh start|status (8081).
-- Byte gate = bash tools/perf.sh --prod (v/ route-V bundle); in a worktree set DEV_PORT so it has its own server and lock.
+- Byte gate = bash tools/perf.sh --prod (v/ route-V bundle, <= 505,000); in a worktree set DEV_PORT (own server, lock).
 - Verify a file set alone: worktree of HEAD + the set + node_modules symlink, then bash tools/check.sh.
-- Agents cannot be resumed across accounts or after a limit stop: brief a fresh one from the tree and the hand-back file.
+- No `gh` CLI: PRs via the GitHub API with the keychain credential (git credential fill; never print the token).

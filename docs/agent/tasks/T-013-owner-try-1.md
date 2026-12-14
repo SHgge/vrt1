@@ -23,10 +23,13 @@ Status: in-progress   Owner: main session   Priority: P0   Gate: bio, device (ow
 
 ## Steps
 
-- [~] 1 Wave 1: design doc (lesson) b399b91; content rulings (bio) 63f9081; strings 8a59603; pinch + stall fix (xr) RUNNING — commit:
-- [~] 2 Wave 2: bio answered the design's BQs (63f9081); sim (habit-model, platelet-crew threads, ldl-release, ride-log) and art (src/bio/hands-kit3.js) RUNNING; xr modules next — commit:
-- [ ] 3 Wave 3: lesson beats; qa rows; route audits; perf; bio read — commit:
-- [ ] 4 Release branch; owner's push OK — commit:
+- [x] 1 Wave 1: design b399b91; bio 63f9081; strings 8a59603; pinch + stall fix af6309d, 4babc93 (hotfix PR #6 live) — commit: see list
+- [x] 2 Wave 2: art fce99ad; sims 1a1c22f, 299dd17, e607072, e5c73a8; H9 78e289f; H4 1701016; H2 a4c4062; H7+ fa8efd7; wiring ae8bf5e — commit: see list
+- [x] 3 Wave 3: lesson beats 7230df2; bio build read 040a671 + fixes e103d94 (perf 502,239); qa rows + driver 5f48bd8
+  (threads row failed: NOTE.note.6 never on the strip, lesson pins stand over the world list); D-3 fix = PLAT.fbr.3
+  pins the filled NOTE.note.6 (world.threadKfNote), audit.sh play timeout AUDIT_TIMEOUT_MS (1500 s); D-8 f61cf47. Gates at f61cf47: route=hands 42/42
+  (at 11f1756), hands=1 main 42/42, route=main 27/27, perf --prod 502,286 <= 505,000 — commit: 11f1756, f61cf47
+- [~] 4 Release branch release/2026-12-14 cut from dev; owner's push OK pending — commit:
 
 ## Evidence
 
@@ -35,4 +38,7 @@ Status: in-progress   Owner: main session   Priority: P0   Gate: bio, device (ow
 - 2026-12-13 main-session choice (owner's standing "take the better choice"): in the ride, pointing and ticking happen
   ONLY at still moments; no world targets while the ride moves (UI-150 and the comfort rules stand). Bio rules the "watch"
   wording RIDE.cap.3 instead of RIDE.cap.2. Design: docs/lesson/V6-OWNER-TRY-1.md (b399b91); build order there.
+- 2026-12-13 main-session choice: the ride uses option A (no white cell drawn; the log answers 'rare', RIDE.fbr.5).
+  With the panorama pod a white cell cannot stay out of view until cruise + 10 s and still arrive near (sim2 hand-back);
+  white cells are about 1 in 700, so 'not met' is true. The world passes `panorama: true` to planRideScout.
 - Hand-backs: .claude/state/handbacks/T-013-<agent>.md. The live release is PR #5 (5a17ab3); hands=0 must stay V4.

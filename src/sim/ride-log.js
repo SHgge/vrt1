@@ -247,7 +247,9 @@ function targets(a, b, prefer) {
  * (a few ms; allocates). `ride`: createRide's object (or { lanes:
  * buildRideLanes(...) }); options: seconds (the lesson's ride length:
  * u02's U02_RIDES - 30 main, 20 demo / route=hands) or a `profile`; tier
- * (default RIDE_TIER); white false = option A (none added).
+ * (default RIDE_TIER); white false = option A (none added); panorama true =
+ * the pod shows all around, so the white cell must stay beyond the haze edge
+ * (viewM) in EVERY direction until the cruise's 10th second.
  * Returns { ok, profile, tier, platelet, white, problems }.
  */
 export function planRideScout(ride, options = {}) {
@@ -311,6 +313,8 @@ export function planRideScout(ride, options = {}) {
 
 	// (2) The one added white cell (option B).
 	let white = null;
+	// panorama: the pod shows all around, so 'in view' is only 'within the haze edge'.
+	const panorama = options.panorama === true;
 	if (options.white !== false) {
 		const W = RL.white;
 		const enterTau = cruise0 + W.enterAfterCruiseS;
@@ -337,7 +341,7 @@ export function planRideScout(ride, options = {}) {
 					for (let tau = 0; tau <= p.seconds + 1e-9; tau += dt) {
 						const G = travelG(p, tau);
 						seen(laneX(phase, Y, G), X, Y, G, o);
-						if (inWindow(o) && o.dist <= W.viewM) {
+						if ((panorama || inWindow(o)) && o.dist <= W.viewM) {
 							first = tau;
 							break;
 						}
@@ -345,7 +349,7 @@ export function planRideScout(ride, options = {}) {
 					if (first < enterTau) continue;
 					const cand = { X, Y, x0: phase - 0.5 * L, rc: RC_WHITE };
 					if (clashesAny(cand, placed, null, gMax)) continue;
-					white = { X, Y, phase, diameterM: W.diameterM, clearanceM: RC_WHITE, firstInViewS: Math.round(first * 100) / 100, arrival: e, laneData: new Float32Array([Y, X, phase, 4093]), hideInTrueDensity: true, note: 'RIDE.note.1' };
+					white = { X, Y, phase, diameterM: W.diameterM, clearanceM: RC_WHITE, firstInViewS: Math.round(first * 100) / 100, arrival: e, laneData: new Float32Array([Y, X, phase, 4093]), hideInTrueDensity: true, panorama, note: 'RIDE.note.1' };
 					break search;
 				}
 			}
@@ -400,7 +404,7 @@ export function whiteCellAt(plan, G, out) {
 	out.rel[1] = s.lateral;
 	out.rel[2] = s.up;
 	out.spin = 0.5 * G;
-	out.inView = inWindow(s) && s.dist <= RL.white.viewM;
+	out.inView = (w.panorama || inWindow(s)) && s.dist <= RL.white.viewM;
 	return out;
 }
 
@@ -485,11 +489,15 @@ export function createRideLog() {
 		/** Skip (A3): the nearest names of the pick list are ticked until
 		 *  three are. */
 		skip(picks) {
+			// Only names whose cells exist in the plan (the pick list holds
+			// the drawn kinds): no white cell in option A, so never 'white'.
+			const have = new Set(['lining']);
+			for (const p of picks || []) have.add(p.kind);
 			for (const p of picks || []) {
 				if (s.ticks.size >= RL.log.need) break;
 				s.ticks.add(p.kind);
 			}
-			for (const k of RL.log.items) if (s.ticks.size < RL.log.need) s.ticks.add(k);
+			for (const k of RL.log.items) if (s.ticks.size < RL.log.need && have.has(k)) s.ticks.add(k);
 		},
 		/** The arrival's lines in order (A4; bio 1.2-1.4, BQ-A3): the
 		 *  answer RIDE.fbr.9 with the card; red, platelet and white cell -
@@ -602,6 +610,34 @@ export function auditRideLog(makeRide = createRide) {
 		add('ride-scout', Object.values(bad).every((v) => v === 0), { bad, cases: plans }, 'H2 ride (bio 1.3, F-249, F-056, F-060, F-020): for the lesson\'s rides (30 s and 20 s), six seeds (the live one: 1) and the tiers P50 and P25, one of the ride\'s own DRAWN platelets passes within 8 m of the eye for at least 2 s of the cruise and stands in the window at the arrival (2.5-8 m) - its height unchanged (F-056\'s draw), the red-cell and platelet counts unchanged (the ratio), only its place along the axis (and, when no drawn lane passes near enough, its lateral place) chosen; written into the ride it is where the ride itself draws it, and it is on the still pick list; the ONE added white cell is 2.3 m across (1.9-2.5), its centre at least 15 um from the lining (never rolling, F-060), carried at its own height\'s speed (the shear drift, getting ahead of the pod), out of view until at least 10 s into the cruise, in view and pickable at the arrival; neither cuts any lane over the whole ride');
 	}
 
+	/* ---- panorama pod: the white cell out of view in every direction until 10 s ---- */
+	{
+		const bad = { early: 0, arrival: 0, ratio: 0 };
+		const cases = [];
+		for (const seed of [1, 2, 3, 7, 11, 61203]) for (const seconds of [30, 20]) for (const tier of ['p50', 'p25']) {
+			const ride = makeRide({ seed, materials: false });
+			const before = [ride.lanes.red, ride.lanes.platelets];
+			const plan = planRideScout(ride, { seconds, tier, panorama: true });
+			if (ride.lanes.red !== before[0] || ride.lanes.platelets !== before[1]) bad.ratio++;
+			if (!plan.white) {
+				cases.push({ seed, seconds, tier, option: plan.option, fallback: 'RIDE.fbr.5' });
+				if (plan.option !== 'A') bad.early++;
+				continue;
+			}
+			const rec = createWhiteCellRecord();
+			let first = -1;
+			for (let tau = 0; tau <= plan.profile.seconds + 1e-9; tau += 0.05) {
+				whiteCellAt(plan, plan.profile.shear * rideTravelFactor(tau, plan.profile), rec);
+				if (first < 0 && rec.inView) first = tau;
+			}
+			if (first < plan.profile.rampSeconds + RIDE_LOG.white.enterAfterCruiseS - 0.06) bad.early++;
+			whiteCellAt(plan, plan.profile.Gend, rec);
+			if (!rec.inView) bad.arrival++;
+			cases.push({ seed, seconds, tier, option: plan.option, firstS: first });
+		}
+		add('ride-white-panorama', Object.values(bad).every((v) => v === 0), { bad, optionA: cases.filter((c) => c.option === 'A').map((c) => `${c.seed}/${c.seconds}/${c.tier}`), cases }, 'H2 ride, panorama pod: with options.panorama the added white cell stays beyond the haze edge in every direction (no window) until at least 10 s into the cruise (bio 1.3), and is in view at the arrival; a seed with no place falls back to option A (RIDE.fbr.5); the red-cell and platelet counts are unchanged');
+	}
+
 	/* ---- the pick list: still, aimable, not hidden ---- */
 	{
 		const bad = { list: 0, angle: 0, near: 0, lining: 0, kinds: 0 };
@@ -631,8 +667,16 @@ export function auditRideLog(makeRide = createRide) {
 		const lines = log.lines('B');
 		const skipLog = createRideLog();
 		skipLog.skip(picks);
-		const okLog = locked && two && log.complete && lines[0] === 'RIDE.fbr.9' && lines.includes('RIDE.fbr.8') && lines.includes('RIDE.fbr.2') && lines[lines.length - 1] === 'RIDE.fbr.10' && !createRideLog().lines('A').includes('RIDE.fbr.4') && createRideLog().lines('A').includes('RIDE.fbr.5') && skipLog.complete;
-		add('ride-picks', Object.values(bad).every((v) => v === 0) && okLog, { bad, picks: picks.slice(0, 8).map((p) => `${p.kind} ${r2(p.dist)} m ${r2(p.angleDeg)} deg`), count: picks.length, log: log.status() }, 'H2 still pick list at the arrival (UI-150, A3): every entry is a DRAWN cell or the added white cell in the pod\'s window, ahead, 1.0-16 m from the eye, at least 3 degrees across and not hidden behind a nearer cell, nearest first, with red cells, the scout platelet and the white cell among them, and one point on the lining last; the log ticks names only, completes with three of the four, keeps the prediction from the start press, answers every item on arrival (the lining\'s line only if ticked; option A without RIDE.fbr.4, with RIDE.fbr.5), and its skip ticks three');
+		// Option A (no white cell in the plan): skip never ticks 'white'.
+		const picksA = picks.filter((p) => p.kind !== 'white');
+		const skipA = createRideLog();
+		skipA.skip(picksA);
+		const skipANoWhite = skipA.complete && !skipA.ticked.includes('white');
+		const skipEmptyA = createRideLog();
+		skipEmptyA.skip([{ kind: 'red' }]);
+		const skipNoWhite2 = !skipEmptyA.ticked.includes('white');
+		const okLog = locked && two && log.complete && lines[0] === 'RIDE.fbr.9' && lines.includes('RIDE.fbr.8') && lines.includes('RIDE.fbr.2') && lines[lines.length - 1] === 'RIDE.fbr.10' && !createRideLog().lines('A').includes('RIDE.fbr.4') && createRideLog().lines('A').includes('RIDE.fbr.5') && skipLog.complete && skipANoWhite && skipNoWhite2;
+		add('ride-picks', Object.values(bad).every((v) => v === 0) && okLog, { bad, picks: picks.slice(0, 8).map((p) => `${p.kind} ${r2(p.dist)} m ${r2(p.angleDeg)} deg`), count: picks.length, log: log.status() }, 'H2 still pick list at the arrival (UI-150, A3): every entry is a DRAWN cell or the added white cell in the pod\'s window, ahead, 1.0-16 m from the eye, at least 3 degrees across and not hidden behind a nearer cell, nearest first, with red cells, the scout platelet and the white cell among them, and one point on the lining last; the log ticks names only, completes with three of the four, keeps the prediction from the start press, answers every item on arrival (the lining\'s line only if ticked; option A without RIDE.fbr.4, with RIDE.fbr.5), and its skip ticks three, never the white cell in option A (no white cell drawn)');
 	}
 
 	const list = Object.values(rows);
