@@ -15,6 +15,15 @@
  *   cards               M-2: the four habit cards of W10 (centre card panel)
  *   figure              M-4: a figure page in the body layout, with the
  *                       step plate and the strip on the read-out side
+ *   quiz (`qn=<n>`)     T-014: question n (1-5) of W11 as the
+ *                       lesson builds it (quizOptions: a fourth option
+ *                       exactly when QUIZ.<n>.d exists). `d=1` adds a DEV
+ *                       stand-in row QUIZ.<n>.d (Latin «A + B + C», never
+ *                       student text) when SCRIPT has none; `long=1` puts
+ *                       two-line dev text (other QUIZ rows) in options b
+ *                       and d (or c); `fb=1` the page after one other
+ *                       choice (wrong + retry lines); `next=1` the answered
+ *                       page with «Дараах»
  * `side=left` mirrors the layout (writing hand left); `hint=1` shows the
  * page's hint line (cards).
  *
@@ -25,11 +34,11 @@
 import * as THREE from 'three';
 
 import { MARGIN, figurePictureRect } from '../ui/layouts.js';
-import { STRINGS, lines } from '../lesson/strings.js';
+import { META, STRINGS, fill, lines } from '../lesson/strings.js';
+import { V4_HABITS, V4_QUIZ, planRowIds, quizOptions } from '../lesson/plan-u02.js';
 import { angleOf, angularRect } from '../core/layout.js';
 import { getSessionState, requestCalm } from '../core/session-state.js';
 import { startCore, updateCore } from '../core/core.js';
-import { V4_HABITS } from '../lesson/plan-u02.js';
 import { createStage } from '../scenes/stage.js';
 import { drawV4Icon } from '../bio/v4-pictures.js';
 import { u02StageOptions } from '../scenes/u02-lesson.js';
@@ -78,7 +87,8 @@ export function startDevScene(globals, frameHooks, options) {
 	const { scene, camera, renderer, player } = globals;
 	const params = options.params || {};
 	const q = params.query || {};
-	const view = ['settings', 'again', 'pause', 'cards', 'figure'].includes(q.view) ? q.view : 'settings';
+	// (`qn=<n>` selects the quiz: `view=` is also the debug camera's key.)
+	const view = q.qn ? 'quiz' : ['settings', 'again', 'pause', 'cards', 'figure'].includes(q.view) ? q.view : 'settings';
 	const started = performance.now();
 	const launch = scene.getObjectByName('UI_LaunchPanel');
 	if (launch) launch.visible = false;
@@ -204,6 +214,58 @@ export function startDevScene(globals, frameHooks, options) {
 				const hit = p.hitTest((b4.x + b4.w / 2) / p.canvasW, 1 - (b4.y + b4.h / 2) / p.canvasH);
 				check('M-2: the fourth card is hit at its centre (it can be pressed)', !!hit && hit.id === 'habit-4', hit ? hit.id : 'no target');
 			}
+			return;
+		}
+		if (view === 'quiz') {
+			const n = Math.min(5, Math.max(1, Number(q.qn) || 4));
+			const dId = `QUIZ.${n}.d`;
+			const real = !!META[dId];
+			if (q.d === '1' && !real) {
+				// DEV stand-in only (T-014): bio's row QUIZ.<n>.d replaces it.
+				META[dId] = { kind: 'ans', lines: 1, status: 'DEV' };
+				STRINGS[dId] = 'A + B + C';
+			}
+			const ids = quizOptions(n);
+			const key = V4_QUIZ.key[n];
+			const answers = ids.map((k) => ({ id: `ans-${k}`, text: STRINGS[`QUIZ.${n}.${k}`], state: '' }));
+			if (q.long === '1') {
+				// Two-line dev text: the longest feedback rows of other questions.
+				const m = (n % 5) + 1;
+				answers[1].text = lines(`QUIZ.${m}.right`).join(' ');
+				answers[answers.length - 1].text = lines(`QUIZ.${(m % 5) + 1}.right`).join(' ');
+			}
+			let feedback = [];
+			let next = null;
+			if (q.fb === '1' || q.next === '1') {
+				const other = answers.find((a) => a.id !== `ans-${key}`);
+				other.state = 'dim';
+				feedback = [STRINGS[`QUIZ.${n}.wrong`], STRINGS['QUIZ.retry.1']];
+			}
+			if (q.next === '1') {
+				for (const a of answers) if (a.state !== 'dim') a.state = a.id === `ans-${key}` ? 'right' : 'off';
+				feedback = lines(`QUIZ.${n}.right`);
+				next = { id: 'quiz-next', label: STRINGS['NAV.btn.1'] };
+			}
+			stage.show('end', { form: 'quiz', title: fill('QUIZ.ttl.tmpl', { i: n })[0], stem: lines(`QUIZ.${n}.q`), answers, feedback, kind: q.next === '1' ? 'right' : 'other', next });
+			const h = stage.handles.end;
+			await until(() => h.mesh.visible && stage.uploadsIdle() && !h.panel.disabled, 4);
+			await frames(10);
+			const p = h.panel;
+			const D = p.degPx(1);
+			const rows = planRowIds();
+			check(`plan rows: ${dId} is listed exactly when the row exists (${real ? 'SCRIPT row' : q.d === '1' ? 'dev stand-in' : 'none'})`, rows.includes(dId) === !!META[dId] && ids.length === (META[dId] ? 4 : 3), ids);
+			const open = answers.filter((a) => !a.state || a.state === 'armed');
+			const targets = open.map((a) => p.buttons.find((b) => b.id === a.id) || null);
+			const ys = answers.map((a) => p.buttons.find((b) => b.id === a.id)).filter(Boolean).sort((a, b) => a.y - b.y);
+			const gaps = ys.slice(1).map((b, i) => round((b.y - ys[i].y - ys[i].h) / D));
+			check('every open answer is a target of at least 3 x 3 degrees inside the panel (RU-11)', targets.every((b) => b && b.h >= D * 3 - 0.5 && b.w >= D * 3 && b.y + b.h <= p.canvasH - D * MARGIN + 0.5), targets.map((b) => b && { id: b.id, y: round(b.y / D), h: round(b.h / D) }));
+			check('gaps between the answer targets (degrees; RU-11 asks >= 1)', true, gaps);
+			for (const b of targets.filter(Boolean)) {
+				const hit = p.hitTest((b.x + b.w / 2) / p.canvasW, 1 - (b.y + b.h / 2) / p.canvasH);
+				check(`${b.id} is hit at its centre`, !!hit && hit.id === b.id, hit ? hit.id : 'no target');
+			}
+			const bad = badFits(h.report());
+			check('every line of the quiz page fits its block and the page fits the panel', bad.length === 0, bad);
 			return;
 		}
 		// figure: the body layout, the step plate with the strip, the figure page

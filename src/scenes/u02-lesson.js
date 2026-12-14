@@ -53,7 +53,7 @@
 import { BODY_UI, FAR_UI, WALL_CU } from '../core/u02-layout.js';
 import { BUTTONS, diagramPage } from '../ui/story-pages.js';
 import { META, STRINGS, fill, lines } from '../lesson/strings.js';
-import { TAKEAWAY_MIN_S, TEAR, TRUE_BLOOD_AT_S, TRUE_BLOOD_S, U02_LEVELS, V4_HABITS, V4_PACE, V4_PLATE, V4_QUIZ, V4_RISK, V4_TIMES, inForm, planMoments, planRowIds, rideFadeFromLocation, rideSeconds, routeVRow } from '../lesson/plan-u02.js';
+import { TAKEAWAY_MIN_S, TEAR, TRUE_BLOOD_AT_S, TRUE_BLOOD_S, U02_LEVELS, V4_HABITS, V4_PACE, V4_PLATE, V4_QUIZ, V4_RISK, V4_TIMES, inForm, planMoments, planRowIds, quizOptions, rideFadeFromLocation, rideSeconds, routeVRow } from '../lesson/plan-u02.js';
 import { baselineIn, drawLine } from '../ui/text.js';
 import { charsOf, hinter, termOf } from './pages.js';
 import { createSideCard, createSideStrip } from '../ui/side-panel.js';
@@ -1480,7 +1480,7 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 						await enterEnd();
 						mark(`W11-${n}`);
 						const key = V4_QUIZ.key[n];
-						const answers = ['a', 'b', 'c'].map((k) => ({ id: `ans-${k}`, text: STRINGS[`QUIZ.${n}.${k}`], state: '' }));
+						const answers = quizOptions(n).map((k) => ({ id: `ans-${k}`, text: STRINGS[`QUIZ.${n}.${k}`], state: '' }));
 						const base = { form: 'quiz', title: fill('QUIZ.ttl.tmpl', { i: n })[0], stem: lines(`QUIZ.${n}.q`) };
 						const page = (feedback, kind, next = null) => ({ ...base, answers: answers.map((a) => ({ ...a })), feedback, kind, next });
 						// Hint 1 (QUIZ.h1.1) in the feedback row: the END panel has no hint line.
@@ -1493,7 +1493,7 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 						let feedback = null;
 						let kind = 'other';
 						for (;;) {
-							const e = await ctx.wait((x) => x.type === 'press' && /^ans-[abc]$/.test(x.id) && answers.some((a) => a.id === x.id && a.state === ''));
+							const e = await ctx.wait((x) => x.type === 'press' && /^ans-[a-d]$/.test(x.id) && answers.some((a) => a.id === x.id && a.state === ''));
 							const k = e.id.slice(4);
 							tries++;
 							const right = k === key;

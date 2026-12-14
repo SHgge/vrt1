@@ -14,8 +14,10 @@
  *   createEndPanel    the END state's centre panel of W9-W11 (54 x 36 deg,
  *       bottom -18.25; the body is faded out), two forms:
  *       quiz { form: 'quiz', title, stem[<= 2], answers: [{ id, text,
- *         state: '' | 'dim' | 'right' | 'off' }] (<= 3, each up to two
- *         lines), feedback[<= 2], kind: 'right' | 'other', next?: { id, label } }
+ *         state: '' | 'dim' | 'right' | 'off' }] (3 or 4, each up to two
+ *         lines; 4 rows stand 1 degree apart, RU-11; a page taller than
+ *         the panel is a fit error `room`), feedback[<= 2], kind:
+ *         'right' | 'other', next?: { id, label } }
  *       sort { form: 'sort', title, card?: string[] (<= 3), buttons: [{ id,
  *         label, icon: 'open' | 'shut' }] (2), heads: [h1, h2], cols: [[..],
  *         [..]], feedback[<= 2], kind, next? }
@@ -236,13 +238,17 @@ export function createEndPanel(o) {
 		const next = (y) => c.next && button(p, onPress, c.next, left + full - D * 12.5, y, D * 12.5, fit);
 		if (c.form === 'quiz') {
 			top += para(p, fit, 'stem', c.stem, body, left, top, full, D * 2.24, 2) * D * 2.24 + D * 0.6;
-			for (const a of c.answers || []) {
+			// T-014: four answers keep RU-11's 1-degree gap (three as before).
+			const answers = c.answers || [];
+			const gap = D * (answers.length > 3 ? 1 : 0.6);
+			for (const a of answers) {
 				const h = Math.min(2, wrapLine(ctx, a.text, body, (full - D * 4.5) * 0.9).length) * D * 2.1 + D * 0.9;
 				box(p, left, top, full, h, a.state, a.id, onPress);
 				if (a.state === 'right') icon(ctx, 'check', left + D * 0.6, top + h / 2 - D * 0.9, D * 1.8, p.degPx(0.3));
 				para(p, fit, `answer:${a.id}:`, [a.text], body, left + D * 3, top + D * 0.45, full - D * 4.5, D * 2.1, 2, { color: a.state === 'dim' ? COLORS.dim : COLORS.text });
-				top += h + D * 0.6;
+				top += h + gap;
 			}
+			if (top + D * 4.48 > p.canvasH - D * MARGIN) fit.push({ id: 'room', text: '', fits: false });
 			feedback(top, c.next ? full - D * 14 : full);
 			next(p.canvasH - D * (MARGIN + 4.5));
 			return;

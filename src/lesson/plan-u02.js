@@ -52,6 +52,7 @@
  * `planRowIds()` (the build checks every id exists).
  */
 
+import { META } from './strings.js';
 import { SECTION_MAGNIFICATION } from '../sim/params-v31.js';
 import { WALL_MAGNIFICATION } from '../bio/wall-closeup.js';
 
@@ -158,8 +159,13 @@ export const V4_HABITS = Object.freeze([
 ]);
 
 /** The five questions (W11; bio part 4, the teacher's key 1 б, 2 а, 3 в,
- *  4 а, 5 в): answer ids a / b / c in the order а / б / в. */
+ *  4 а, 5 в): answer ids a / b / c / d in the order а / б / в / г (a key
+ *  may be 'd' only where the question has a fourth option). */
 export const V4_QUIZ = Object.freeze({ count: 5, key: Object.freeze({ 1: 'b', 2: 'a', 3: 'c', 4: 'a', 5: 'c' }) });
+
+/** The answer ids of question `n` (T-014, D-064): a-c, and d exactly when
+ *  SCRIPT has the row QUIZ.<n>.d (read when asked: the u02 pack adds it). */
+export const quizOptions = (n) => (META[`QUIZ.${n}.d`] ? ['a', 'b', 'c', 'd'] : ['a', 'b', 'c']);
 
 /** The step plate (D-054 (2), UI_RULES J.21 ruling 7): the teacher's step
  *  of a beat (1-5, STEPV.plate.n), or a chapter (V.plate.k, drawn icon). */
@@ -168,7 +174,7 @@ export const V4_PLATE = Object.freeze({
 	chapters: Object.freeze({ W0: 1, W1: 2, W2: 3, W3: 4, W7: 5, W8: 6, W9: 7, W10: 8, W11: 9, W12: 10 }),
 });
 
-const QUIZ_ROWS = (n) => [`QUIZ.${n}.q`, `QUIZ.${n}.a`, `QUIZ.${n}.b`, `QUIZ.${n}.c`, `QUIZ.${n}.right`, `QUIZ.${n}.wrong`, 'QUIZ.ttl.tmpl', 'QUIZ.retry.1', 'QUIZ.h1.1', 'NAV.btn.1', 'V.plate.9'];
+const QUIZ_ROWS = (n) => [`QUIZ.${n}.q`, ...quizOptions(n).map((k) => `QUIZ.${n}.${k}`), `QUIZ.${n}.right`, `QUIZ.${n}.wrong`, 'QUIZ.ttl.tmpl', 'QUIZ.retry.1', 'QUIZ.h1.1', 'NAV.btn.1', 'V.plate.9'];
 const RANGE = (n) => Array.from({ length: n }, (_, i) => i + 1);
 
 /**
@@ -642,8 +648,11 @@ export const U02_STEPS = Object.freeze([
 		on: ALL,
 		quiz: true,
 		level: 'END',
-		rows: QUIZ_ROWS(n),
-		completes: `choose(ans-a|b|c) (right: QUIZ.${n}.right; other: QUIZ.${n}.wrong + QUIZ.retry.1 and one more choice; after a second other the key is shown) && select(quiz-next) (out V4_TIMES.quizNextS after the answer)`,
+		// A getter: QUIZ.<n>.d is known only once the u02 pack is loaded.
+		get rows() {
+			return QUIZ_ROWS(n);
+		},
+		completes: `choose(ans-a|b|c, and ans-d when QUIZ.${n}.d exists) (right: QUIZ.${n}.right; other: QUIZ.${n}.wrong + QUIZ.retry.1 and one more choice; after a second other the key is shown) && select(quiz-next) (out V4_TIMES.quizNextS after the answer)`,
 	})),
 	{
 		id: 'W11-06',
