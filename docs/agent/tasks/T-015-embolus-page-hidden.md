@@ -16,11 +16,17 @@ must be fully visible with nothing dark in front of it. Shots before/after for r
 
 ## Steps
 
-- [ ] 1 cause + fix (xr agent, hand-back .claude/state/handbacks/T-015-xr-embolus.md) — commit:
-- [ ] 2 gates (three audits, perf) — commit:
+- [x] 1 cause + fix (xr agent, hand-back .claude/state/handbacks/T-015-xr-embolus.md) — commit: 9f60cce
+  Cause: at L3 the section (U02_SectionScale, 1.3 m, elev -1.9..+20) stands nearer than the 1.70 m UI layer and over
+  the figure page (elev -11.6..+8.8); the closed glass darkens it to #313e4c = the dark slab. Fix: hide the section too.
+- [~] 2 gates (three audits, perf) — commit:
 - [ ] 3 release with T-014 (release branch re-cut from dev) — commit:
 
 ## Evidence
+
+- docs/research/evidence/T-015/xr/h7-embolus-before.jpg (dark slab over the top two thirds), h7-embolus-after.jpg (whole
+  «Загвар» drawing readable); w6-02-embolus-before/after.jpg (V4 W6-02 unaffected). Looked at by the main session.
+- check.sh GREEN at 9f60cce. Device re-check: DC-108.
 
 ## Notes for the next agent
 
