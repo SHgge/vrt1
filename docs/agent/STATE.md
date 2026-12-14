@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-14 09:29 +0800 | HEAD at update: bb79f48 (+ this commit) | Branch: dev
+Updated: 2026-12-14 12:42 +0800 | HEAD at update: 8954500 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#7): https://shgge.github.io/vrt1/ (Scenes 0-1). Route V with hands, live since PR #5/#6:
@@ -12,7 +12,9 @@ DONE: T-013 (D-063, owner's first try), released by PR #7 (merge f9f4fbc, deploy
   H2-01 scout ride, H4-01 release test, H7+ fibrin threads by hand, H9-01 habit bench (all behind hands=1).
   Gates at release: route=hands 42/42, hands=1 main 42/42, route=main 27/27, perf --prod 502,286 <= 505,000.
   audit.sh play timeout is AUDIT_TIMEOUT_MS (default 1500 s): route=hands with H4 + H7+ played takes ~15 min.
-No active task. Next work waits on the owner's headset try of the new beats or a new request.
+ACTIVE: T-014 (D-064) the teacher's five questions replace the W11 quiz: docs/agent/tasks/T-014-teacher-quiz.md.
+  RUNNING: bio review (SCRIPT QUIZ rows, hand-back T-014-bio.md) and lesson 4-option page (v4-panels.js,
+  u02-lesson.js, plan-u02.js; hand-back T-014-lesson.md). If the session died: re-launch from the task file.
 
 ## Next (ordered)
 

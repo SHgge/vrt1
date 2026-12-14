@@ -33,9 +33,9 @@ Title «11. МЭДЛЭГЭЭ ШАЛГАЯ»; instruction «Асуулт бүрт
 
 ## Steps
 
-- [ ] 1 D-064 + this file — commit:
-- [ ] 2 bio review of the five questions (SCRIPT rows, key, feedback lines) — commit:
-- [ ] 3 4-option quiz page + plan key (lesson) — commit:
+- [x] 1 D-064 + this file — commit: 8954500
+- [~] 2 bio review of the five questions (SCRIPT rows, key, feedback lines) — commit:
+- [~] 3 4-option quiz page + plan key (lesson) — commit:
 - [ ] 4 strings from SCRIPT, worksheet, teacher guide — commit:
 - [ ] 5 qa rows, gates (three audits, perf) — commit:
 - [ ] 6 release branch; owner's push OK — commit:
