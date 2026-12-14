@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-14 14:46 +0800 | HEAD at update: 426f130 (+ this commit) | Branch: dev
+Updated: 2026-12-14 (after gates) | HEAD at update: 7e95865 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#7): https://shgge.github.io/vrt1/ (Scenes 0-1). Route V with hands, live since PR #5/#6:
@@ -8,18 +8,15 @@ LIVE on GitHub Pages (PR #1-#7): https://shgge.github.io/vrt1/ (Scenes 0-1). Rou
 MODEL ROUTING (D-061, binding): docs/agent/MODEL_ROUTING.md. Main on Opus; at most 3 agents; hand-backs in
   .claude/state/handbacks/. Owner's standing rule: take the better choice, record it, keep going (memory).
 
-DONE (on dev, not released): T-014 (D-064) the teacher's five questions replace the W11 quiz (task file
-  docs/agent/tasks/T-014-teacher-quiz.md; key 1 b, 2 c, 3 c, 4 d, 5 d). Gates were green at dac48be.
-ACTIVE: T-015 embolus picture page hidden behind a dark slab (owner headset report): docs/agent/tasks/T-015-*.md.
-  Cause: at L3 the section (U02_SectionScale, 1.3 m) stands nearer than the UI layer over the figure page; the closed
-  glass darkens it. Fix 9f60cce: embolusRows hides the whole section under one cover. Shots looked at. DC-108 queued.
-  Step 2 RUNNING: gates at 426f130 in worktrees scratchpad/wt-t15a (8173: route=hands) and wt-t15b (8174: route=main,
-  hands=1, perf --prod); results scratchpad/t15-*.txt, t15-done.txt (script scratchpad/gates-t15.sh). If lost: re-run.
-  release/2026-12-14-quiz (cut at dac48be, NOT pushed) is stale: delete it and cut release/2026-12-14b from dev.
+PR #8 OPEN (release/2026-12-14b at 7e95865, pushed with the owner's OK): https://github.com/SHgge/vrt1/pull/8
+  T-014 (D-064) the teacher's five quiz questions (key 1 b, 2 c, 3 c, 4 d, 5 d) + T-015 embolus page fix
+  (9f60cce: at L3 embolusRows hides the whole section; the darkened section stood over the figure page). DC-108 queued.
+  Gates at 426f130: route=hands 42/42, hands=1 main 42/42, route=main 27/27, perf --prod 502,376 <= 505,000.
+  Waiting for the OWNER to merge; then check the Pages deploy and the three live links, tick T-014 step 6 / T-015 step 3.
 
 ## Next (ordered)
 
-0. Gates green -> cut release/2026-12-14b (T-014 + T-015), ask the owner's push OK, open the PR, check the deploy.
+0. After the owner merges PR #8: check the deploy (Actions run, live hands.chunk.js has the fix), close T-014/T-015.
 1. The owner's headset report (DC-100..108): read .claude/state/device-reports/, fix what it finds.
 2. Open, not blocking: pointer ~3 s / Skip chip ~11 s at H2/H4/H9 asks not proven headless; V4 W5-01 shows
    NOTE.note.21 before its term page; hands-hint.js duplicate way rings; render review of the extra ring draw;
@@ -29,7 +26,7 @@ ACTIVE: T-015 embolus picture page hidden behind a dark slab (owner headset repo
 
 - None of ours. Not ours, leave alone: MASTER_PROMPT.md, st1.txt, st2.txt, src/lesson/emergency.js (final newline).
 
-## Open risks (accepted with PR #7; the next release adds the quiz rows)
+## Open risks (named in PR #8)
 
 - SCRIPT 45-49 rows are PROV (no biology teacher / physician read yet, D-025 item 6); quiz Q5 b must be said aloud.
 - No adult headset check of hands=1 (D-047; DC-092..DC-108); frame time on the Quest not measured.
@@ -37,7 +34,7 @@ ACTIVE: T-015 embolus picture page hidden behind a dark slab (owner headset repo
 
 ## Waiting on user
 
-- Push OK for the release; headset try (DC-100..108); review of D-056..D-064; narration.
+- Merge of PR #8; headset try (DC-100..108); review of D-056..D-064; narration.
 
 ## Do not
 
