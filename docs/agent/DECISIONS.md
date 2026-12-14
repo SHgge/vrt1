@@ -926,3 +926,13 @@ QUIZ.1..5 of W11 (`quiz=vr`, main default) and part 3 of the worksheet (`quiz=pa
 option D «A+B+C», so the quiz page takes 3 OR 4 options. Wording and keys pass biomedical-content-expert first (veto on
 anything false; typos and terms fixed to GLOSSARY; a false option may stay only as a wrong option, never inside a right
 «A+B+C»). Feedback rules stay: first try scored, one retry, never «Буруу». Gates as D-062 before release.
+
+## D-065 One link for the class: the bare site address opens the full hands lesson (owner, 2026-12-14)
+
+Owner (2026-12-14): "hicheeliig ehlvvleh gej baina bvgdiig negtgeed neg pages link og https://shgge.github.io/vrt1/
+zovhon ene link-eer handaad ajliig ehlvvlne". Decision: a visit with NO query string at all is rewritten in place
+(history.replaceState, before any app script runs) to `?preview=1&u02=1&hands=1` - the full class lesson with hands,
+quiz=vr - and gets the route V bundle. Every link that carries any parameter is unchanged (V4 `?preview=1&u02=1`, the short
+`&route=hands`, Scenes 0-1 by any other parameter, dev links). Only the production page loader changes (webpack.config.cjs
+ROUTE_V_LOADER); dev builds keep their explicit links. The launch panel's «Туршилтын хувилбар» (SH.sys.1, "removed
+before release") is no longer drawn. Gates as D-062 before release.
