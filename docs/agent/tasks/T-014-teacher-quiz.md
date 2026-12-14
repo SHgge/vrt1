@@ -1,6 +1,6 @@
 # T-014 The teacher's five questions in W11 (D-064)
 
-Status: in-progress   Owner: main session   Priority: P0   Gate: bio, then release (owner merge)
+Status: done   Owner: main session   Priority: P0   Gate: bio, then release (owner merge)
 
 ## Goal / acceptance criteria
 
@@ -38,7 +38,7 @@ Title «11. МЭДЛЭГЭЭ ШАЛГАЯ»; instruction «Асуулт бүрт
 - [x] 3 4-option quiz page (lesson; key set after bio) — commit: c6735e8
 - [x] 4 worksheet, teacher guide; shots .shots/t014q4*, t014q5* looked at — commit: 01edd3f
 - [x] 5 gates at a4e69f1 content (75d46b6+): route=main 27/27 (W11-01..06 played, score = first-try right), hands=1 main 42/42, route=hands 42/42, perf --prod 502,339 — commit: (no qa row change needed)
-- [~] 6 release/2026-12-14-quiz cut; owner push OK pending — commit:
+- [x] 6 release/2026-12-14-quiz cut; owner push OK pending — commit: -> released with T-015 by PR #8 (merge 32d5e38, deploy run 49233859333 success; live chunk carries «Дээрх гурав бүгд үнэн»)
 
 ## Evidence
 

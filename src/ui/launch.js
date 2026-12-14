@@ -49,14 +49,11 @@ export function createLaunchPanel({ scene, onLaunch }) {
 		const ctx = p.ctx;
 		p.drawBackground();
 		const big = p.font('BIG');
-		const body = p.font('BODY');
 		const title = p.font('TITLE');
 		p.drawText(STRINGS.title, p.canvasW / 2, D * (1 + 3.9 / 2), {
 			font: big.css,
 		});
-		p.drawText(STRINGS.shellNote, p.canvasW / 2, D * (5.5 + 2.24 / 2), {
-			font: body.css,
-		});
+		// SH.sys.1 «Туршилтын хувилбар» is not drawn since the class release (D-065).
 		const rowTop = p.canvasH - D * (1 + 4.5);
 		if (launched) {
 			p.drawText(STRINGS.ready, p.canvasW / 2, rowTop + D * 2.25, {
