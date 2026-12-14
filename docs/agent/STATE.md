@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-14 09:03 +0800 | HEAD at update: f61cf47 (+ this commit) | Branch: dev
+Updated: 2026-12-14 09:25 +0800 | HEAD at update: 8143405 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#6): https://shgge.github.io/vrt1/ (Scenes 0-1). Route V with hands, live since PR #5/#6:
@@ -15,14 +15,13 @@ ACTIVE: T-013 (D-063, owner's first try): docs/agent/tasks/T-013-owner-try-1.md.
     DC-102 4d9ef80; bio confirm D-3 PASS, D-8 lower-case fix f61cf47 (docs/reviews/bio-2026-12-14-owner-try-1-build-read.md).
   - audit.sh play timeout now AUDIT_TIMEOUT_MS (default 1500 s): route=hands with H4 + H7+ played takes ~15 min.
   - Gates: route=hands hs=world 42/42 at 11f1756 (threads row passes, H7+ played end to end for the first time).
-  RUNNING when written (worktree scratchpad/wt-g2, DEV_PORT 8172, at f61cf47): hands=1 main audit, route=main (V4)
-    audit, perf --prod. Outputs scratchpad/aud-hmain.txt, aud-v4.txt, perf.txt. If the session died: rerun them.
+  Gates at f61cf47: hands=1 main 42/42, route=main 27/27, perf --prod 502,286. release/2026-12-14 (8143405) pushed;
+    PR #7 https://github.com/SHgge/vrt1/pull/7 open, waiting for the owner's merge.
 
 ## Next (ordered)
 
-1. Read the three gate results; fix anything red (route=main has flaked once at W6-02/W6-01: rerun before fixing).
-2. Release branch release/2026-12-14 from dev; ask the owner's push OK (name the open risks below); owner merges;
-   then check the deploy (three links load headless).
+1. After the owner merges PR #7: check the deploy (Pages run success, bundles match, three links load headless).
+2. Mark T-013 done (step 4), journal entry; then the open items below or the owner's next request.
 3. Open, not blocking: pointer ~3 s / Skip chip ~11 s at H2/H4/H9 asks not proven headless (u02-hands-way is
    report-only; device check or an hs=dawdle driver for H2/H4/H9); V4 W5-01 shows NOTE.note.21 before its term page
    (bio: outside the gate); hands-hint.js duplicate way rings; render review of the extra ring draw.
@@ -39,7 +38,7 @@ ACTIVE: T-013 (D-063, owner's first try): docs/agent/tasks/T-013-owner-try-1.md.
 
 ## Waiting on user
 
-- Headset try of the hotfix (DC-100/101) and new beats (DC-102, DC-104..107); push OK for the next release;
+- Headset try of the hotfix (DC-100/101) and new beats (DC-102, DC-104..107); merge of PR #7;
   review of D-056..D-063; narration.
 
 ## Do not
