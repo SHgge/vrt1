@@ -17,7 +17,7 @@ bundle). Links with parameters behave as before. The launch panel no longer show
 
 ## Steps
 
-- [ ] 1 loader + launch panel — commit:
+- [x] 1 loader + launch panel — commit: (this)
 - [ ] 2 checks (local prod serve, audit, perf) — commit:
 - [ ] 3 release (PR, owner merge, deploy check) — commit:
 

@@ -761,8 +761,12 @@ function routeVStubRequests() {
 const ROUTE_V_GUARD = path.join(__dirname, 'tools/route-v-guard.js');
 const ROUTE_V_STUB = `data:text/javascript;base64,${Buffer.from("throw new Error('route V bundle: this module is not in it (webpack.config.cjs THE ROUTE V BUNDLE)');\n").toString('base64')}`;
 /** The page loader (written short by hand; plain ES5 syntax, URLSearchParams as src/lesson/route.js uses). */
+// D-065: a visit with no query string at all is the class link: it is rewritten in place to the full hands lesson
+// BEFORE any app script reads location.search (route.js, the hands flag, the quiz preset all see the same link).
+const CLASS_PRESET = '?preview=1&u02=1&hands=1';
 const ROUTE_V_LOADER =
-	"(function(){var q=new URLSearchParams(location.search),d=q.get('dev'),s=document.createElement('script');" +
+	`(function(){if(!location.search&&history.replaceState)history.replaceState(null,'',location.pathname+'${CLASS_PRESET}'+location.hash);` +
+	"var q=new URLSearchParams(location.search),d=q.get('dev'),s=document.createElement('script');" +
 	`s.src=(q.get('preview')==='1'&&q.get('u02')==='1'&&(d===null||d==='play')?'${ROUTE_V_DIR}/':'')+'index.bundle.js';` +
 	's.async=false;document.body.appendChild(s);})();';
 

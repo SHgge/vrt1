@@ -200,7 +200,7 @@ term of Scene 4; every first use it needs is the demo's.
 | Id | Kind | Mongolian | Len | English gloss | F | G | St |
 |---|---|---|---|---|---|---|---|
 | SH.ttl.1 | ttl | Судасны дотор | 13 | Inside the vessel (lesson title) | - | G-021 | final |
-| SH.sys.1 | sys | Туршилтын хувилбар | 18 | Trial version (shell only; removed before release) | - | G-141 | final |
+| SH.sys.1 | sys | Туршилтын хувилбар | 18 | Trial version (shell only; removed before release: not drawn since D-065) | - | G-141 | final |
 | SH.btn.1 | btn | Эхлэх | 5 | Start | - | G-147* | PROV |
 | SH.sys.2 | sys | Бэлэн боллоо | 12 | Ready | - | - | final |
 | SH.sys.3 | sys | Ачаалж байна | 12 | Loading | - | - | final |
