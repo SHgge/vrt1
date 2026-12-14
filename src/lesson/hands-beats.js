@@ -1434,7 +1434,9 @@ export function createHandBeats({ stage, world, log, route, s3 = 'play', plateCh
 		const packed = [];
 		for (const k of items) {
 			if (!NAME_ROW[k] || x.logged.includes(k)) continue;
-			const n = rowLines(NAME_ROW[k]).join(' ');
+			// bio confirm 2026-12-14 (D-8): a name after a comma is lower case.
+			const n0 = rowLines(NAME_ROW[k]).join(' ');
+			const n = packed.length ? n0.charAt(0).toLocaleLowerCase('mn') + n0.slice(1) : n0;
 			const last = packed.length - 1;
 			if (last >= 0 && packed[last].length + 2 + n.length <= LOG_LINE) packed[last] += `, ${n}`;
 			else {

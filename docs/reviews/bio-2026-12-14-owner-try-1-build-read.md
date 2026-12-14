@@ -118,3 +118,25 @@ Option A (no white cell; RIDE.fbr.5 "rare") - true; RIDE.note.1 and RIDE.fbr.4 t
 - The same NOTE.note.21-before-term pattern may exist in V4 W5-01 (u02-world.js:1517 runs for any story fill > 0); not
   part of this gate - check at the next V4 read.
 - Every Mongolian line is still an AI draft (teacher and physician reads pending, SCRIPT 48.5, 48.6).
+
+## Confirmations 2026-12-14
+
+Read of e103d94 plus the uncommitted D-3 pin (hands-beats.js:1348, u02-world.js:1455 threadKfNote).
+
+- **D-3 placement: PASS.** PLAT.fbr.3 «Одоо энэ нь өөрөө томорно.» comes only after FIBR.cap.2 is done (stages >= 3),
+  so the drawn threads are in view, and `keep` holds it until the shut: NOTE.note.6 stands for the whole self-growth
+  phase, which is exactly when the enlarged threads are on screen. No other line fits better: FIBR.fbr.1/.2/.4 are
+  mid-drawing (thread count still growing, FIBR.note.1 is the right label there), FIBR.fbr.3 carries the speed label
+  FIBR.note.3 (D-1). The growth-speed exaggeration stays labelled on this page by the strip clock field («Загвар» in
+  the 'model' phase, NOTE.note.26 / the rate in 'fast'). Fallback FIBR.note.3 when no thread was drawn: correct.
+  Condition: KF must be the computed value (two figures, never typed); qa row u02-hands-threads must see it played.
+- **D-8 form: PASS WITH FIX (minor, non-blocking).** Words, terms (S1-02.ans.1/.2/.3, RIDE.ans.2 = GLOSSARY) and the
+  3-line packing are correct and readable for grade 8-9; «эдгээрийг» now points at a visible list. One fix: the names
+  after the first keep their button capitals mid-list («Улаан эс, Ялтас (тромбоцит),» / «Дотор давхраа»); in running
+  Mongolian text common nouns after a comma are lower case. Exact change in hands-beats.js logAskLines: lower-case the
+  first letter of every name except the first packed one, e.g.
+  `const n0 = rowLines(NAME_ROW[k]).join(' '); const n = packed.length ? n0.charAt(0).toLocaleLowerCase('mn') + n0.slice(1) : n0;`
+  Result: «Аялалд эдгээрийг олж, заагаарай.» / «Улаан эс, ялтас (тромбоцит),» / «дотор давхраа» (option B:
+  «... ,» / «цагаан эс, дотор давхраа»). A single remaining name keeps its capital. The audit (audit-run.js:2500) keys
+  on the first line only, so it is unaffected.
+- FACTS.md rows affected: none (F-250 clause on NOTE.note.6 / FIBR.note.3 order already covers this).
