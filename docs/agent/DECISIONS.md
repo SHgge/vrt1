@@ -917,3 +917,12 @@ bio phase2 Part 4) and extend H7 with more hand work on the clot (bio rules what
 artery, and a "next" that is always visible. (d) The ride gets a purpose: a short task during it (look for, point at and
 log what the lesson asks), a prediction before and its answer after. All behind hands=1; hands=0 stays V4. Gates as D-062
 before any release; bio rules on every new claim before a student sees it.
+
+## D-064 The teacher's five questions replace the W11 quiz (owner, 2026-12-14)
+
+Owner (2026-12-14, with a slide «11. МЭДЛЭГЭЭ ШАЛГАЯ»): "daraah 5 asuultiig oruulah". Decision: the five questions of
+that slide (transcribed in docs/agent/tasks/T-014-teacher-quiz.md; the slide picture itself is never committed) replace
+QUIZ.1..5 of W11 (`quiz=vr`, main default) and part 3 of the worksheet (`quiz=paper`). Q4 and Q5 keep their fourth
+option D «A+B+C», so the quiz page takes 3 OR 4 options. Wording and keys pass biomedical-content-expert first (veto on
+anything false; typos and terms fixed to GLOSSARY; a false option may stay only as a wrong option, never inside a right
+«A+B+C»). Feedback rules stay: first try scored, one retry, never «Буруу». Gates as D-062 before release.
