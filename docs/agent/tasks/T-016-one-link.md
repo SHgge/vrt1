@@ -18,8 +18,8 @@ bundle). Links with parameters behave as before. The launch panel no longer show
 ## Steps
 
 - [x] 1 loader + launch panel — commit: (this)
-- [ ] 2 checks (local prod serve, audit, perf) — commit:
-- [ ] 3 release (PR, owner merge, deploy check) — commit:
+- [x] 2 checks at bc5f385: local prod serve (bare -> v/ + hands=1; ?preview=1&u02=1 and ?route=main unchanged; 0 errors), hands=1 main 42/42, route=main 27/27, perf --prod 502,349 — commit: (this)
+- [~] 3 release/2026-12-14c cut; waiting for the owner push OK — commit:
 
 ## Evidence
 
