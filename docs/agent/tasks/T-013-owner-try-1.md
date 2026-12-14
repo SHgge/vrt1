@@ -1,6 +1,6 @@
 # T-013 Owner's first try: pinch fix, blockage by hand, habits, ride with a purpose (D-063)
 
-Status: in-progress   Owner: main session   Priority: P0   Gate: bio, device (owner headset)
+Status: done   Owner: main session   Priority: P0   Gate: bio, device (owner headset)
 
 ## Goal / acceptance criteria
 
@@ -29,7 +29,8 @@ Status: in-progress   Owner: main session   Priority: P0   Gate: bio, device (ow
   (threads row failed: NOTE.note.6 never on the strip, lesson pins stand over the world list); D-3 fix = PLAT.fbr.3
   pins the filled NOTE.note.6 (world.threadKfNote), audit.sh play timeout AUDIT_TIMEOUT_MS (1500 s); D-8 f61cf47. Gates at f61cf47: route=hands 42/42
   (at 11f1756), hands=1 main 42/42, route=main 27/27, perf --prod 502,286 <= 505,000 — commit: 11f1756, f61cf47
-- [~] 4 Release branch release/2026-12-14 cut from dev; owner's push OK pending — commit:
+- [x] 4 release/2026-12-14 (8143405) -> PR #7 merged f9f4fbc; Pages deploy success; three live links load headless,
+  no console errors; live hands.chunk.js 463,319 B carries the FIBR/RIDE/RELS/HABT rows — commit: bb79f48
 
 ## Evidence
 

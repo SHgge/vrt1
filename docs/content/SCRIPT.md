@@ -2164,7 +2164,7 @@ and the step prefixes `W0-`, `W2-`, `W3-`, `W4-` added to its lists (D-037: neve
 of 45.3 use the group `V` (already in the u02 pack).
 
 Declared kinds (the code reads the Kind column, never the id): `STEPV.exp.*` are `fbr` (the step's explanation after
-its act); `KEY.*` are `pan`; `QUIZ.<n>.q` `pan`, `.a` / `.b` / `.c` `ans`, `.right` `fbr`, `.wrong` `fbw`;
+its act); `KEY.*` are `pan`; `QUIZ.<n>.q` `pan`, `.a` / `.b` / `.c` (and `.d` for Q4, Q5 since D-064, section 49) `ans`, `.right` `fbr`, `.wrong` `fbw`;
 `QUIZ.score.<band>` `fbr`. New kinds: `badge` (the «Алхам N: ...» short form, pause-panel progress row, budget 24),
 `plate` (a name on the step plate beside its drawn badge disc, D-054 (2): budget 14, one line), `hd` (a column
 heading of the sort page). Placeholders new in this pass: `{i}` (number of the question, 1-5) and `{S}` (first-try
@@ -2256,36 +2256,38 @@ right answers, 0-5).
 | HAB.fbr.h5 | fbr | Сурсан зүйлээ гэр бүлтэйгээ хуваалцаарай.<br>Том хүмүүс цусны даралт, холестеринээ<br>эмчид шалгуулж болно. | 41 / 37 / 21 | BIO H5: share what you learned with your family. Adults can have their blood pressure and cholesterol checked by a doctor | F-193 | G-109, G-064 | PROV |
 | HAB.fbr.1 | fbr | Зүрхээ хамгаалах зуршил одооноос эхэлдэг. | 41 | BIO H6: habits that protect your heart start now. The closing line after every choice | F-077, F-134 | - | PROV |
 | QUIZ.ttl.tmpl | tmpl | Мэдлэгээ шалгая: {i}/5 | 22 (20 with «1/5») | Let's check what you know: 1/5. Title of each question page (the number lives here, not in the stem) | - | G-150* | PROV |
-| QUIZ.1.q | pan | Зүрхний титэм судас голчлон хаана<br>байрладаг вэ? | 33 / 13 | BIO Q1: where do the coronary arteries mainly run? | F-027, F-223 | G-026 | PROV |
-| QUIZ.1.a | ans | Ховдол, тосгуурын дотор, цусан дунд | 35 | Inside the ventricles and atria, in the blood (wrong) | F-027, F-223 | G-043, G-044 | PROV |
-| QUIZ.1.b | ans | Зүрхний гадаргуу дээр | 21 | On the surface of the heart (KEY) | F-223, F-177 | G-038 | PROV |
-| QUIZ.1.c | ans | Зүрхний хавхлагууд дээр | 23 | On the heart valves (wrong) | F-223 | G-040 | PROV |
+| QUIZ.1.q | pan | Зүрхний титэм судас голчлон хаана<br>байрладаг вэ? | 33 / 13 | BIO Q1: where do the coronary arteries mainly run? D-064 (2026-12-14, source: the teacher's slide 11, Q1 «Титэм судас хаана байрладаг вэ?»): text KEPT - the first-use form «Зүрхний титэм судас» and «голчлон» ("mainly") stay, because small branches do run inside the muscle (F-223) and without "mainly" option c could be argued | F-027, F-223 | G-026 | PROV |
+| QUIZ.1.a | ans | Зүрхний дотор талд, цусан дунд | 30 | Inside the heart, in the blood (wrong). D-064: the teacher's A «Зүрхний дотор талд» + «цусан дунд», which says the chambers are meant (as written, "the inner side" could be the muscle, where small branches run, F-223). Was «Ховдол, тосгуурын дотор, цусан дунд» | F-027, F-223 | - | PROV |
+| QUIZ.1.b | ans | Зүрхний гадна талд | 18 | On the outside of the heart (KEY b). D-064: the teacher's B verbatim. Was «Зүрхний гадаргуу дээр» (same claim) | F-223, F-177 | - | PROV |
+| QUIZ.1.c | ans | Гадна талд ч, дотор цусан дунд ч | 32 | Both on the outside and inside, in the blood (wrong: no coronary artery runs in the blood of a chamber). D-064: the teacher's C «Зүрхний гадна дотор талд»; «цусан дунд» makes it false - as written ("outside and inside") it is arguable, since small branches run inside the muscle (F-223, F-190). Was «Зүрхний хавхлагууд дээр» | F-223, F-190 | - | PROV |
 | QUIZ.1.right | fbr | Зөв. Титэм судас зүрхний гадаргуу<br>дээгүүр явдаг. Жижиг салаа булчинд ордог. | 33 / 41 | Right. The coronary arteries run over the surface of the heart; small branches go into the muscle. BIO, re-broken (the plan put «явдаг.» alone at the start of line 2) and «нь ... дотор» shortened to «булчинд» (same claim) | F-223, F-190 | G-150*, G-026, G-038, G-039, G-042 | PROV |
-| QUIZ.1.wrong | fbw | Титэм судас зүрхний гадна талаар явдаг. | 39 | CHANGED to one line (bio: «Титэм судас гол судаснаас эхэлж, зүрхний гадна талаар явдаг.», 59): the coronary arteries run on the outside of the heart. Every wrong line is ONE line followed by QUIZ.retry.1 (the page holds 2 feedback lines); the aorta origin stays in the teacher's review | F-223, F-177 | G-026 | PROV |
-| QUIZ.2.q | pan | Зүрхний титэм судасны үндсэн<br>үүрэг юу вэ? | 28 / 12 | BIO Q2: what is the main job of the coronary arteries? Broken by hand (41 on one line) | F-027, F-223 | G-026 | PROV |
-| QUIZ.2.a | ans | Зүрхний булчинг цусаар хангах | 29 | CHANGED (3.4; bio «Зүрхний булчинг хүчилтөрөгч, шим бодистой цусаар хангах», 55): supply the heart muscle with blood (KEY; bio outcome line L1). Oxygen and nutrients are said by QUIZ.2.right. The long form is the worksheet's | F-027, F-223 | G-042 | PROV |
-| QUIZ.2.b | ans | Ховдлоос цусыг бүх биед хүргэх | 30 | Carry blood from the ventricles to the whole body (the aorta's job; wrong) | F-198, F-223 | G-043 | PROV |
-| QUIZ.2.c | ans | Зүрхний булчингаас цусыг буцаах | 31 | CHANGED (bio «... цусыг зүрх рүү буцаах», 40): return blood from the heart muscle (the veins' job; wrong) | F-196, F-223 | G-042 | PROV |
+| QUIZ.1.wrong | fbw | Цусан дунд титэм судас байхгүй. | 31 | There is no coronary artery in the blood (true for both wrong options a and c; does not name the key). D-064 (2026-12-14). Was «Титэм судас зүрхний гадна талаар явдаг.» (39), whose history follows: CHANGED to one line (bio: «Титэм судас гол судаснаас эхэлж, зүрхний гадна талаар явдаг.», 59): the coronary arteries run on the outside of the heart. Every wrong line is ONE line followed by QUIZ.retry.1 (the page holds 2 feedback lines); the aorta origin stays in the teacher's review | F-223, F-177 | G-026 | PROV |
+| QUIZ.2.q | pan | Титэм судас зүрхийг юугаар<br>хангадаг вэ? | 26 / 12 | With what do the coronary arteries supply the heart? D-064 (2026-12-14, source: the teacher's Q2 «Титэм судасны үндсэн үүрэг юу вэ?»): re-cut so that «Зүрхийг», which the teacher repeats in every option, stands once in the stem (her option c with it is 40, over the plate's 39); the worksheet keeps her stem and options (review). Was «Зүрхний титэм судасны үндсэн / үүрэг юу вэ?» | F-027, F-223 | G-026 | PROV |
+| QUIZ.2.a | ans | Зөвхөн шим бодисоор | 19 | Only with nutrients (wrong). D-064: the teacher's A «Зүрхийг шим бодисоор хангах» + «Зөвхөн»: without "only" it is TRUE (the blood brings nutrients too), so a, b and c would all be right. Was «Зүрхний булчинг цусаар хангах» | F-223, F-010 | G-208* | PROV |
+| QUIZ.2.b | ans | Зөвхөн хүчилтөрөгчөөр | 21 | Only with oxygen (wrong). D-064: the teacher's B «Зүрхийг хүчилтөрөгчөөр хангах» + «Зөвхөн» (same reason). Was «Ховдлоос цусыг бүх биед хүргэх» | F-223, F-010 | G-011 | PROV |
+| QUIZ.2.c | ans | Шим бодис, хүчилтөрөгчөөр | 25 | With nutrients and oxygen (KEY c). D-064: the teacher's C in her order («Зүрхийг ... хангах» is in the stem). Was «Зүрхний булчингаас цусыг буцаах» | F-223, F-010 | G-208*, G-011 | PROV |
 | QUIZ.2.right | fbr | Зөв. Титэм судас зүрхний булчинд<br>хүчилтөрөгч, шим бодистой цус хүргэдэг. | 32 / 39 | BIO: right. The coronary arteries bring oxygen- and nutrient-rich blood to the heart muscle | F-027, F-223, F-010 | G-150*, G-011, G-208*, G-042 | PROV |
-| QUIZ.2.wrong | fbw | Энэ бол гол судас эсвэл венийн үүрэг. | 37 | CHANGED to one line (bio: «Бүх биед цус хүргэдэг нь гол судас, цусыг буцаадаг нь вен.»): this is the job of the aorta or of a vein (true for either wrong option) | F-198, F-196 | G-025, G-023 | PROV |
-| QUIZ.3.q | pan | Судасны хатуурлын (атеросклерозын) үед<br>юу болдог вэ? | 38 / 13 | BIO Q3: what happens in atherosclerosis? (short form + bracket, introduced by KEY.ath.1) | F-223 | G-068 | PROV |
-| QUIZ.3.a | ans | Зөвхөн цус өтгөрнө, хана хэвээр | 31 | CHANGED (3.4 short form; bio 46): only the blood thickens; the wall stays as it was (wrong) | F-070 | G-030 | PROV |
-| QUIZ.3.b | ans | Судас ямар ч өөрчлөгдөхгүй | 26 | CHANGED (bio 46): the vessel does not change at all (wrong) | F-070, F-085 | - | PROV |
-| QUIZ.3.c | ans | Ханан дотор товруу үүсч, томорно | 32 | CHANGED (3.4; bio 50): a plaque forms inside the wall and grows (KEY). "For many years" is said by QUIZ.3.right | F-070, F-071, F-088 | G-030, G-067 | PROV |
+| QUIZ.2.wrong | fbw | Цус хүчилтөрөгч ч, шим бодис ч зөөдөг. | 38 | The blood carries both oxygen and nutrients (answers the "only" of a and b; true for either). D-064 (2026-12-14). Was «Энэ бол гол судас эсвэл венийн үүрэг.» | F-010, F-223 | G-011, G-208* | PROV |
+| QUIZ.3.q | pan | Судасны хатуурлын (атеросклерозын) үед<br>юу болдог вэ? | 38 / 13 | BIO Q3: what happens in atherosclerosis? (short form + bracket, introduced by KEY.ath.1). D-064 (2026-12-14): text KEPT; the teacher's «Атросклерозын үед» is the G-068 form with its spelling fixed and the question word added | F-223 | G-068 | PROV |
+| QUIZ.3.a | ans | Зөвхөн цус өтгөрнө | 18 | Only the blood thickens (wrong). D-064 (2026-12-14): REPLACES the teacher's A «Судасны хана гэмтэнэ» ("the wall is damaged"), which is TRUE in part (step 1, the lining works less well, F-218; the growing plaque damages the wall, F-070) and so cannot be a wrong answer; this is bio's 2026-12-11 distractor, shortened. Was «Зөвхөн цус өтгөрнө, хана хэвээр» | F-070 | - | PROV |
+| QUIZ.3.b | ans | Судас хэвийн байна | 18 | The artery stays normal (wrong). D-064: the teacher's B verbatim (her full stop dropped, as on every plate). Was «Судас ямар ч өөрчлөгдөхгүй» | F-070, F-085 | - | PROV |
+| QUIZ.3.c | ans | Судасны ханан дотор товруу үүснэ | 32 | A plaque forms inside the artery wall (KEY c). D-064: the teacher's C with «хананд» -> «ханан дотор» (inside, not on: G-067, QUIZ.3.right). Was «Ханан дотор товруу үүсч, томорно» | F-070, F-071, F-088 | G-030, G-067 | PROV |
 | QUIZ.3.right | fbr | Зөв. Товруу ханан дээр биш, ханан дотор<br>үүсч олон жил томордог. | 39 / 23 | BIO: right. The plaque forms not on the wall but inside it and grows for many years | F-070, F-071, F-088 | G-150*, G-067, G-030 | PROV |
 | QUIZ.3.wrong | fbw | Энэ өвчний үед ханан дотор товруу үүсдэг. | 41 | CHANGED to one line (bio «Судасны хатуурлын үед ханан дотор товруу / үүсдэг.»): in this disease a plaque forms inside the wall | F-070, F-223 | G-067, G-030 | PROV |
-| QUIZ.4.q | pan | Титэм судсанд товруу хагарч бүлэн үүсвэл<br>юу болж болох вэ? | 40 / 17 | BIO Q4: if a plaque in a coronary artery cracks and a clot forms, what can happen? | F-099, F-113 | G-026, G-067, G-074, G-086 | PROV |
-| QUIZ.4.a | ans | Судас бөглөрч, шигдээс болж болно | 33 | CHANGED (3.4; bio 47): the artery can be blocked and a heart attack can happen (KEY; "can" kept, F-191). «шигдээс» short form after V5-05.fbr.4 | F-113, F-191 | G-062, G-079 | PROV |
-| QUIZ.4.b | ans | Ямар ч эрсдэлгүй | 16 | No risk at all (wrong) | F-113, F-191 | - | PROV |
-| QUIZ.4.c | ans | Чихрийн шижин үүснэ | 19 | Diabetes develops (wrong: a risk factor, not a result, F-220) | F-220 | G-111 | PROV |
-| QUIZ.4.right | fbr | Зөв. Бүлэн судсыг бөглөвөл цаадах булчин<br>цус дутагдаж үхжинэ. | 40 / 20 | BIO: right. If the clot blocks the artery, the muscle beyond it gets too little blood and dies (muscle, never a person) | F-113, F-184 | G-150*, G-086, G-076, G-080 | PROV |
-| QUIZ.4.wrong | fbw | Бүлэн судсыг бөглөж, шигдээс үүсгэж болно. | 42 | CHANGED to one line (bio 42 / 21 with «Хагарал дээрх ... зүрхний»): the clot can block the artery and cause a heart attack | F-113, F-099 | G-086, G-079 | PROV |
-| QUIZ.5.q | pan | Аль нь өөрчилж болох<br>эрсдэлт хүчин зүйл вэ? | 20 / 22 | BIO Q5: which is a risk factor that can be changed? Broken by hand (43 on one line) | F-219 | G-204, G-106 | PROV |
-| QUIZ.5.a | ans | Нас | 3 | Age (wrong). Word answers on this page only | F-132 | G-123 | PROV |
-| QUIZ.5.b | ans | Удамшил | 7 | Heredity (wrong) | F-132 | G-118 | PROV |
-| QUIZ.5.c | ans | Хөдөлгөөний хомсдол | 19 | Physical inactivity (KEY) | F-219, F-222 | G-113 | PROV |
-| QUIZ.5.right | fbr | Зөв. Хөдөлгөөнөө нэмбэл эрсдэл буурна.<br>Нас, удамшлыг өөрчилж болохгүй. | 38 / 31 | BIO: right. If you move more, the risk goes down. Age and heredity cannot be changed | F-193, F-222, F-132 | G-150*, G-118, G-123 | PROV |
-| QUIZ.5.wrong | fbw | Нас, удамшлыг хэн ч өөрчилж чадахгүй. | 37 | BIO line 1 alone (its «Дахин сонгоорой.» is now QUIZ.retry.1, as on every question): no one can change age or heredity | F-132 | G-118, G-123 | PROV |
+| QUIZ.4.q | pan | Товруу хагарахад юу болдог вэ? | 30 | What happens when a plaque cracks? D-064 (2026-12-14, source: the teacher's Q4 «Судсан дээрх үрэвсэл товруу даралт ихсэх үед, эсвэл өөрөө аяндаа хагардаг. Үүнийг»): cut to its question. «Судсан дээрх» (ON the vessel) is false (inside the wall, F-070, G-067); «үрэвсэл товруу» names the lump "inflammation" (G-070); «даралт ихсэх үед» has no FACTS row and reads as "pressure or effort breaks it" (F-237, bio U01 corrections item 3). One line, so the 4-plate page has height to spare. Worksheet form in the review. Was «Титэм судсанд товруу хагарч бүлэн үүсвэл / юу болж болох вэ?» | F-099, F-113 | G-067, G-074 | PROV |
+| QUIZ.4.a | ans | Ялтас хагаралд наалдана | 23 | Platelets stick to the crack (TRUE; part of the key d). D-064: the teacher's A «Буэгнэлтийн эс барьж авна» ("clotting cells catch it"): a platelet is not a cell (G-007 avoid list «цусны бүлэгнэлтийн эс», Ruling P) and the platelets are caught AT the crack (F-101; S5-05.fbr.3 wording). Was «Судас бөглөрч, шигдээс болж болно» | F-101, F-158 | G-007, G-074 | PROV |
+| QUIZ.4.b | ans | Цус бүлэгнэж, бүлэн үүснэ | 25 | The blood clots and a clot forms (TRUE; part of d). D-064: the teacher's B «Бүлэгнэлт үүсдэг» as a full sentence with its subject. Was «Ямар ч эрсдэлгүй» | F-100, F-106, F-107 | G-087, G-086 | PROV |
+| QUIZ.4.c | ans | Үүссэн бүлэнг тромб гэнэ | 24 | The clot that forms is called a thrombus (TRUE; part of d). D-064: the teacher's C «Тромб гэж нэрлэдэг» follows «Үүнийг» and so says the CRACK is called a thrombus - false; the subject is now the clot (G-086 naming sentence, as KEY.emb.1 «Үүнийг эмбол гэнэ»). Was «Чихрийн шижин үүснэ» | F-100, F-107 | G-086 | PROV |
+| QUIZ.4.d | ans | Дээрх гурав бүгд үнэн | 21 | All three above are true (KEY d). D-064: the teacher's «A+B+C» without letters - no letter is drawn on a plate and Latin letters are outside UI-37. ALWAYS the last plate (options are never shuffled). «үнэн», not «зөв» (that is the feedback word) | F-101, F-106, F-107 | G-214* | PROV |
+| QUIZ.4.right | fbr | Зөв. Ялтас хагаралд наалдаж, цус<br>бүлэгнэнэ. Энэ бүлэнг тромб гэнэ. | 32 / 33 | Right. Platelets stick to the crack and the blood clots. This clot is called a thrombus. D-064 (2026-12-14). Was «Зөв. Бүлэн судсыг бөглөвөл цаадах булчин / цус дутагдаж үхжинэ.» (the blockage now closes QUIZ.5.right) | F-101, F-106, F-107 | G-150*, G-007, G-087, G-086 | PROV |
+| QUIZ.4.wrong | fbw | Энэ ч үнэн, бусад нь ч үнэн. | 28 | This one is true, and so are the others. Each of a, b, c is TRUE, so the line never calls the choice false; it points to d without naming it. D-064 (2026-12-14). Was «Бүлэн судсыг бөглөж, шигдээс үүсгэж болно.» | F-101, F-106, F-107 | G-150* | PROV |
+| QUIZ.5.q | pan | Бүлэн (тромб) юунд хүргэж болох вэ? | 35 | What can a clot (thrombus) lead to? D-064 (2026-12-14, source: the teacher's Q5 «Тромб нь ямар үр дагаварт хүргэх вэ?»): «бүлэн» with the bracket (G-086: «тромб» never alone as the subject); "can" added - no outcome is certain (F-191). One line. Worksheet: «Цусны бүлэн (тромб) ямар үр дагаварт хүргэж болох вэ?». Was the risk-factor question «Аль нь өөрчилж болох / эрсдэлт хүчин зүйл вэ?» (dropped by D-064) | F-113, F-190, F-191 | G-086 | PROV |
+| QUIZ.5.a | ans | Хэлтэрхий салж, эмбол болно | 27 | A piece breaks off and becomes an embolus (TRUE; part of d). D-064: the teacher's A «Тромбууд салж эмбол үүсгэнэ»: a PIECE breaks off (F-190, KEY.emb.1), not whole clots. Was «Нас» | F-190 | G-170*, G-084 | PROV |
+| QUIZ.5.b | ans | Хананд үлдэж, товруу томорно | 28 | It stays on the wall and the plaque grows (TRUE; part of d: a small clot that does not block is covered over and becomes part of the plaque, F-191). D-064: REWRITES the teacher's B «Тромбууд эргэж судасны хананд сууна» - «эргэж» ("comes back") says a piece travels and returns to settle, which is false (F-191: a travelling fragment does not settle and start a plaque); her meaning is her step 4 outcome 2, the healed crack (bio U01 corrections item 5). Was «Удамшил» | F-191, F-088 | G-030, G-067 | PROV |
+| QUIZ.5.c | ans | Судас бөглөрнө | 14 | The artery gets blocked (TRUE; part of d). D-064: the teacher's C verbatim. Was «Хөдөлгөөний хомсдол» | F-113, F-107 | G-062 | PROV |
+| QUIZ.5.d | ans | Дээрх гурав бүгд үнэн | 21 | All three above are true (KEY d). As QUIZ.4.d | F-113, F-190, F-191 | G-214* | PROV |
+| QUIZ.5.right | fbr | Зөв. Гурвуулаа тохиолдож болно.<br>Судас бөглөрвөл шигдээс болж болно. | 31 / 35 | Right. All three can happen. If the artery is blocked, a heart attack can happen («шигдээс» short form after V5-05.fbr.4; never "death"). D-064 (2026-12-14). Was «Зөв. Хөдөлгөөнөө нэмбэл эрсдэл буурна. / Нас, удамшлыг өөрчилж болохгүй.» | F-113, F-190, F-191 | G-150*, G-062, G-079 | PROV |
+| QUIZ.5.wrong | fbw | Энэ ч, бусад нь ч болж болно. | 29 | This one can happen, and the others too (each of a, b, c is TRUE; never calls the choice false). D-064 (2026-12-14). Was «Нас, удамшлыг хэн ч өөрчилж чадахгүй.» | F-190, F-191 | G-150* | PROV |
 | QUIZ.retry.1 | fbw | Дахин сонгоорой. | 16 | Choose again (plan id `QUIZ.retry`). Line 2 under EVERY QUIZ.<n>.wrong; the chosen answer is dimmed; never «Буруу» (G-150) | - | G-150* | PROV |
 | QUIZ.h1.1 | h1 | Нэг хариултыг сонгоорой. | 24 | Choose one answer (plan id `QUIZ.h1`). Hint 1 of a question page | - | G-150* | PROV |
 | QUIZ.score.tmpl | tmpl | Зөв хариулт: {S} / 5 | 20 (18 with «4») | Right answers: S / 5 (first try only; a skipped question counts as not answered). No case suffix after the number (R-5). Never a pass / fail; private (not shown to others, no ranking) | - | G-150* | PROV |
@@ -2342,7 +2344,9 @@ NAV.btn.4 (the optional three habit tiles of design 2.4 are not used: W10 holds 
 4. Strip notes that stay REQUIRED on route V4: V.note.4 while a white cell rolls, waits or enters (W4-03); V.note.19 and
    NOTE.note.12 at the 45 and 65 stops; NOTE.note.33 through W5-W7 at L2; V.note.12 when the heart shows a story state.
 5. Quiz page: stem <= 2 lines; three answer plates (each one line within 39 in this table); feedback <= 2 lines (right =
-   QUIZ.<n>.right; wrong = QUIZ.<n>.wrong + QUIZ.retry.1). The long bio forms of 3.4 are the worksheet's.
+   QUIZ.<n>.right; wrong = QUIZ.<n>.wrong + QUIZ.retry.1). The long bio forms of 3.4 are the worksheet's. D-064
+   (2026-12-14, section 49): Q4 and Q5 have FOUR plates, `.d` always last (never shuffled); every plate of the five
+   questions is one line (at most 32); the stems of Q4 and Q5 are one line.
 
 ### 45.6 Counts, readers, regeneration
 
@@ -2791,4 +2795,26 @@ FIBR.fbr.2, .4, HB15.fbr.4, .5. The main session adds `RIDE`, `FIBR`, `HB15` to 
 Two rows new (FIBR.note.3, RELS.note.3), three rows changed (FIBR.fbr.3, HB15.pan.1, HB15.fbr.7); all PROV, counted by
 hand, each line <= 28. Live total 925. The main session regenerates `src/lesson/strings-hands.js` (groups FIBR, RELS,
 HB15). Teacher's read added: «Өсөлтийн хурдыг» (FIBR.note.3), «Эрсдэл бууруулах зуршил» (HB15.pan.1, .fbr.7).
+
+## 49. Twenty-sixth pass, 2026-12-14: the teacher's five quiz questions replace W11 (D-064, T-014)
+
+Inputs: D-064; the teacher's slide 11 «МЭДЛЭГЭЭ ШАЛГАЯ», transcribed verbatim in `docs/agent/tasks/T-014-teacher-quiz.md`
+(the SOURCE of every question: the teacher wrote them); FACTS F-010, F-070, F-099 to F-101, F-106, F-107, F-113, F-190,
+F-191, F-223 (dated clauses of this pass in F-191 and F-223); GLOSSARY G-007, G-068, G-086 (clauses), G-214 (new).
+Review, every change from the teacher's text and the worksheet forms: `docs/reviews/bio-2026-12-14-teacher-quiz.md`.
+
+Rows changed IN PLACE in section 45.2 (ids kept, so the build's row list stays): QUIZ.1.a, .b, .c, .wrong; QUIZ.2.q, .a,
+.b, .c, .wrong; QUIZ.3.a, .b, .c; QUIZ.4.q, .a, .b, .c, .right, .wrong; QUIZ.5.q, .a, .b, .c, .right, .wrong. New rows:
+QUIZ.4.d, QUIZ.5.d (kind `ans`). Glosses only: QUIZ.1.q, QUIZ.3.q. Unchanged: QUIZ.1.right, QUIZ.2.right, QUIZ.3.right,
+QUIZ.3.wrong, QUIZ.ttl.tmpl, QUIZ.retry.1, QUIZ.h1.1, QUIZ.score.*. Each row's gloss says what it was.
+
+KEY (the teacher's keys, all kept): 1 b, 2 c, 3 c, 4 d, 5 d. The build key `V4_QUIZ.key` becomes
+{ 1: 'b', 2: 'c', 3: 'c', 4: 'd', 5: 'd' }; `.d` plates only on Q4 and Q5.
+
+STATUS: every row `PROV` - the questions are the teacher's, the wording of each row is this agent's; the biology
+teacher reads the final rows (in particular «Гадна талд ч, дотор цусан дунд ч», «Зөвхөн цус өтгөрнө», «Үүссэн бүлэнг
+тромб гэнэ», «Хананд үлдэж, товруу томорно», «Дээрх гурав бүгд үнэн») and a physician reads QUIZ.4.right, QUIZ.5.b and
+QUIZ.5.right. Lengths counted by hand (code points). Every plate is ONE line (longest 32: QUIZ.1.c, QUIZ.3.c); stems of
+Q4, Q5 one line (30, 35); feedback <= 2 lines, longest line 38 (QUIZ.2.wrong). Rows: 925 live + 2 new = 927 live. The
+main session regenerates `src/lesson/strings-u02.js` (group QUIZ is in the u02 pack already).
 

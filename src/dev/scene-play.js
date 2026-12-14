@@ -21,7 +21,11 @@
  *
  * Options (URL): hand=left|right, limit=<s> (default 480), stop=<step id>
  * (stop acting when that step shows its first page, or page=<n>, for a
- * capture of it; with holdstop=1 and a hold step, e.g. stop=S1-07, it
+ * capture of it; T-015: stopmark=<beat mark> waits for that mark of the
+ * lesson's beats and a figure page, stopfreeze=1 stops the lesson clock
+ * at the stop so a watched page is still up at the capture; the stop adds
+ * `stopMix` (glass, fade, the figure page's corners) to the report;
+ * with holdstop=1 and a hold step, e.g. stop=S1-07, it
  * starts the hold and stops acting WHILE holding, for a capture of the
  * held view), skips=<id>:<id> (leave those steps by "Skip step"),
  * white=any (scan the first white cell found; default: an
@@ -1704,7 +1708,7 @@ export function startDevScene(globals, frameHooks, options) {
 	 * `quizwrong=<n>:<n>` a wrong first answer on those questions, then the
 	 * key; `quizwrong=2x` two wrong answers on question 2: the key is shown).
 	 */
-	const QUIZ_KEY = { 1: 'b', 2: 'a', 3: 'c', 4: 'a', 5: 'c' };
+	const QUIZ_KEY = { 1: 'b', 2: 'c', 3: 'c', 4: 'd', 5: 'd' };
 	const CANNOT = () => [lines('RISK.card.9').join(' '), lines('RISK.card.10').join(' ')];
 	function v4EndJob(c, ids) {
 		if (c.form === 'sort' && c.card && ids.includes('risk-can')) {
@@ -2210,7 +2214,10 @@ export function startDevScene(globals, frameHooks, options) {
 					return;
 				}
 			}
-			if (stopAt && cur && cur.step === stopAt && stage.shown && cur.record.pages >= stopPage && !isWorldFadeRunning()) {
+			// `stopmark=<beat mark>` (T-015): with stop=<step>, stop only once the
+			// lesson logged that mark (e.g. H7embolus) and a FIGURE page shows.
+			const markOk = () => !q.stopmark || (stage.shown.kind === 'figure' && !!lesson.u02 && lesson.u02.report().beats[q.stopmark] !== undefined);
+			if (stopAt && cur && cur.step === stopAt && stage.shown && cur.record.pages >= stopPage && !isWorldFadeRunning() && markOk()) {
 				// `levertest=1` (route V at an L3 stop, T-009): the hold lever on
 				// the age run: one full stretch (held 6 s: stops itself at 25),
 				// then 2 s of the next (released: the age stays between marks).
@@ -2227,6 +2234,10 @@ export function startDevScene(globals, frameHooks, options) {
 					await sleep(300);
 					result.lever = { h1: h1.ok, after1: { value: after1.value, stopIndex: after1.stopIndex }, h2: h2.ok, after2: w.report().lever, cut: w.report().cutaway.state };
 				}
+				// `stopfreeze=1` (T-015): the lesson clock stands still from the stop on,
+				// so a watched page (it turns by itself) is still up at the capture
+				// (the boot's own steps after [SHOT_READY] take several seconds).
+				if (q.stopfreeze === '1') engine.update = () => {};
 				// `stopwait=<s>`: wait longer before the capture (route V: the blocked sequence plays 5 s).
 				await sleep(Number(q.stopwait) > 0 ? Number(q.stopwait) * 1000 : 1500);
 				// `desk=1` (T-008, D-043 evidence): end the emulated XR session so
@@ -2236,6 +2247,8 @@ export function startDevScene(globals, frameHooks, options) {
 					await frames(10);
 				}
 				result.phase = `stopped at ${stopAt}`;
+				// T-015: the world's mix and the figure page at the stop.
+				result.stopMix = { fade: round1(WORLD_MIX_UNIFORMS.uWorldFade.value), glass: round1(WORLD_MIX_UNIFORMS.uCalmGlass.value), glassReasons: getSessionState().glassReasons, shown: stage.shown ? stage.shown.kind : null, panel: panelProbe(stage.scene) };
 				return;
 			}
 			// The world's mix and fog per step (diagnosis of a tint left on).
@@ -2464,6 +2477,35 @@ export function startDevScene(globals, frameHooks, options) {
 	})();
 
 	return { ready, report: () => result };
+}
+
+/** T-015: where the figure page stands (yaw / elevation / distance of its
+ *  corners from the seat eye), whether it and the section (`U02_SectionScale`,
+ *  nearer than the UI layer at L3) are shown, and the page canvas's centre
+ *  pixel (drawn or blank). Allocates; runs once, at a stop. */
+function panelProbe(scene) {
+	const E = new THREE.Vector3(0, 1.2, 0);
+	const m = scene.getObjectByName('UI_FigurePage');
+	if (!m) return null;
+	const shown = (o) => {
+		for (let x = o; x; x = x.parent) if (!x.visible) return false;
+		return true;
+	};
+	const r1 = (n) => Math.round(n * 10) / 10;
+	const g = m.geometry;
+	if (!g.boundingBox) g.computeBoundingBox();
+	const b = g.boundingBox;
+	const corners = [];
+	const p = new THREE.Vector3();
+	for (const [u, v] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
+		p.set(b.min.x + (b.max.x - b.min.x) * u, b.min.y + (b.max.y - b.min.y) * v, (b.min.z + b.max.z) / 2);
+		m.localToWorld(p).sub(E);
+		corners.push([r1((Math.atan2(p.x, -p.z) * 180) / Math.PI), r1((Math.atan2(p.y, Math.hypot(p.x, p.z)) * 180) / Math.PI), Math.round(p.length() * 100) / 100]);
+	}
+	const sec = scene.getObjectByName('U02_SectionScale');
+	const img = m.material && m.material.map ? m.material.map.image : null;
+	const centre = img && img.getContext ? Array.from(img.getContext('2d').getImageData(img.width >> 1, img.height >> 1, 1, 1).data).join(',') : null;
+	return { visible: shown(m), corners, centre, section: sec ? shown(sec) : null };
 }
 
 /**

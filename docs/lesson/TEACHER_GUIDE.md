@@ -514,13 +514,30 @@ treated or controlled by people, families, doctors and society - never "your fau
 more fruit and vegetables and less salt, share with your family (adults can have blood pressure and cholesterol
 checked). Every choice ends with «Зүрхээ хамгаалах зуршил одооноос эхэлдэг.»
 
-**The five questions** (W11 with `quiz=vr`; your key kept: 1 б, 2 а, 3 в, 4 а, 5 в). The headset shows bio's SHORT
-answers (one line each); the worksheet prints the long ones (WORKSHEET Part 0). First try is scored; one more choice
-after the reason line «... Дахин сонгоорой.»; after a second other choice the key is shown. The score page shows
+**The five questions** (W11 with `quiz=vr`; D-064). They are the questions of your slide «11. МЭДЛЭГЭЭ ШАЛГАЯ», reworded by the
+biology reviewer where the slide text was not true or not clear (`docs/reviews/bio-2026-12-14-teacher-quiz.md`; SCRIPT 45.2,
+status PROV until you read them). Key in the headset: 1 b, 2 c, 3 c, 4 d, 5 d. Key on paper (WORKSHEET Part 0, Cyrillic
+letters): 1 Б, 2 В, 3 В, 4 Г, 5 Г. The headset shows bio's SHORT options (one line each); the worksheet prints the longer
+paper forms. Q4 and Q5 option d is «Дээрх гурав бүгд үнэн» (a, b and c are each true); a wrong choice there is never called
+false: the line says «Энэ ч үнэн, бусад нь ч үнэн.» / «Энэ ч, бусад нь ч болж болно.» First try is scored; one more
+choice after the reason line «... Дахин сонгоорой.»; after a second other choice the key is shown. The score page shows
 «Зөв хариулт: S / 5» and one encouraging line in every band; nobody else sees it, nothing is ranked, it is never a pass /
 fail of health. Students write it on the worksheet (Part 0 box). Review script (minutes 35-38): read each question,
 let the class answer, give the reason line (WORKSHEET key), then ask "which step in the headset showed it?" (Q1-Q2 the
-approach to the heart; Q3 steps 2-4; Q4 step 5; Q5 the sort).
+approach to the heart; Q3 steps 2-4; Q4 step 5; Q5 step 5 and the healed crack).
+
+Notes from bio for the quiz (N-1 to N-5 of the review):
+- Q5 b («Хананд үлдэж, товруу томорно») rests on the healed crack, which route V4 does NOT show (only route U01 scene 3-12).
+  Teach it before the quiz (your step 4: «Жижиг бүлэн судсыг бөглөхгүй бол дээрээс нь эд хучиж, товруугийн шинэ давхарга
+  болдог.»); otherwise accept a or c in class talk.
+- The pressure trigger (teacher guide only, not on a plate): «Зүрх цохилох бүрт цусны даралт бүрхүүлийг сунгадаг. Нимгэн бүрхүүл
+  ихэнхдээ илт шалтгаангүйгээр хагардаг.» Never say that sport or effort breaks it.
+- Three of the five keys are the "longest / all" option (Q2 c, Q4 d, Q5 d): students may learn that pattern. You may vary the
+  order on paper; the science does not require it. In the headset the options are never shuffled.
+- The old fifth question (which risk factor can be changed) is gone from the quiz; W9 and W10 still teach it, the quiz no
+  longer checks it (use the worksheet risk table, Part 2 a).
+- If you skip the "what if" (W5-W6), Q4 and Q5 test what the class has not seen: use `quiz=paper` (or `quiz=off`).
+- Sensitivity: Q4 and Q5 speak of clots and the heart attack; the note below on students who lost a relative applies to W11 too.
 
 **Sensitivity** (bio; read with section 6): some students have lost a parent or grandparent to a heart attack or live
 with someone who has heart disease. Step 5 and Q4 can touch them: they are a model, and the "what if" closes in the
@@ -558,8 +575,8 @@ approved wording; no Mongolian teacher has read the joining words yet):
 > сурагч загвар дээр өөрөө эхлүүлнэ (1: дотор давхрааны тэмдэглэсэн хэсэг дээр дарна; 2: товч барьж 15-аас 25 нас; 3:
 > цуснаас ирсэн цагаан эс дээр дарна, дараа нь 25-аас 35 нас; 4: 45, 65 нас, «Харьцуулах»; 5: «Энд үзэх», хагарал, бүлэн,
 > зүрхний шигдээс, эмбол). Өвчний алхмын дараа магтаал, шагналын дуу байхгүй. Дараа нь: эрсдэлт хүчин зүйлийг «Өөрчилж
-> болох» / «Өөрчилж болохгүй» гэж ангилна, нэг эрүүл зуршил сонгоно, таны 5 асуултад хариулна (түлхүүр: 1 б, 2 а, 3 в,
-> 4 а, 5 в; эхний хариулт л тоологдоно), «Баярлалаа!», хамгийн сүүлд 103-ын мөр. Шилэнд «эрүүл» биш «нарийсаагүй» гэж
+> болох» / «Өөрчилж болохгүй» гэж ангилна, нэг эрүүл зуршил сонгоно, таны 5 асуултад хариулна (түлхүүр: 1 б, 2 в, 3 в,
+> 4 г, 5 г; эхний хариулт л тоологдоно), «Баярлалаа!», хамгийн сүүлд 103-ын мөр. Шилэнд «эрүүл» биш «нарийсаагүй» гэж
 > бичдэг; ангид та «эрүүл» гэж хэлж болно. «LDL»-ийг зөвхөн ангид: «LDL = бага нягттай липопротеин; эмч нар БНЛП гэж
 > бичдэг». Самбарт бичих мөрүүд: «Нимгэн бүрхүүл хагарвал ялтас хагаралд наалдаж, цусны бүлэн (тромб) үүснэ.» «Бүлэн
 > судсыг гэнэт бөглөж болно. Цаадах булчин цус дутагдаж үхжинэ: зүрхний шигдээс (инфаркт).» Тохиргоо: `quiz=vr|paper|off`,
