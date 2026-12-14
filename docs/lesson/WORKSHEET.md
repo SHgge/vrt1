@@ -44,22 +44,25 @@ use the five events of Part 1 instead of the four of side A's item 4 (below).
 
 Шилэн дээр хариулсан бол оноогоо энд бичээрэй (NEW): Зөв хариулт: ____ / 5
 
-**1.** Зүрхний титэм судас голчлон хаана байрладаг вэ?
-☐ а) Ховдол, тосгуурын дотор, цусан дунд ☐ б) Зүрхний гадаргуу дээр ☐ в) Зүрхний хавхлагууд дээр
+(The questions are the class teacher's slide «11. МЭДЛЭГЭЭ ШАЛГАЯ», reworded by bio, D-064; paper key 1 Б, 2 В, 3 В, 4 Г, 5 Г; one answer each.)
 
-**2.** Зүрхний титэм судасны үндсэн үүрэг юу вэ?
-☐ а) Зүрхний булчинг хүчилтөрөгч, шим бодистой цусаар хангах ☐ б) Ховдлоос цусыг бүх биед хүргэх
-☐ в) Зүрхний булчингаас цусыг зүрх рүү буцаах
+**1.** Зүрхний титэм судас голчлон хаана байрладаг вэ?
+☐ А. Зүрхний дотор талд, цусан дунд ☐ Б. Зүрхний гадна талд ☐ В. Зүрхний гадна талд ч, дотор цусан дунд ч
+
+**2.** Титэм судасны үндсэн үүрэг юу вэ?
+☐ А. Зүрхийг зөвхөн шим бодисоор хангах ☐ Б. Зүрхийг зөвхөн хүчилтөрөгчөөр хангах
+☐ В. Зүрхийг шим бодис, хүчилтөрөгчөөр хангах
 
 **3.** Судасны хатуурлын (атеросклерозын) үед юу болдог вэ?
-☐ а) Зөвхөн цус өтгөрч, судасны хана өөрчлөгддөггүй ☐ б) Судас ямар ч өөрчлөлтгүй, хэвийн хэвээр байдаг
-☐ в) Судасны ханан дотор товруу үүсч, олон жил томордог
+☐ А. Зөвхөн цус өтгөрнө ☐ Б. Судас хэвийн байна ☐ В. Судасны ханан дотор товруу үүснэ
 
-**4.** Титэм судсанд товруу хагарч бүлэн үүсвэл юу болж болох вэ?
-☐ а) Бүлэн судсыг бөглөж, зүрхний шигдээс болж болно ☐ б) Ямар ч эрсдэлгүй ☐ в) Чихрийн шижин үүснэ
+**4.** Ханан доторх товруу заримдаа гэнэт хагардаг. Тэгэхэд юу болдог вэ?
+☐ А. Ялтас хагаралд наалдана ☐ Б. Цус бүлэгнэж, бүлэн үүснэ ☐ В. Үүссэн бүлэнг тромб гэнэ
+☐ Г. Дээрх гурав бүгд үнэн
 
-**5.** Аль нь өөрчилж болох эрсдэлт хүчин зүйл вэ?
-☐ а) Нас ☐ б) Удамшил ☐ в) Хөдөлгөөний хомсдол
+**5.** Цусны бүлэн (тромб) ямар үр дагаварт хүргэж болох вэ?
+☐ А. Бүлэнгээс жижиг хэлтэрхий салж, эмбол болно ☐ Б. Жижиг бүлэн хананд үлдэж, товруу томорно
+☐ В. Судас бөглөрнө ☐ Г. Дээрх гурав бүгд үнэн
 
 ### 1-р хэсэг (V4). Таван алхам (Part 1 - the five steps)
 
@@ -241,15 +244,15 @@ writes «гол судас» (the aorta) in the first blank has named one artery
 | Optional item | No: the deposit is pressed against the wall and stays; the stent opens one place; dead muscle is not rebuilt and becomes scar | F-123, F-128, F-192 | "A stent cures it" |
 | Homework | Table 1 (deaths): the heart-attack bar is the highest; "of the deaths from heart and vessel disease in Mongolia, about four in ten are from heart attacks (national guideline 2025, data of 2024)". Table 2 (cases, the alternative data set, T-11): the high-blood-pressure bar is the highest, almost half of the cases. In both tables "Other" (40.5; 21.8) is 100 minus the given shares, computed and labelled so (the guideline prints no remainder, W-3). Decimal separator: the point, as the guideline prints it, until the teacher answers question 18. Never combine with the 2018 share of all deaths (F-139). The student picks the table; nobody is asked why (some students have lost a relative to a heart attack). Table 2 names: «Зүрхний титэм судас нарийсах өвчин» is the textbook's name (G-069) for what the guideline prints as «зүрхний ишеми» (ischaemic = coronary heart disease); «Тархины судасны өвчин» is G-186. Deaths (table 1) and cases (table 2) are different counts with unprinted denominators: never compare a bar of one table with a bar of the other; a heart attack is an event of the disease group of table 2, and many people live with high blood pressure for years (F-170 round 4) | F-170 | Reading a share inside heart disease as a share of all deaths |
 
-### V4 key (route V4; teacher's key kept: 1 б, 2 а, 3 в, 4 а, 5 в)
+### V4 key (route V4; the class teacher's five questions, D-064: VR 1 b, 2 c, 3 c, 4 d, 5 d; paper 1 Б, 2 В, 3 В, 4 Г, 5 Г)
 
-| Item | Key and reason line (bio's long forms, SCRIPT 45.2 for the headset's) | FACTS |
+| Item | Key and reason line (SCRIPT 45.2 QUIZ.n.right, the headset's) | FACTS |
 |---|---|---|
-| Part 0 Q1 | б. «Зөв. Титэм судас зүрхний гадаргуу дээгүүр явдаг. Жижиг салаа нь булчин дотор ордог.» Other: «Титэм судас гол судаснаас эхэлж, зүрхний гадна талаар явдаг.» | F-027, F-223, F-177, F-190 |
-| Part 0 Q2 | а. «Зөв. Титэм судас зүрхний булчинд хүчилтөрөгч, шим бодистой цус хүргэдэг.» Other: «Бүх биед цус хүргэдэг нь гол судас, цусыг буцаадаг нь вен.» | F-027, F-223, F-010, F-198, F-196 |
-| Part 0 Q3 | в. «Зөв. Товруу ханан дээр биш, ханан дотор үүсч олон жил томордог.» Other: «Судасны хатуурлын үед ханан дотор товруу үүсдэг.» | F-070, F-071, F-085, F-088, F-223 |
-| Part 0 Q4 | а. «Зөв. Бүлэн судсыг бөглөвөл цаадах булчин цус дутагдаж үхжинэ.» Other: «Хагарал дээрх бүлэн судсыг бөглөж, зүрхний шигдээс үүсгэж болно.» "Can": a small crack can heal (F-191) | F-099, F-113, F-191, F-220 |
-| Part 0 Q5 | в. «Зөв. Хөдөлгөөнөө нэмбэл эрсдэл буурна. Нас, удамшлыг өөрчилж болохгүй.» Other: «Нас, удамшлыг хэн ч өөрчилж чадахгүй.» | F-132, F-193, F-219, F-222 |
+| Part 0 Q1 | Б. «Зөв. Титэм судас зүрхний гадаргуу дээгүүр явдаг. Жижиг салаа булчинд ордог.» Other: «Цусан дунд титэм судас байхгүй.» | F-027, F-223, F-177, F-190 |
+| Part 0 Q2 | В. «Зөв. Титэм судас зүрхний булчинд хүчилтөрөгч, шим бодистой цус хүргэдэг.» Other: «Цус хүчилтөрөгч ч, шим бодис ч зөөдөг.» | F-027, F-223, F-010 |
+| Part 0 Q3 | В. «Зөв. Товруу ханан дээр биш, ханан дотор үүсч олон жил томордог.» Other: «Энэ өвчний үед ханан дотор товруу үүсдэг.» | F-070, F-071, F-088, F-223 |
+| Part 0 Q4 | Г. «Зөв. Ялтас хагаралд наалдаж, цус бүлэгнэнэ. Энэ бүлэнг тромб гэнэ.» Other (А, Б and В are all true): «Энэ ч үнэн, бусад нь ч үнэн.» | F-101, F-106, F-107 |
+| Part 0 Q5 | Г. «Зөв. Гурвуулаа тохиолдож болно. Судас бөглөрвөл шигдээс болж болно.» Other (А, Б and В are all true): «Энэ ч, бусад нь ч болж болно.» Б (a small clot stays in the wall and the plaque grows) rests on the healed crack: teach it before the quiz (TEACHER_GUIDE 0.11); route V4 does not show it | F-113, F-190, F-191 |
 | Part 1 (V4) | Bio's explanations (TEACHER_GUIDE 0.11): 1 the lining works less well with smoking, high pressure, diabetes, high cholesterol, mainly at branches, not torn; 2 particles carrying cholesterol pass through the lining cells and stay INSIDE the wall; 3 white cells from the blood go in and swallow the changed cholesterol, inflammation does not settle, the plaque forms; 4 the plaque grows for years, the wall bulges outward first, then the artery narrows, a cap forms; a narrowing is not a blockage; 5 the thin cap cracks, platelets stick, a clot forms and can block suddenly: heart attack. Box 5: an embolus is a small piece of the clot carried on that blocks very small vessels in the heart muscle; it is NOT the main cause - the clot at the crack is (bio 2.1) | F-218, F-070 to F-075, F-085, F-088, F-099, F-113, F-190 |
 | A4 / B4 а (V4) | Дотор давхраа муу ажиллана (1) -> Холестерин ханан дотор хуримтлагдана (2) -> Цагаан эс оролцож, товруу үүснэ (3) -> Товруу томорч, судас нарийсна (4) -> Товруу хагарч, бүлэн үүснэ (5) | as Part 1 |
 | Part 2 а (V4) | Can be changed: smoking and others' smoke, alcohol use, high blood pressure, high blood cholesterol, diabetes (treated, controlled), physical inactivity, unhealthy diet, overweight. Cannot: age, heredity. Also accept "male sex" if a student writes it (never prompted, F-132 round 4). Never "your fault" | F-130 to F-133, F-219 to F-222 |

@@ -76,7 +76,7 @@ the drawn lock (`lockedBox`), side-card kinds `cards` and `question` (src/ui/sid
 
 ### 1.5 The knowledge check (bio part 4)
 
-The teacher's key is kept (1 б, 2 а, 3 в, 4 а, 5 в). Bio rewrote the options of Q1-Q4 so that exactly one answer is
+The teacher's key is kept (1 б, 2 а, 3 в, 4 а, 5 в; SUPERSEDED 2026-12-14 by D-064: new questions, key 1 б, 2 в, 3 в, 4 г, 5 г). Bio rewrote the options of Q1-Q4 so that exactly one answer is
 defensible (D-2, D-3, D-4, minor 6) and wrote the right / wrong lines. V4 uses bio's text as written (part 3.2). Some
 answers are longer than the 39-character sentence-answer budget: part 3.4.
 
@@ -212,7 +212,7 @@ VR). Q1-Q4 sentence answers, Q5 word answers (never both kinds on one page). Fir
 the score on the worksheet (new box on side B).
 
 Paper (WORKSHEET, new side B "Part 0 - Мэдлэг шалгах"): the same stems and options with а / б / в boxes, for students
-who skipped it, station classes (`quiz=paper`) and the next lesson's start. Key for the teacher: 1 б, 2 а, 3 в, 4 а,
+who skipped it, station classes (`quiz=paper`) and the next lesson's start. Key for the teacher (SUPERSEDED by D-064: 1 б, 2 в, 3 в, 4 г, 5 г): 1 б, 2 а, 3 в, 4 а,
 5 в with bio's right / wrong lines as the reasons and the FACTS rows of bio part 4. TEACHER_GUIDE new section 0.11:
 objective, outcomes, terms with bio's first-use lines, the five steps (bio 1.2 incl. 5a-5c, the healed-crack and "no
 crack" notes), bio 5.2 healthy / narrowed table, the risk list with male sex / stress / air pollution as teacher-only,
