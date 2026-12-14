@@ -137,7 +137,7 @@
  * the log's opening (event time).
  *
  * Nothing here is verified on a headset: every feel value of RIDE_BEAT is
- * EXTRAPOLATION until its device check (an adult first; DC-104).
+ * EXTRAPOLATION until its device check (an adult first; DC-102).
  */
 import * as THREE from 'three';
 
@@ -158,7 +158,7 @@ const LOG_ITEMS = RIDE_LOG.log.items;
 
 /** Every number of the beat (metres, seconds, degrees; seat frame of
  *  src/core/layout.js: E = (0, 1.20, 0), forward -Z). Every feel value is
- *  EXTRAPOLATION until DC-104 (adults first). */
+ *  EXTRAPOLATION until DC-102 (adults first). */
 export const RIDE_BEAT = Object.freeze({
 	ids: Object.freeze({ token: 'Ride_Token', next: 'Ride_Next', scan: 'Ride_LogScan', slot: Object.freeze({ wall: 'Ride_Slot_wall', middle: 'Ride_Slot_middle', same: 'Ride_Slot_same' }) }),
 	/** THE WORK POINT (XQ-A2): `hands.comfortPoint` read into this part of
