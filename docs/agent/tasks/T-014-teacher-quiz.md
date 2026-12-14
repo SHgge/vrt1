@@ -36,7 +36,7 @@ Title «11. МЭДЛЭГЭЭ ШАЛГАЯ»; instruction «Асуулт бүрт
 - [x] 1 D-064 + this file — commit: 8954500
 - [x] 2 bio review PASS WITH FIXES, key 1 b 2 c 3 c 4 d 5 d; strings + key — commit: 75d46b6
 - [x] 3 4-option quiz page (lesson; key set after bio) — commit: c6735e8
-- [~] 4 worksheet, teacher guide (lesson agent running); shots .shots/t014q4*, t014q5* looked at — commit:
+- [x] 4 worksheet, teacher guide; shots .shots/t014q4*, t014q5* looked at — commit: 01edd3f
 - [~] 5 qa rows, gates (running in wt-g3) (three audits, perf) — commit:
 - [ ] 6 release branch; owner's push OK — commit:
 
