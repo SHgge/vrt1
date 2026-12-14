@@ -51,7 +51,7 @@ case " $PARAMS " in
 	*" dev=play "*)
 		[ "$VIEW" = "seat" ] && VIEW=""
 		[ "$VIEW" = "xr" ] && { echo "audit.sh: dev=play enters XR itself; drop xr=1"; exit 2; }
-		TIMEOUT_ARGS="--timeout 900000" ;;
+		TIMEOUT_ARGS="--timeout ${AUDIT_TIMEOUT_MS:-1500000}" ;;
 esac
 
 TAB="$(printf '\t')"

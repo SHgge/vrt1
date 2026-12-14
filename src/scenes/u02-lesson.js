@@ -390,8 +390,9 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 		layer.fresh = !!ids;
 		world.pushStrip();
 	}
+	/** `id`: a STRINGS id, or a text the world filled (NOTE.note.6's KF, bio D-3). */
 	function pinNote(id) {
-		layer.pin = STRINGS[id];
+		layer.pin = STRINGS[id] !== undefined ? STRINGS[id] : id;
 		layer.pinTurn = layer.turn;
 		world.pushStrip();
 	}

@@ -1449,6 +1449,13 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 		const time = lab.trueDensity && lab.timeMode !== 'slow' ? STRINGS['STRIP.fld.time.1'] : fill('STRIP.fld.time.3', { F: num(lab.Klabel) })[0];
 		return [magValue(lab.magnificationLabel), '', time, thinValue(lab.Nlabel)];
 	}
+	/** hands=1 H7+ (bio D-3): NOTE.note.6 filled with the KF computed from the
+	 *  drawn thread (the kit's factorAt at the section's M, two figures) once
+	 *  the first thread is drawn; else null. */
+	function threadKfNote() {
+		const kf = handPlate && handPlate.active && handPlate.threadFactorAt ? sig2(handPlate.threadFactorAt(SECTION_MAGNIFICATION)) : 0;
+		return kf > 0 ? fill('NOTE.note.6', { KF: num(kf) })[0] : null;
+	}
 	function noteList() {
 		const n = [];
 		const L = place;
@@ -1507,8 +1514,7 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			const clotNote = !(handPlate && handPlate.active) || clotNamed;
 			// D-3: NOTE.note.6 with KF computed from the drawn thread (the kit's
 			// factorAt at the strip's M) once the first thread is drawn.
-			const kf = handPlate && handPlate.active && handPlate.threadFactorAt ? sig2(handPlate.threadFactorAt(SECTION_MAGNIFICATION)) : 0;
-			const kfNote = kf > 0 ? fill('NOTE.note.6', { KF: num(kf) })[0] : null;
+			const kfNote = threadKfNote();
 			// hands=1, T-013 H7+: the threads' hand phase («Загвар»): the growth
 			// rate is drawn (FIBR.note.3, D-1), the threads enlarged (D-3).
 			if (handPlate && handPlate.clock === 'model') {
@@ -2120,6 +2126,10 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			clotNamed = !!on;
 			pushStrip();
 		},
+		/** hands=1 H7+ (bio D-3): the filled NOTE.note.6 once a thread is
+		 *  drawn, else null. The lesson pins it (its pins stand over the
+		 *  world's own list, so the list alone never showed it). */
+		threadKfNote: () => threadKfNote(),
 		/** V.note.11 (the trace) on the strip from V1-02 on (SCENES V.4). */
 		setEcgNote(on) {
 			ecgNoteOn = !!on;

@@ -25,7 +25,9 @@ Status: in-progress   Owner: main session   Priority: P0   Gate: bio, device (ow
 
 - [x] 1 Wave 1: design b399b91; bio 63f9081; strings 8a59603; pinch + stall fix af6309d, 4babc93 (hotfix PR #6 live) — commit: see list
 - [x] 2 Wave 2: art fce99ad; sims 1a1c22f, 299dd17, e607072, e5c73a8; H9 78e289f; H4 1701016; H2 a4c4062; H7+ fa8efd7; wiring ae8bf5e — commit: see list
-- [~] 3 Wave 3: lesson beats 7230df2; bio build read 040a671 + fixes e103d94 (perf 502,239); qa rows + driver RUNNING — commit:
+- [~] 3 Wave 3: lesson beats 7230df2; bio build read 040a671 + fixes e103d94 (perf 502,239); qa rows + driver 5f48bd8
+  (threads row failed: NOTE.note.6 never on the strip, lesson pins stand over the world list); D-3 fix = PLAT.fbr.3
+  pins the filled NOTE.note.6 (world.threadKfNote), audit.sh play timeout AUDIT_TIMEOUT_MS (1500 s); gates running — commit:
 - [ ] 4 Release branch; owner's push OK — commit:
 
 ## Evidence

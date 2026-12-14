@@ -1342,7 +1342,10 @@ export function createHandBeats({ stage, world, log, route, s3 = 'play', plateCh
 			},
 			{ id: 'PLAT.fbr.2', note: 'PLAT.note.2' },
 			...before,
-			{ id: 'PLAT.fbr.3', note: thr ? 'FIBR.note.3' : 'NOTE.note.7', on: () => !x.blocked, keep: () => !x.blocked },
+			// bio D-3: after the threads, NOTE.note.6 with the computed KF (FIBR.note.3
+			// stays on FIBR.fbr.3 and the world's «Загвар» list; it stands in here
+			// when no thread was drawn).
+			{ id: 'PLAT.fbr.3', note: thr ? () => (world.threadKfNote && world.threadKfNote()) || 'FIBR.note.3' : 'NOTE.note.7', on: () => !x.blocked, keep: () => !x.blocked },
 			// H7+: the caps count from the threads' end (the hand phase is longer).
 			{ wait: () => x.blocked || gaveUp(x, 'blocked', thr ? now() - since('from') : plugAt || t0, V5_H7.shutCapS) },
 			...atShut,
