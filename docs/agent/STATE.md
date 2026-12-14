@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-14 15:21 +0800 | HEAD at update: fdaa3c8 (+ this commit) | Branch: dev
+Updated: 2026-12-14 15:40 +0800 | HEAD at update: bc5f385 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#8): https://shgge.github.io/vrt1/ (Scenes 0-1). Route V with hands:
@@ -14,6 +14,11 @@ DONE and LIVE by PR #8 (merge 32d5e38): T-014 (D-064) the teacher's five quiz qu
   perf --prod 502,376 <= 505,000. Live v/boot-u02.chunk.js 450,911 B = local prod build; 3 live links load, 0 errors.
   Deploy note: the push run failed twice on a GitHub artifact race (not found; then 2 artifacts after a re-run).
   Do NOT re-run failed jobs of deploy.yml: start a fresh run (workflow_dispatch on main) instead. That run succeeded.
+
+ACTIVE: T-016 (D-065) one link for the class: the bare https://shgge.github.io/vrt1/ opens `?preview=1&u02=1&hands=1`
+  (bc5f385; local prod serve checked: bare -> v/ bundle + hands=1, 0 errors). Gates RUNNING at bc5f385 in
+  scratchpad/wt-t16a (8173, hands=1) and wt-t16b (8174, route=main); results scratchpad/t16-*.txt, t16-done.txt;
+  perf --prod 502,349 green. Then release/2026-12-14c -> PR -> owner merge -> deploy check of the bare URL.
 
 ## Next (ordered)
 
